@@ -6,7 +6,7 @@
 
 ## 一句话速览
 
-这里只统计 **17 个正式 skill**（2026-09-28 新增 `feynman-physics-distiller`；另有 2 个实验/旁路工具，共 19 个可安装 skill）。文末另有 `stupidskills` 附录，作为实验/旁路工具展示，**不计入 skill 个数记录**。
+这里只统计 **17 个正式 skill**（2026-09-28 新增 `feynman-physics-distiller`；另有 2 个实验/旁路工具，合计 19 个，不含下方新增的 DSH 工具）。文末另有 `stupidskills` 附录，作为实验/旁路工具展示，**不计入 skill 个数记录**。
 
 **成品**
 - **[feynman-physics-distiller](skills/feynman-physics-distiller/)** —— 一对一中文物理辅导：从具体问题组织讲解，伴读费曼讲义，核对归因；来源地图只证明观点出处，引号必须核对本轮读到的原文。v3.1.0，candidate，无专用 API 密钥依赖。
@@ -47,6 +47,17 @@
 
 > hifi-review 1.2.0 的声音仪表盘另需外部 CLI、Node.js 22+ 与 Chromium；不随本仓库分发，缺少时保留文字评价。详见该 skill README。
 
+## DSH 工具集
+
+这 6 项是独立轻量工具，不计入上面的原有技能分类；按需选装。
+
+- [`dev-verification`](skills/dev-verification/SKILL.md) · 本地开发验收与证据报告
+- [`public-source-check`](skills/public-source-check/SKILL.md) · 公开的一手来源与 DOI 核验
+- [`local-ui-check`](skills/local-ui-check/SKILL.md) · 不连接用户账号的静态页面截图与交互检查
+- [`chart-ui-qa`](skills/chart-ui-qa/SKILL.md) · 图表与报表页面的诊断和目检
+- [`svg-report-charts`](skills/svg-report-charts/SKILL.md) · 静态页面的内联 SVG 图表实现指南
+- [`vince-codex-prompt`](skills/vince-codex-prompt/SKILL.md) · 将需求改写为 Codex 执行简报，不直接执行
+
 ## 安装
 
 推荐用 **[skills.sh](https://github.com/vercel-labs/skills)**（`skills` CLI），自动发现仓库里所有 skill 并装入 `~/.claude/skills/`（或项目内 `.agents/skills/`）：
@@ -55,10 +66,10 @@
 npx skills add VincentJiang06/skills      # 交互式勾选要装的 skill
 ```
 
-手动方式：`cp -R skills/<name> ~/.claude/skills/`。本仓库里的公开 skill 名不带 `vince-` 前缀；如果你在本机维护私有镜像，装到 `~/.claude/skills/vince-<name>` 或 `~/.agents/skills/vince-<name>` 也可以，但要同步改 `SKILL.md` 里的 `name` 与显式调用词。
+手动方式：`cp -R skills/<name> ~/.claude/skills/`。除保留原名的 `vince-codex-prompt` 外，本仓库里的公开 skill 名通常不带 `vince-` 前缀；如果你在本机维护私有镜像，装到 `~/.claude/skills/vince-<name>` 或 `~/.agents/skills/vince-<name>` 也可以，但要同步改 `SKILL.md` 里的 `name` 与显式调用词。
 
 **依赖与「装全」注意事项：**
-- **运行时**：`node`（≥18）跑 `.mjs` 校验器、`python3` 跑 `.py` 脚本。**两者都只用标准库 —— 无需 `npm install` / `pip install`。**
+- **运行时**：`node`（≥18）跑 `.mjs` 校验器、`python3` 跑 `.py` 脚本。除 `local-ui-check` 等明确声明依赖的工具外，不需要另外安装包；`local-ui-check` 需本机 Chrome、Node.js ≥20 和锁文件指定的 Playwright Core。
 - **`loop-principle` KB 随 skill 一起安装**：内置在 [`skills/loop-constructor/loop-principle/`](skills/loop-constructor/loop-principle/)，选择安装 `loop-constructor` 时作为子目录一起带上。
 - **造 skill 流水线零外部依赖**：`skill-creator-max` 自含 role-pack / schema / 门脚本，**运行时不需要任何 KB 在场**（`skill-philosophy` KB 是仓库外的设计期出处，不随仓库分发）。
 - **`mp-cli-sup`** 还需要 [`tools/vince-mp-cli/`](tools/vince-mp-cli/)（Node CLI）。

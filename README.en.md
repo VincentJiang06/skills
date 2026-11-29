@@ -6,7 +6,7 @@
 
 ## Skills at a glance
 
-This overview counts **17 official skills** (adding `feynman-physics-distiller` on 2026-09-28). The two experimental tools in the `stupidskills` appendix bring the installable total to 19; they are not included in the official count.
+This overview counts **17 official skills** (adding `feynman-physics-distiller` on 2026-09-28). The two experimental tools in the `stupidskills` appendix bring that section’s total to 19 (excluding the DSH utilities below); they are not included in the official count.
 
 **Product**
 - **[feynman-physics-distiller](skills/feynman-physics-distiller/)** — One-on-one physics tutoring in Chinese: explain concrete problems, read Feynman lectures together and check attribution. Source IDs establish attribution; direct quotations require reading the original in the current turn. v3.1.0, candidate; no dedicated API key.
@@ -47,6 +47,17 @@ This is not a pile of prompt templates. It is a skill system with teeth:
 
 > The optional hifi-review 1.2.0 dashboard additionally needs an external CLI, Node.js 22+ and Chromium, not bundled here. Text reviews work without it; see the skill README.
 
+## DSH utilities
+
+These six lightweight, optional utilities are listed separately from the original catalog above.
+
+- [`dev-verification`](skills/dev-verification/SKILL.md) · Local development verification and evidence reporting
+- [`public-source-check`](skills/public-source-check/SKILL.md) · Primary-source and DOI verification
+- [`local-ui-check`](skills/local-ui-check/SKILL.md) · Static-page screenshots and interaction checks without a user browser session
+- [`chart-ui-qa`](skills/chart-ui-qa/SKILL.md) · Chart and report diagnostics and visual review
+- [`svg-report-charts`](skills/svg-report-charts/SKILL.md) · Inline SVG chart implementation for static reports
+- [`vince-codex-prompt`](skills/vince-codex-prompt/SKILL.md) · Compile requests into Codex briefs without executing them
+
 ## Install
 
 Use **[skills.sh](https://github.com/vercel-labs/skills)** (the `skills` CLI) — it auto-discovers every skill in the repo and installs into `~/.claude/skills/` (or `.agents/skills/` for project scope):
@@ -55,10 +66,10 @@ Use **[skills.sh](https://github.com/vercel-labs/skills)** (the `skills` CLI) �
 npx skills add VincentJiang06/skills      # interactively pick which skills to install
 ```
 
-Manual alternative: `cp -R skills/<name> ~/.claude/skills/`. Public repo skill names are prefix-free; if you maintain private local mirrors, installing as `~/.claude/skills/vince-<name>` or `~/.agents/skills/vince-<name>` is fine, but keep the installed `SKILL.md` `name` and explicit invocation strings in sync.
+Manual alternative: `cp -R skills/<name> ~/.claude/skills/`. Public skill names are generally prefix-free except `vince-codex-prompt`, which retains its original name; if you maintain private local mirrors, installing as `~/.claude/skills/vince-<name>` or `~/.agents/skills/vince-<name>` is fine, but keep the installed `SKILL.md` `name` and explicit invocation strings in sync.
 
 **Dependencies & "installing everything":**
-- **Runtime**: `node` (≥18) for the `.mjs` validators, `python3` for the `.py` scripts. **Both use only the standard library — no `npm install` / `pip install` needed.**
+- **Runtime**: `node` (≥18) for the `.mjs` validators, `python3` for the `.py` scripts. Most scripts use the standard library. `local-ui-check` requires local Chrome, Node.js ≥20, and the Playwright Core version pinned in its lockfile.
 - **The `loop-principle` KB installs with its skill**: embedded at [`skills/loop-constructor/loop-principle/`](skills/loop-constructor/loop-principle/), it travels as a subdirectory when you install `loop-constructor`.
 - **The skill-building pipeline has zero external dependencies**: `skill-creator-max` is self-contained (role-packs / schemas / gate scripts) and **needs no KB present at runtime** (the `skill-philosophy` KB is design-time provenance kept outside the repo, not shipped).
 - **`mp-cli-sup`** also needs [`tools/vince-mp-cli/`](tools/vince-mp-cli/) (a Node CLI).
