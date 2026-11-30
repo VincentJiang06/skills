@@ -16,6 +16,8 @@
 
 第一轮与第二轮均以独立 DSH 会话执行需求、结构、实现建议、压缩审阅和独立复核五个 skill creator 角色。各阶段保留公开决定。作者另外用真实模型进行正反样本、独立读者、汇总和保留样本测试。模型在设计建议中自称做过的操作，均需实际宿主回执才计入运行证据。
 
+验证档案对 **89 份回执文件、125 个完成会话、51 份逐题评分的终稿**做了离线复核。独立保留样本的六次调用另计。Creator 的语义评审校准门未通过：缺少独立预评级的标准答卷，Codex 评分者与技能作者同属一个平台。结构校验和市场安全审核均无法代替这项质量证据。
+
 ## 默认 CLI 的逐题结果
 
 | 题号 | 得分 | 核对内容 |
@@ -39,3 +41,9 @@ Q07 提供了虚构的三份已完成记录，一个超时和一个从未启动�
 - 这些结果适用于所列版本和样本。要采用某条发现，应对照原文中的适用条件、引用和改动行。原始定位能够揭示 Q04 这种既有正确主结论、又含错误细节的报告。
 
 [复测方法](README.md) · [盲测材料](evaluation/packets/) · [逐项评分条件](evaluation/rubric.md) · [正式运行校验摘要](evaluation/release-results.json)
+
+## 发布核验
+
+2026-11-30，ClawHub 的版本状态为 `published`，安全扫描为 `clean`。腾讯 SkillHub 公开提供 2.0.0，两项扫描 `keen` 和 `sanbu` 均为 `benign`。两边公开版本的文件清单及全部五个 SHA-256 与本地安装包逐一相符。市场扫描反映发行内容的安全检查结果，报告的准确度见上方实测。
+
+[ClawHub 版本](https://clawhub.ai/vincentjiang06/skills/dsh-attacker) · [腾讯 SkillHub 版本](https://skillhub.cn/skills/dsh-attacker) · [五个文件的 SHA-256](evaluation/package-sha256.json)
