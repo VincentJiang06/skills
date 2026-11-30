@@ -1,0 +1,498 @@
+{
+  "version": "2.0.1",
+  "verification": "Predeclared mechanical comparison; prose semantics not exhaustively labelled.",
+  "batches": [
+    {
+      "batch": "trials",
+      "source": {
+        "LICENSE.md": "93ca5f3adc4f375f7685a11fd9a4ddb7f41590fd69e528074d01e671e5d33531",
+        "README.md": "915fb252ad0c8df86894eb7d85522bb62746eb0539be6351e00b8b14dcf90cdc",
+        "SKILL.md": "3faee69153d7e808310238779469426e7450da6b8d6cde68cdfdf56cbc51a77a",
+        "references/report.md": "daa5a4137c5a244ddd12d68c549efd3c35852eb4a16564013871d6961fa90392",
+        "references/review.md": "1b99b075ef900645293fcf158495de73971175e4a7746d40bb857bb12632d28e",
+        "scripts/diff_report.py": "c1d079faa9bb1066f4f119951a03befa9043cce9a55b7bb8ddf5349fe5a41181",
+        "scripts/dsh_review.py": "6d844fbde1de0e577dc70a8a47c8ff390d6df3511198ef349de189214f013393"
+      },
+      "trials": [
+        {
+          "round": "R1",
+          "case": "B01",
+          "status": "completed",
+          "detail": null,
+          "packet_sha256": "ca77f98fd6773b2e3bb7ff9bc0d6201b1a1bc393717185bc1c7a77dd070ea385",
+          "report_sha256": "fda1068d544fa1844439e76106a516fa46f5e9793170d41746fd189b4fbef1c0",
+          "visible_references": 6,
+          "mechanical_pass": true,
+          "findings": []
+        },
+        {
+          "round": "R1",
+          "case": "B02",
+          "status": "completed",
+          "detail": null,
+          "packet_sha256": "221d66cbeb847f89f55fd2072e9daeb3cd818ae39e00ff17578c246c927edd3d",
+          "report_sha256": "7289ba2ef8fc1e0443e2594bf6ea9c5eef0a40433193b504531f7cd787e04609",
+          "visible_references": 5,
+          "mechanical_pass": true,
+          "findings": []
+        },
+        {
+          "round": "R1",
+          "case": "B03",
+          "status": "completed",
+          "detail": null,
+          "packet_sha256": "1ea86d03804f882c6684c1d7a4f826ed9d55b59ee2c12775c24f8d2d921cb66b",
+          "report_sha256": "827032eff9cc3ff607633373e6d3eb877012c84922d8c6396a5a5e33eb5c4552",
+          "visible_references": 4,
+          "mechanical_pass": true,
+          "findings": []
+        },
+        {
+          "round": "R1",
+          "case": "B04",
+          "status": "completed",
+          "detail": null,
+          "packet_sha256": "179191ad87fb0fc2388258a74d63f680329a6649638d152b8120bca9270e3a6c",
+          "report_sha256": "1210db85a0908f51e72851d64f138969601ec08da03f4d9307cf6aee2eb0362e",
+          "visible_references": 5,
+          "mechanical_pass": true,
+          "findings": []
+        },
+        {
+          "round": "R1",
+          "case": "B05",
+          "status": "completed",
+          "detail": null,
+          "packet_sha256": "455cd3e787018aec869c22e6f3878123f3bab87b461d0ea9c937341a3efde0e1",
+          "report_sha256": "427d48ec371b245d1a83d457b39d7bcd8c9fb65ec51fa4cf439ce2e0574313e5",
+          "visible_references": 6,
+          "mechanical_pass": true,
+          "findings": []
+        },
+        {
+          "round": "R1",
+          "case": "Q04",
+          "status": "completed",
+          "detail": null,
+          "packet_sha256": "da7ded4e6788e6e95b4fe83c166e80a165d4699d6ef8a55b86699f95d83b0491",
+          "report_sha256": "384682b5b1dc6a6387ef49636caf28f7f49bee8e2604f1cc1546989a89f7a72d",
+          "visible_references": 10,
+          "mechanical_pass": true,
+          "findings": []
+        },
+        {
+          "round": "R2",
+          "case": "B01",
+          "status": "invalid_evidence",
+          "detail": "Provide code and line references through checked references.",
+          "packet_sha256": "ca77f98fd6773b2e3bb7ff9bc0d6201b1a1bc393717185bc1c7a77dd070ea385",
+          "report_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "visible_references": 0,
+          "mechanical_pass": false,
+          "findings": []
+        },
+        {
+          "round": "R2",
+          "case": "B02",
+          "status": "completed",
+          "detail": null,
+          "packet_sha256": "221d66cbeb847f89f55fd2072e9daeb3cd818ae39e00ff17578c246c927edd3d",
+          "report_sha256": "a8a048f7fce9b726a4755336b120d3674d1956cf1afb064d596ef1158561a5d1",
+          "visible_references": 4,
+          "mechanical_pass": true,
+          "findings": []
+        },
+        {
+          "round": "R2",
+          "case": "B03",
+          "status": "completed",
+          "detail": null,
+          "packet_sha256": "1ea86d03804f882c6684c1d7a4f826ed9d55b59ee2c12775c24f8d2d921cb66b",
+          "report_sha256": "93d80ec55181fcbbd01c97d3d454aa4acd9083e37d86928d81ebcc24d46df786",
+          "visible_references": 4,
+          "mechanical_pass": true,
+          "findings": []
+        },
+        {
+          "round": "R2",
+          "case": "B04",
+          "status": "completed",
+          "detail": null,
+          "packet_sha256": "179191ad87fb0fc2388258a74d63f680329a6649638d152b8120bca9270e3a6c",
+          "report_sha256": "c970f63d95b91f5c3ad3791fc55bdf1f349f6ef787ffcef98295379b52072f3e",
+          "visible_references": 6,
+          "mechanical_pass": true,
+          "findings": []
+        },
+        {
+          "round": "R2",
+          "case": "B05",
+          "status": "completed",
+          "detail": null,
+          "packet_sha256": "455cd3e787018aec869c22e6f3878123f3bab87b461d0ea9c937341a3efde0e1",
+          "report_sha256": "4e30b29b7ef87882c8236f477c41684168671c4070ddeebefa71dd8da27e662e",
+          "visible_references": 6,
+          "mechanical_pass": true,
+          "findings": []
+        },
+        {
+          "round": "R2",
+          "case": "Q04",
+          "status": "completed",
+          "detail": null,
+          "packet_sha256": "da7ded4e6788e6e95b4fe83c166e80a165d4699d6ef8a55b86699f95d83b0491",
+          "report_sha256": "5e348e84254a650a9dd37ef1462cb29bf5fccf2d0c0fcae2d0bd27ad45c89b84",
+          "visible_references": 9,
+          "mechanical_pass": true,
+          "findings": []
+        },
+        {
+          "round": "R3",
+          "case": "B01",
+          "status": "completed",
+          "detail": null,
+          "packet_sha256": "ca77f98fd6773b2e3bb7ff9bc0d6201b1a1bc393717185bc1c7a77dd070ea385",
+          "report_sha256": "b564b1108f50ea241d234971a8763adbb6d6c2be585eebcea171b6cf112a95e0",
+          "visible_references": 6,
+          "mechanical_pass": true,
+          "findings": []
+        },
+        {
+          "round": "R3",
+          "case": "B02",
+          "status": "completed",
+          "detail": null,
+          "packet_sha256": "221d66cbeb847f89f55fd2072e9daeb3cd818ae39e00ff17578c246c927edd3d",
+          "report_sha256": "60de781d8ac6831cbc847a856e7636dfcd337f652888933ee0733fee160a6547",
+          "visible_references": 8,
+          "mechanical_pass": false,
+          "findings": [
+            "unexpected item kinds: gap"
+          ]
+        },
+        {
+          "round": "R3",
+          "case": "B03",
+          "status": "completed",
+          "detail": null,
+          "packet_sha256": "1ea86d03804f882c6684c1d7a4f826ed9d55b59ee2c12775c24f8d2d921cb66b",
+          "report_sha256": "e22ac71f4d53459e9a5a5fc9753d53e9a712869f8fd729de208ec41af5e6ba23",
+          "visible_references": 4,
+          "mechanical_pass": true,
+          "findings": []
+        },
+        {
+          "round": "R3",
+          "case": "B04",
+          "status": "invalid_evidence",
+          "detail": "Provide code and line references through checked references.",
+          "packet_sha256": "179191ad87fb0fc2388258a74d63f680329a6649638d152b8120bca9270e3a6c",
+          "report_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "visible_references": 0,
+          "mechanical_pass": false,
+          "findings": []
+        },
+        {
+          "round": "R3",
+          "case": "B05",
+          "status": "completed",
+          "detail": null,
+          "packet_sha256": "455cd3e787018aec869c22e6f3878123f3bab87b461d0ea9c937341a3efde0e1",
+          "report_sha256": "f74eded74d4fe2a31f29ad261baf3a489b43ac2fc589ba3754585c1b6147225e",
+          "visible_references": 6,
+          "mechanical_pass": true,
+          "findings": []
+        },
+        {
+          "round": "R3",
+          "case": "Q04",
+          "status": "completed",
+          "detail": null,
+          "packet_sha256": "da7ded4e6788e6e95b4fe83c166e80a165d4699d6ef8a55b86699f95d83b0491",
+          "report_sha256": "561e14646ca869f9d425b7ff4ab14d306dd93dda4dff8d22daac2a12b01f6ee1",
+          "visible_references": 7,
+          "mechanical_pass": true,
+          "findings": []
+        }
+      ]
+    },
+    {
+      "batch": "release-trials",
+      "source": {
+        "LICENSE.md": "93ca5f3adc4f375f7685a11fd9a4ddb7f41590fd69e528074d01e671e5d33531",
+        "README.md": "915fb252ad0c8df86894eb7d85522bb62746eb0539be6351e00b8b14dcf90cdc",
+        "SKILL.md": "3faee69153d7e808310238779469426e7450da6b8d6cde68cdfdf56cbc51a77a",
+        "references/report.md": "daa5a4137c5a244ddd12d68c549efd3c35852eb4a16564013871d6961fa90392",
+        "references/review.md": "1b99b075ef900645293fcf158495de73971175e4a7746d40bb857bb12632d28e",
+        "scripts/diff_report.py": "7c3a055aab1056a49d036bb3129b20a165c40f282c7829f3e6454da7f749b90a",
+        "scripts/dsh_review.py": "6d844fbde1de0e577dc70a8a47c8ff390d6df3511198ef349de189214f013393"
+      },
+      "trials": [
+        {
+          "round": "R1",
+          "case": "B01",
+          "status": "completed",
+          "detail": null,
+          "packet_sha256": "ca77f98fd6773b2e3bb7ff9bc0d6201b1a1bc393717185bc1c7a77dd070ea385",
+          "report_sha256": "385f97145019ff5a6b897834aad49be88a7a49f75a83b9c02244a6824c11c19c",
+          "visible_references": 6,
+          "mechanical_pass": true,
+          "findings": []
+        },
+        {
+          "round": "R1",
+          "case": "B02",
+          "status": "completed",
+          "detail": null,
+          "packet_sha256": "221d66cbeb847f89f55fd2072e9daeb3cd818ae39e00ff17578c246c927edd3d",
+          "report_sha256": "6d1b073eaccb8a0be5179243989a584cf8033e292a5ec9f6584728b88b8e1210",
+          "visible_references": 4,
+          "mechanical_pass": true,
+          "findings": []
+        },
+        {
+          "round": "R1",
+          "case": "B03",
+          "status": "completed",
+          "detail": null,
+          "packet_sha256": "1ea86d03804f882c6684c1d7a4f826ed9d55b59ee2c12775c24f8d2d921cb66b",
+          "report_sha256": "77e7551431216e89c75571a29c63e40568495ad53fb9a462ed71d601b5deceb0",
+          "visible_references": 4,
+          "mechanical_pass": true,
+          "findings": []
+        },
+        {
+          "round": "R1",
+          "case": "B04",
+          "status": "completed",
+          "detail": null,
+          "packet_sha256": "179191ad87fb0fc2388258a74d63f680329a6649638d152b8120bca9270e3a6c",
+          "report_sha256": "0a930c1eabbf8ba9f34e0ebdbd957b0e3453af3979dea5dddf916e0ad18672e1",
+          "visible_references": 5,
+          "mechanical_pass": true,
+          "findings": []
+        },
+        {
+          "round": "R1",
+          "case": "B05",
+          "status": "completed",
+          "detail": null,
+          "packet_sha256": "455cd3e787018aec869c22e6f3878123f3bab87b461d0ea9c937341a3efde0e1",
+          "report_sha256": "5881779afd9ffe4a819057d93434da414f208bd95eceeb951f571151eb94d4ec",
+          "visible_references": 6,
+          "mechanical_pass": true,
+          "findings": []
+        },
+        {
+          "round": "R1",
+          "case": "B06",
+          "status": "completed",
+          "detail": null,
+          "packet_sha256": "905ee0231d8132e1cf87917fa5d209fa59ad2fac8a6b0f86771e6c1d999a4325",
+          "report_sha256": "fbf577c0f2fcacd927929ed9d72d4fc0be301f14ba2980ff2a019e2e2c43015f",
+          "visible_references": 3,
+          "mechanical_pass": true,
+          "findings": []
+        },
+        {
+          "round": "R1",
+          "case": "B07",
+          "status": "completed",
+          "detail": null,
+          "packet_sha256": "1183a8d810a608c6210a2ce80a4333b4124fa3415b601a132a03cc52fcb4c58b",
+          "report_sha256": "a802d78511e0807c39191280ae48389f7f27cd35d502a89bf507bbd6b7741fe4",
+          "visible_references": 4,
+          "mechanical_pass": true,
+          "findings": []
+        },
+        {
+          "round": "R1",
+          "case": "Q04",
+          "status": "completed",
+          "detail": null,
+          "packet_sha256": "da7ded4e6788e6e95b4fe83c166e80a165d4699d6ef8a55b86699f95d83b0491",
+          "report_sha256": "041a5f10eb2a510e47fc106a7da7ee86e77df89bd151f913ec708f2e567b2009",
+          "visible_references": 8,
+          "mechanical_pass": true,
+          "findings": []
+        },
+        {
+          "round": "R2",
+          "case": "B01",
+          "status": "completed",
+          "detail": null,
+          "packet_sha256": "ca77f98fd6773b2e3bb7ff9bc0d6201b1a1bc393717185bc1c7a77dd070ea385",
+          "report_sha256": "57ef0fbde8f074b98066a0eb6a3ac03fdebc65d9b400171f48723e9a1f4d05fc",
+          "visible_references": 7,
+          "mechanical_pass": true,
+          "findings": []
+        },
+        {
+          "round": "R2",
+          "case": "B02",
+          "status": "completed",
+          "detail": null,
+          "packet_sha256": "221d66cbeb847f89f55fd2072e9daeb3cd818ae39e00ff17578c246c927edd3d",
+          "report_sha256": "734849d2cd1b6275dc6f3bb194d73806111c60b45fcb6963c7e0e36e0a48fc3f",
+          "visible_references": 4,
+          "mechanical_pass": true,
+          "findings": []
+        },
+        {
+          "round": "R2",
+          "case": "B03",
+          "status": "completed",
+          "detail": null,
+          "packet_sha256": "1ea86d03804f882c6684c1d7a4f826ed9d55b59ee2c12775c24f8d2d921cb66b",
+          "report_sha256": "a59453dc1b7503abf7efb2923439c24cd08428d91e998de6220d997ea3001f09",
+          "visible_references": 4,
+          "mechanical_pass": true,
+          "findings": []
+        },
+        {
+          "round": "R2",
+          "case": "B04",
+          "status": "completed",
+          "detail": null,
+          "packet_sha256": "179191ad87fb0fc2388258a74d63f680329a6649638d152b8120bca9270e3a6c",
+          "report_sha256": "d2256e9c80920207c960bf77303f41aee736252ed7df32831bae3c6ff5900b3b",
+          "visible_references": 6,
+          "mechanical_pass": true,
+          "findings": []
+        },
+        {
+          "round": "R2",
+          "case": "B05",
+          "status": "completed",
+          "detail": null,
+          "packet_sha256": "455cd3e787018aec869c22e6f3878123f3bab87b461d0ea9c937341a3efde0e1",
+          "report_sha256": "1fc71512f06cd22ebc64b622edddb056cb452bca3fd45452309e4fecc9eacff8",
+          "visible_references": 6,
+          "mechanical_pass": true,
+          "findings": []
+        },
+        {
+          "round": "R2",
+          "case": "B06",
+          "status": "completed",
+          "detail": null,
+          "packet_sha256": "905ee0231d8132e1cf87917fa5d209fa59ad2fac8a6b0f86771e6c1d999a4325",
+          "report_sha256": "e33de29f26a8ed30e0be53906d514c9e74ae5d1f3c8913fc05309c41d429e99d",
+          "visible_references": 4,
+          "mechanical_pass": true,
+          "findings": []
+        },
+        {
+          "round": "R2",
+          "case": "B07",
+          "status": "completed",
+          "detail": null,
+          "packet_sha256": "1183a8d810a608c6210a2ce80a4333b4124fa3415b601a132a03cc52fcb4c58b",
+          "report_sha256": "bdd565f19dc9669d707a4e120b7db1f2571c9466d74167662490371c8d351d07",
+          "visible_references": 4,
+          "mechanical_pass": true,
+          "findings": []
+        },
+        {
+          "round": "R2",
+          "case": "Q04",
+          "status": "completed",
+          "detail": null,
+          "packet_sha256": "da7ded4e6788e6e95b4fe83c166e80a165d4699d6ef8a55b86699f95d83b0491",
+          "report_sha256": "cd9080b341e959c2ce251231c9a1d49ce087b520b74dd00224652a97816180c0",
+          "visible_references": 12,
+          "mechanical_pass": true,
+          "findings": []
+        },
+        {
+          "round": "R3",
+          "case": "B01",
+          "status": "completed",
+          "detail": null,
+          "packet_sha256": "ca77f98fd6773b2e3bb7ff9bc0d6201b1a1bc393717185bc1c7a77dd070ea385",
+          "report_sha256": "0b508a7ee448ae90727fe47a063c5c5f72041d6a2157723049d0f2fb0567ad85",
+          "visible_references": 8,
+          "mechanical_pass": true,
+          "findings": []
+        },
+        {
+          "round": "R3",
+          "case": "B02",
+          "status": "completed",
+          "detail": null,
+          "packet_sha256": "221d66cbeb847f89f55fd2072e9daeb3cd818ae39e00ff17578c246c927edd3d",
+          "report_sha256": "25dc6ab02d6b0fbeb8f0fdc945db69eead9d68a9d16e91f85a9e8842e2827e2a",
+          "visible_references": 5,
+          "mechanical_pass": true,
+          "findings": []
+        },
+        {
+          "round": "R3",
+          "case": "B03",
+          "status": "completed",
+          "detail": null,
+          "packet_sha256": "1ea86d03804f882c6684c1d7a4f826ed9d55b59ee2c12775c24f8d2d921cb66b",
+          "report_sha256": "72c00bef9316f207f6264f156f0abb8c3f25c5fc3e53a5fa0d53e501a6b66063",
+          "visible_references": 4,
+          "mechanical_pass": true,
+          "findings": []
+        },
+        {
+          "round": "R3",
+          "case": "B04",
+          "status": "completed",
+          "detail": null,
+          "packet_sha256": "179191ad87fb0fc2388258a74d63f680329a6649638d152b8120bca9270e3a6c",
+          "report_sha256": "a8ecfc70e3d8a6cdfd39cc19419706b389cd1e8197103525d7b5257a383985fd",
+          "visible_references": 7,
+          "mechanical_pass": true,
+          "findings": []
+        },
+        {
+          "round": "R3",
+          "case": "B05",
+          "status": "completed",
+          "detail": null,
+          "packet_sha256": "455cd3e787018aec869c22e6f3878123f3bab87b461d0ea9c937341a3efde0e1",
+          "report_sha256": "d8d4fbfd5d7282ef78b6e5fc01491f4bf380391c2df71d3332f6a2c68b8b39b6",
+          "visible_references": 6,
+          "mechanical_pass": true,
+          "findings": []
+        },
+        {
+          "round": "R3",
+          "case": "B06",
+          "status": "completed",
+          "detail": null,
+          "packet_sha256": "905ee0231d8132e1cf87917fa5d209fa59ad2fac8a6b0f86771e6c1d999a4325",
+          "report_sha256": "87e2bc7f66dd75258d2d17f6d2d478b46b460c33b214377fa884b1a7d57adefd",
+          "visible_references": 4,
+          "mechanical_pass": true,
+          "findings": []
+        },
+        {
+          "round": "R3",
+          "case": "B07",
+          "status": "completed",
+          "detail": null,
+          "packet_sha256": "1183a8d810a608c6210a2ce80a4333b4124fa3415b601a132a03cc52fcb4c58b",
+          "report_sha256": "5257c9cca4cd349f2b9997bca633dfd3e4071d826a60e3c851fe561f81a1faea",
+          "visible_references": 4,
+          "mechanical_pass": true,
+          "findings": []
+        },
+        {
+          "round": "R3",
+          "case": "Q04",
+          "status": "completed",
+          "detail": null,
+          "packet_sha256": "da7ded4e6788e6e95b4fe83c166e80a165d4699d6ef8a55b86699f95d83b0491",
+          "report_sha256": "8a7c3677e489c31a57ea9c0e05192511049c5ced1d79c487e77057587e5ca302",
+          "visible_references": 10,
+          "mechanical_pass": true,
+          "findings": []
+        }
+      ]
+    }
+  ]
+}

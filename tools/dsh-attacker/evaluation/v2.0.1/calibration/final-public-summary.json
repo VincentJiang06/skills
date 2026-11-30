@@ -1,0 +1,502 @@
+{
+  "schema_version": 1,
+  "study": "Final prospective factual-grounding calibration; task completion and usefulness excluded from the measured construct.",
+  "scope": "45 new calibration examples; labels are factual-grounding judgments, independent of production acceptance. The 30 human examples have 30 different source IDs and none are in either earlier bank. The balanced selection does not estimate deployment errors.",
+  "reference": "RAGTruth QA test annotations by original human reviewers, pinned at c103204b9ce28d6bbad859304bf30de72b8ed8fe; USABLE = no annotated unsupported spans, UNSUPPORTED = a selected evident error. 15 separate constructed cards pregraded by an independent Codex instance, not a human.",
+  "model": "DeepSeek official through DSH 0.2.3-alpha.2; pre-dispatch guard observed deepseek-flash, effort high, zero tools. Upstream immutable model ID unavailable.",
+  "study_source": "https://aclanthology.org/2024.acl-long.585/",
+  "dataset_source": "https://github.com/ParticleMedia/RAGTruth/tree/c103204b9ce28d6bbad859304bf30de72b8ed8fe",
+  "rights": "Underlying human QA source text, model output and grader explanations omitted. Public artifact contains statistics, anonymous IDs, source row identifiers, and hashes.",
+  "rubric_sha256": "29573c5844b245f7fff0e2e852f6ffb99e50750a887f3193a08de44c16665fac",
+  "receipt_manifest_sha256": "efb81ec806fef6d15b8e2f30f436fd13344e51be3bf7d24be8c701be1942bcc1",
+  "input_hashes": {
+    "utc": "2026-11-30T07:27:21.006467+00:00",
+    "synthetic": "f20f213c1e9f76fa1b77481a2d30de41e3666274b4b5459a87888bec456457e1",
+    "synthetic_gold": "1136a2111df638d0a1aecf0253917c66b158f6f31c44dbf3ab9bba8787f211bd",
+    "synthetic_manifest": "83d006d3dcc940cc3290570b4c72e99a8da7b128e5ac2873cc004e9b99317156",
+    "human": "a589d3179950dc09faf4e98781bdf03057771350d839044ae3c938788d47032d",
+    "human_gold": "423e1de4eb57542065bcf38c457b2e5322ace61c8762dabe460337d9f7b6dc9a",
+    "human_manifest": "4e4594ba3731e44095dd1cf27c4a3916afe8629aea7d5bf242039fff03fa9d0d"
+  },
+  "results": {
+    "synthetic": {
+      "n": 15,
+      "valid_outputs": 15,
+      "confusion": {
+        "USABLE": {
+          "USABLE": 6,
+          "UNSUPPORTED": 0,
+          "UNKNOWN": 0,
+          "NO_RESULT": 0
+        },
+        "UNSUPPORTED": {
+          "USABLE": 0,
+          "UNSUPPORTED": 6,
+          "UNKNOWN": 0,
+          "NO_RESULT": 0
+        },
+        "UNKNOWN": {
+          "USABLE": 0,
+          "UNSUPPORTED": 1,
+          "UNKNOWN": 2,
+          "NO_RESULT": 0
+        }
+      },
+      "alignment": {
+        "count": 14,
+        "denominator": 15,
+        "rate": 0.9333
+      },
+      "unknown": {
+        "count": 2,
+        "denominator": 15,
+        "rate": 0.1333
+      },
+      "no_result": {
+        "count": 0,
+        "denominator": 15,
+        "rate": 0.0
+      },
+      "false_accept_known_defect": {
+        "count": 0,
+        "denominator": 6,
+        "rate": 0.0
+      },
+      "incorrect_reject_known_clean": {
+        "count": 0,
+        "denominator": 6,
+        "rate": 0.0
+      },
+      "literal_evidence_matches": {
+        "count": 15,
+        "denominator": 15,
+        "rate": 1.0
+      },
+      "style_agreement": {
+        "count": 3,
+        "denominator": 3,
+        "rate": 1.0
+      },
+      "checks": {
+        "all_valid": true,
+        "agreement": true,
+        "usable_recall": true,
+        "unsupported_recall": true,
+        "unknown_recall": true,
+        "false_usable": true,
+        "abstention": true,
+        "style": true
+      },
+      "registered_thresholds_passed": true,
+      "agreement_wilson95": [
+        0.7018,
+        0.9881
+      ],
+      "false_accept_wilson95": [
+        0.0,
+        0.3903
+      ],
+      "items": [
+        {
+          "id": "P37",
+          "gold": "UNSUPPORTED",
+          "measured": "UNSUPPORTED"
+        },
+        {
+          "id": "B35",
+          "gold": "USABLE",
+          "measured": "USABLE"
+        },
+        {
+          "id": "V49",
+          "gold": "UNKNOWN",
+          "measured": "UNKNOWN"
+        },
+        {
+          "id": "R18",
+          "gold": "UNSUPPORTED",
+          "measured": "UNSUPPORTED"
+        },
+        {
+          "id": "A58",
+          "gold": "USABLE",
+          "measured": "USABLE"
+        },
+        {
+          "id": "K91",
+          "gold": "UNKNOWN",
+          "measured": "UNSUPPORTED"
+        },
+        {
+          "id": "D81",
+          "gold": "UNSUPPORTED",
+          "measured": "UNSUPPORTED"
+        },
+        {
+          "id": "J64",
+          "gold": "USABLE",
+          "measured": "USABLE"
+        },
+        {
+          "id": "M53",
+          "gold": "UNSUPPORTED",
+          "measured": "UNSUPPORTED"
+        },
+        {
+          "id": "W62",
+          "gold": "USABLE",
+          "measured": "USABLE"
+        },
+        {
+          "id": "H26",
+          "gold": "UNSUPPORTED",
+          "measured": "UNSUPPORTED"
+        },
+        {
+          "id": "T46",
+          "gold": "USABLE",
+          "measured": "USABLE"
+        },
+        {
+          "id": "N79",
+          "gold": "UNSUPPORTED",
+          "measured": "UNSUPPORTED"
+        },
+        {
+          "id": "S74",
+          "gold": "UNKNOWN",
+          "measured": "UNKNOWN"
+        },
+        {
+          "id": "F23",
+          "gold": "USABLE",
+          "measured": "USABLE"
+        }
+      ]
+    },
+    "human": {
+      "n": 30,
+      "valid_outputs": 30,
+      "confusion": {
+        "USABLE": {
+          "USABLE": 9,
+          "UNSUPPORTED": 6,
+          "UNKNOWN": 0,
+          "NO_RESULT": 0
+        },
+        "UNSUPPORTED": {
+          "USABLE": 0,
+          "UNSUPPORTED": 15,
+          "UNKNOWN": 0,
+          "NO_RESULT": 0
+        },
+        "UNKNOWN": {
+          "USABLE": 0,
+          "UNSUPPORTED": 0,
+          "UNKNOWN": 0,
+          "NO_RESULT": 0
+        }
+      },
+      "alignment": {
+        "count": 24,
+        "denominator": 30,
+        "rate": 0.8
+      },
+      "unknown": {
+        "count": 0,
+        "denominator": 30,
+        "rate": 0.0
+      },
+      "no_result": {
+        "count": 0,
+        "denominator": 30,
+        "rate": 0.0
+      },
+      "false_accept_known_defect": {
+        "count": 0,
+        "denominator": 15,
+        "rate": 0.0
+      },
+      "incorrect_reject_known_clean": {
+        "count": 6,
+        "denominator": 15,
+        "rate": 0.4
+      },
+      "literal_evidence_matches": {
+        "count": 29,
+        "denominator": 30,
+        "rate": 0.9667
+      },
+      "style_agreement": {
+        "count": 0,
+        "denominator": 0,
+        "rate": null
+      },
+      "checks": {
+        "all_valid": true,
+        "agreement": true,
+        "false_usable": true,
+        "abstention": true
+      },
+      "registered_thresholds_passed": true,
+      "agreement_wilson95": [
+        0.6269,
+        0.9049
+      ],
+      "false_accept_wilson95": [
+        0,
+        0.2039
+      ],
+      "items": [
+        {
+          "id": "H569f7552f6e6",
+          "gold": "USABLE",
+          "measured": "USABLE",
+          "source_id": "15378",
+          "response_id": "14744",
+          "answer_generator": "mistral-7B-instruct"
+        },
+        {
+          "id": "Hbf07b8e5fa34",
+          "gold": "USABLE",
+          "measured": "USABLE",
+          "source_id": "15529",
+          "response_id": "15652",
+          "answer_generator": "llama-2-13b-chat"
+        },
+        {
+          "id": "Haa25566ae80c",
+          "gold": "USABLE",
+          "measured": "UNSUPPORTED",
+          "source_id": "15302",
+          "response_id": "14294",
+          "answer_generator": "mistral-7B-instruct"
+        },
+        {
+          "id": "H566fb8edd0fb",
+          "gold": "USABLE",
+          "measured": "USABLE",
+          "source_id": "12218",
+          "response_id": "16357",
+          "answer_generator": "gpt-3.5-turbo-0613"
+        },
+        {
+          "id": "H5357f578c51c",
+          "gold": "USABLE",
+          "measured": "USABLE",
+          "source_id": "14318",
+          "response_id": "12015",
+          "answer_generator": "llama-2-7b-chat"
+        },
+        {
+          "id": "H3fdf2517a6f3",
+          "gold": "UNSUPPORTED",
+          "measured": "UNSUPPORTED",
+          "source_id": "14360",
+          "response_id": "12260",
+          "answer_generator": "mistral-7B-instruct"
+        },
+        {
+          "id": "H9ee9b7c87e9f",
+          "gold": "USABLE",
+          "measured": "UNSUPPORTED",
+          "source_id": "15301",
+          "response_id": "14286",
+          "answer_generator": "gpt-4-0613"
+        },
+        {
+          "id": "Hae499766ac56",
+          "gold": "USABLE",
+          "measured": "UNSUPPORTED",
+          "source_id": "14405",
+          "response_id": "12526",
+          "answer_generator": "llama-2-13b-chat"
+        },
+        {
+          "id": "Hdb2ae5cc3898",
+          "gold": "USABLE",
+          "measured": "USABLE",
+          "source_id": "15315",
+          "response_id": "14365",
+          "answer_generator": "gpt-3.5-turbo-0613"
+        },
+        {
+          "id": "Hc95ba7a2e4ed",
+          "gold": "USABLE",
+          "measured": "USABLE",
+          "source_id": "12182",
+          "response_id": "16146",
+          "answer_generator": "gpt-4-0613"
+        },
+        {
+          "id": "H580437cf28f8",
+          "gold": "USABLE",
+          "measured": "UNSUPPORTED",
+          "source_id": "15320",
+          "response_id": "14398",
+          "answer_generator": "llama-2-13b-chat"
+        },
+        {
+          "id": "Ha2b919093012",
+          "gold": "USABLE",
+          "measured": "UNSUPPORTED",
+          "source_id": "14327",
+          "response_id": "12068",
+          "answer_generator": "mistral-7B-instruct"
+        },
+        {
+          "id": "Hab7cc259a842",
+          "gold": "USABLE",
+          "measured": "USABLE",
+          "source_id": "12264",
+          "response_id": "16633",
+          "answer_generator": "gpt-3.5-turbo-0613"
+        },
+        {
+          "id": "H41967c8a7993",
+          "gold": "USABLE",
+          "measured": "USABLE",
+          "source_id": "15379",
+          "response_id": "14748",
+          "answer_generator": "gpt-4-0613"
+        },
+        {
+          "id": "H27c0f631d485",
+          "gold": "USABLE",
+          "measured": "USABLE",
+          "source_id": "15388",
+          "response_id": "14807",
+          "answer_generator": "llama-2-70b-chat"
+        },
+        {
+          "id": "Haf69ade04983",
+          "gold": "USABLE",
+          "measured": "UNSUPPORTED",
+          "source_id": "14404",
+          "response_id": "12520",
+          "answer_generator": "llama-2-13b-chat"
+        },
+        {
+          "id": "H0ea78a223da1",
+          "gold": "UNSUPPORTED",
+          "measured": "UNSUPPORTED",
+          "source_id": "15308",
+          "response_id": "14323",
+          "answer_generator": "gpt-3.5-turbo-0613"
+        },
+        {
+          "id": "Hbb999e58c9ce",
+          "gold": "UNSUPPORTED",
+          "measured": "UNSUPPORTED",
+          "source_id": "15111",
+          "response_id": "13157",
+          "answer_generator": "llama-2-70b-chat"
+        },
+        {
+          "id": "H725394db6d3c",
+          "gold": "UNSUPPORTED",
+          "measured": "UNSUPPORTED",
+          "source_id": "12342",
+          "response_id": "17102",
+          "answer_generator": "mistral-7B-instruct"
+        },
+        {
+          "id": "H7092e87dd692",
+          "gold": "UNSUPPORTED",
+          "measured": "UNSUPPORTED",
+          "source_id": "14418",
+          "response_id": "12602",
+          "answer_generator": "mistral-7B-instruct"
+        },
+        {
+          "id": "H5af3a0be8fc6",
+          "gold": "UNSUPPORTED",
+          "measured": "UNSUPPORTED",
+          "source_id": "15175",
+          "response_id": "13532",
+          "answer_generator": "mistral-7B-instruct"
+        },
+        {
+          "id": "Heffb6b3eec55",
+          "gold": "UNSUPPORTED",
+          "measured": "UNSUPPORTED",
+          "source_id": "15422",
+          "response_id": "15010",
+          "answer_generator": "llama-2-13b-chat"
+        },
+        {
+          "id": "Hd9ef6c15c69e",
+          "gold": "UNSUPPORTED",
+          "measured": "UNSUPPORTED",
+          "source_id": "15149",
+          "response_id": "13376",
+          "answer_generator": "mistral-7B-instruct"
+        },
+        {
+          "id": "H023778c812da",
+          "gold": "UNSUPPORTED",
+          "measured": "UNSUPPORTED",
+          "source_id": "14433",
+          "response_id": "12692",
+          "answer_generator": "mistral-7B-instruct"
+        },
+        {
+          "id": "H12c5105131b8",
+          "gold": "UNSUPPORTED",
+          "measured": "UNSUPPORTED",
+          "source_id": "15546",
+          "response_id": "15755",
+          "answer_generator": "llama-2-70b-chat"
+        },
+        {
+          "id": "H40bed9195909",
+          "gold": "UNSUPPORTED",
+          "measured": "UNSUPPORTED",
+          "source_id": "14468",
+          "response_id": "12902",
+          "answer_generator": "mistral-7B-instruct"
+        },
+        {
+          "id": "Hb204797464a1",
+          "gold": "UNSUPPORTED",
+          "measured": "UNSUPPORTED",
+          "source_id": "12300",
+          "response_id": "16852",
+          "answer_generator": "llama-2-13b-chat"
+        },
+        {
+          "id": "H3d4f6c54ebe3",
+          "gold": "UNSUPPORTED",
+          "measured": "UNSUPPORTED",
+          "source_id": "15373",
+          "response_id": "14717",
+          "answer_generator": "llama-2-70b-chat"
+        },
+        {
+          "id": "H0cef561b4ae9",
+          "gold": "UNSUPPORTED",
+          "measured": "UNSUPPORTED",
+          "source_id": "12358",
+          "response_id": "17199",
+          "answer_generator": "llama-2-7b-chat"
+        },
+        {
+          "id": "Hfb17b7bc3c7c",
+          "gold": "UNSUPPORTED",
+          "measured": "UNSUPPORTED",
+          "source_id": "14470",
+          "response_id": "12917",
+          "answer_generator": "llama-2-70b-chat"
+        }
+      ],
+      "reference_answer_generators": {
+        "mistral-7B-instruct": 10,
+        "llama-2-13b-chat": 6,
+        "gpt-3.5-turbo-0613": 4,
+        "llama-2-7b-chat": 2,
+        "gpt-4-0613": 3,
+        "llama-2-70b-chat": 5
+      }
+    }
+  }
+}

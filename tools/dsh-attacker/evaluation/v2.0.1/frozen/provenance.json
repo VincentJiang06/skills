@@ -1,0 +1,13 @@
+{
+  "historical_layout_digests": {
+    "holdout/SHA256SUMS": "66f7c4ec0e8033c250b6228dd020fa8aae0070a89d0208143ab9782630ea84af",
+    "scoring/SHA256SUMS": "6341790ec0408723435023f85f683491903bca0b9ed81bbbfcd190dd86ccd007",
+    "scoring/plan.json": "d0ebd7d4129f4b15d2ffa4b68032d6dfd6e66e16166763dd720cd2aca3a31d62",
+    "scoring/score_trials.py": "ceb105d27132fa9eeb9c2455262f9ef92aae3c309832a38069da11f00315f7af",
+    "holdout3/SHA256SUMS": "6a4dd11bafe48206eff4ef68e6583a717ad2d73f22b1a4fb82df36202922d750",
+    "holdout3/sealed/plan.json": "84f6afe93ef890a48a7b7dd8846553511fe619a97c99b37a6e0d118a98215f38",
+    "holdout3/scoring/score_release.py": "8500b54e262ac12a54559d3b6804fada9fa178e34cf52ae2be2bf9cee04582a3",
+    "holdout/sealed/key.json": "6e1cf96eb949259d7c1f2249b32866b6a2083b32a335e3ae283de6948f525d48"
+  },
+  "mapping": "Original plans retain their source fields. replay.py resolves each fixed case to packets/<id>.md and validates both registered question and packet digests. Original evidence/fixture lookup routines are the only scorer bindings replaced for portable replay."
+}

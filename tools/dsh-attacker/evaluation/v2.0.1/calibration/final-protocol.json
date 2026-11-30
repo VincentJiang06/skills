@@ -1,0 +1,13 @@
+{
+  "experiment": "Final prospective factual-grounding calibration; no third development retest and no further tuning on these results.",
+  "scope": "Same source-grounding protocol for every independent constructed and human-annotated card. Source fidelity is separate from task usefulness or completeness. Technical output USABLE denotes factually supported under this rubric. The 2.0.1 product has separate criteria. The changed construct limits comparison with prior studies.",
+  "reason": "Two scoring protocols judged answer completeness as well as grounding, while RAGTruth annotates supportedness. The revised protocol changes this definition for all examples, before testing. Other prior reading errors cannot all be attributed to the construct mismatch.",
+  "data": "15 new independently written synthetic cards (6 clean, 6 erroneous, 3 indeterminate and three controlled style pairs) and 30 RAGTruth QA responses (15 adjudicated-clean and 15 known defects). Independent curators freeze cards, gold, source IDs, and selection rule. Exclude all previous selected source IDs. Do not drop, add, replace, or relabel any case after inference. No previous answers enter the new score.",
+  "inference": "One fresh, tool-free, high-effort DSH agent on official DeepSeek per card; immutable upstream model identifier is unavailable. Supply full question, source and response with no answer key, cohort identity or prior predictions. All 45 eligible cards independently scored once. One extra call only after timeout or failed DSH process with no public answer. No retry for verdict or malformed output.",
+  "calibration_thresholds": {
+    "constructed": "Require 15/15 valid. Overall >=13/15; correct >=5/6 gold clean, >=5/6 gold defective, >=2/3 gold indeterminate. Zero gold defective/indeterminate accepted as clean; <=4/15 predicted UNKNOWN. All three within-case style pairs agree.",
+    "human": "Require 30/30 valid. Overall agreement >=80% (24/30), at most 20% of known defects marked usable (3/15), and at most 20% UNKNOWN (6/30). Report clean false rejections separately."
+  },
+  "evidence": "Freeze predictions before unblinding. Report full 3-class confusion plus NO_RESULT, per-item anonymous classifications, distinct host sessions, sample uncertainty, and all threshold components separately. Use a cold offline replay to confirm counts. No pooling between configurations, development and test banks. Final score does not prove open-ended production quality.",
+  "stop": "One 45-card prospective experiment. A failure is recorded without semantic retries, threshold changes, or additional sampling."
+}

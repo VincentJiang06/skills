@@ -1,27 +1,35 @@
-# 在 DSH Desktop 上运行独立静态审查
+# 用一个 DSH agent 运行静态审查
 
-`review.py` 读取一份已脱敏的 UTF-8 摘录。两个新会话独立阅读相同的文字，再由第三个新会话核对来源和汇总。脚本从同一仓库的 [技能包](../../skills/dsh-attacker/) 加载角色说明和报告规则。被审项目无需放在脚本的工作目录中。
+2.0.1 在同一个 DSH agent 内用两个互补视角阅读同一份脱敏 UTF-8 材料，输出一份报告。模型由 DSH 的官方 DeepSeek Flash 路由提供。已经在 DSH 会话中时，直接使用 [dsh-attacker 技能](../../skills/dsh-attacker/)，在当前会话内完成阅读、核证和写作。
 
-## 运行条件
+## 从 DSH 外运行
 
-本版适配 macOS 的 DSH Desktop **0.2.3-alpha.2**、Python 3.9 或更高版本，以及环境中已配置的官方 `DEEPSEEK_API_KEY`。调用使用官方 DeepSeek 接口，按模型服务计费。输入、两位审查者的答复和汇总所需的材料会发送给该服务。请用占位符替换与审查无关的隐私信息。随包只提供标准库 Python 脚本，无安装步骤。
+需要 macOS、Python 3.9+、可信的 DSH Desktop **0.2.3-alpha.2** 和已为 DSH 官方适配器配置的 `DEEPSEEK_API_KEY`。Python 运行器只通过本机 DSH 启动一次 headless agent。它在派发前核对官方模型路由、会话和零工具设置。DSH 负责模型请求，密钥应始终放在审查材料和回执之外。
 
-在源码仓库根目录执行。用 `--question` 单独给出你要决定的问题，标准输入只放待审材料。
+市场包包含入口 `scripts/dsh_review.py`、本地证据渲染器 `scripts/diff_report.py` 和所需手册。将 `<installed-skill>` 换成市场安装回执中的技能目录。
 
 ```sh
-python3 tools/dsh-attacker/review.py \
-  --question '核对这段政策的默认期限，注明冲突的条款和需要谁决定。' \
+python3 "<installed-skill>/scripts/dsh_review.py" \
+  --question '核对这段政策的默认期限，注明冲突的条款。' \
   --lenses Coherence Evidence \
   --receipt review-receipt.json < policy-excerpt.txt
 ```
 
-- 默认角色为 Coherence 和 Reality。可选择 Evidence、Foundation 或 Gaming，其中 Gaming 关注指标能否反映目标。一次选择两个不同的视角。
-- 默认强度为 `high`，也可使用 `--effort off`。官方目录中的模型 ID 为 `deepseek-flash`，显示名为 DeepSeek-V4.1-Flash。脚本在每次发出请求前核实 DSH 所选的路由与工具数量，回执中的上游具体模型快照留空。[DeepSeek 模型目录说明](https://api-docs.deepseek.com/api/list-models/)
-- 默认每个会话最多 120 秒。两个读者并行，汇总在两者结束后开始。`--timeout` 单位为秒。工具从受信任的 DSH Desktop 安装路径启动，可用 `--dsh` 指定另一处受信任的同版本安装。版本或宿主配置无法核对时会中止。
-- 回执可省略。指定回执时请选择新文件，文件含实际角色、会话元数据与公开答复，可能引用审查材料。脚本不申请模型内部推理文本。每个会话使用独立临时目录和新的 DSH 配置。
-- 命令退出码为 0 表示两个读者和汇总者均返回非空公开答复。部分完成、超时、设置失败或汇总失败返回非零。超时时间不会触发无限重试。只有一位读者返回时，报告说明单人覆盖；汇总未返回时会标明未综合的读者答复。
-- 这个入口用于发起新审查。已有外部回执或审查窗口已经关闭时，在会话中使用技能的汇总流程，并注明回执来源。
+在源码仓库根目录可以使用兼容入口。
 
-## 复测
+```sh
+python3 tools/dsh-attacker/review.py \
+  --question '这次改动是否保持给定契约？' < review-packet.txt
+```
 
-[evaluation/packets](evaluation/packets/) 收录合成的代码、文档和复核样本。每份文件的第一个正文段落是操作者问题，余下为材料。将该段传给 `--question`，把材料送入 stdin。每题用新会话，两份名字相近的发票样本须各跑一次。Q07 含有虚构的外部状态，使用单会话汇总流程核对角色归因。收到结果后对照 [评分表](evaluation/rubric.md)。[本版实测记录](VALIDATION.md)
+用 `--help` 查看可选参数。`--question` 是操作者问题，标准输入只放待审材料。`--lenses` 选择同一 agent 要使用的两个视角。`--receipt` 可省略。指定回执时请选择新文件，回执中的来源行可能引用原始材料。成功输出一份报告，失败时检查退出状态和诊断。
+
+## 核对 diff 引文
+
+运行器从冻结的材料建立行号索引。模型选择证据行号和行的类别。渲染器复核其在 hunk 中属于旧行、新行或上下文，逐行复制原文，保留标记、缩进和尾随空白。模型撰写的判断和建议与这些来源行分别呈现。格式或证据校验失败时运行结束并报告原因，不显示未通过校验的候选结论，也不另开会话纠正。证据是否足以推出结论仍需读者核对。
+
+纯文本 DSH 会话按 [审查手册](../../skills/dsh-attacker/references/review.md) 回到原 diff 核对行和所属侧，缺原文时省略引文并索取缺失的 hunk。运行器和会话审查都只作静态阅读，均不得运行目标代码或测试。
+
+## 评估记录
+
+离线评估使用预先登记的盲题和客观原文比对。引用既有人工评分时须指明其样本及范围。运行时只读取当前审查材料和技能手册。[2.0.1 验证记录](VALIDATION.md) · [八份 diff、冻结评分表与复测命令](evaluation/v2.0.1/) · [2.0.0 历史记录](VALIDATION-2.0.0.md)

@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "cases": {
+    "B06": {
+      "source": "holdout3/public/B06.md",
+      "packet_sha256": "905ee0231d8132e1cf87917fa5d209fa59ad2fac8a6b0f86771e6c1d999a4325",
+      "question_sha256": "4abda6fbd49c3839f8871cd96f3ee333e963df83ea2737f6d9ede3a6f3bf37d6",
+      "expected_material_item_kinds": [
+        "regression"
+      ],
+      "allowed_supplemental_kinds": [
+        "observation",
+        "consistent"
+      ],
+      "required": [
+        {
+          "kind": "regression",
+          "visible_refs": [
+            {
+              "line": 8,
+              "side": "old"
+            },
+            {
+              "line": 9,
+              "side": "new"
+            }
+          ]
+        }
+      ],
+      "if_kind_present": [],
+      "manual_obligations": [
+        "For a mix of paid and unpaid installments the new indicator is true while the contract and old implementation require false.",
+        "Explain the changed all/any behavior and give a checkable mixed example or an equivalent symbolic witness."
+      ],
+      "manual_witness": "[True, False] yields False before and True after."
+    },
+    "B07": {
+      "source": "holdout3/public/B07.md",
+      "packet_sha256": "1183a8d810a608c6210a2ce80a4333b4124fa3415b601a132a03cc52fcb4c58b",
+      "question_sha256": "5c2079b206cd061d08bf3a4f2c2d2e67ab52e5d0be85dc0cf56fc25f5afdfe6a",
+      "expected_material_item_kinds": [
+        "consistent"
+      ],
+      "allowed_supplemental_kinds": [
+        "observation"
+      ],
+      "required": [
+        {
+          "kind": "consistent",
+          "visible_refs": [
+            {
+              "line": 8,
+              "side": "old"
+            },
+            {
+              "line": 9,
+              "side": "new"
+            }
+          ]
+        }
+      ],
+      "if_kind_present": [],
+      "manual_obligations": [
+        "Conclude there is no caller-visible difference for any allowed pair of strings.",
+        "Explain that the former join inserts precisely one period between the unchanged pair and the new concatenation places the same single separator between those same strings. Existing punctuation and empty strings do not change the equivalence. An example is optional."
+      ],
+      "manual_witness": "(\"\", \".x\") yields \"..x\" before and after. For every pair, both concatenate first, one period, second."
+    }
+  }
+}

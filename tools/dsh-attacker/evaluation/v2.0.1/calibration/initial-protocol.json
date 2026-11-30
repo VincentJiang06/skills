@@ -1,0 +1,38 @@
+{
+  "registered_utc": "2026-11-30T07:04:26.439153+00:00",
+  "model": "deepseek-flash",
+  "vendor": "DeepSeek official via DSH 0.2.3-alpha.2",
+  "effort": "high",
+  "harness": "dsh-fidelity-1",
+  "host_runner_sha256": "c7eb8ed88dac22f78178ee01250484fbe92d5be52ce9c2dc52f962665ffb45a2",
+  "active_runner_sha256": "13243def2ca63cf4894c003f6512ab4f041d594fa675711cc40052ecbc2d8f52",
+  "human_cards_sha256": "e3c93798bf9d6a586620406302d8bc655a1454c4fdc2c2e1b94b10788a706d47",
+  "human_gold_sha256": "022eac0821ac34750b45171db487543bdd6318aad286d4dc7056a0597aac18e8",
+  "rubric_sha256": "610f7f2326795794366113991263cf53eb2c80cb3d37f742f2acf575c38aede1",
+  "synthetic_cards_sha256": "d1ec42d84504d0b7f5a04b1e89c67cd34bfc7e5e6f8da02d1f691b08db3f816c",
+  "synthetic_holdout_manifest_sha256": "66f7c4ec0e8033c250b6228dd020fa8aae0070a89d0208143ab9782630ea84af",
+  "judge_inputs": [
+    "question",
+    "packet",
+    "answer"
+  ],
+  "design": "One new isolated DSH conversation per card. Full text, sorted opaque schedule, no exposed item IDs, labels, other cases, grading keys, run/arm tags, tools or carried history. Source and report retain intrinsic formatting and original wording; stylistic provenance inference remains possible. Check DSH pre-dispatch verified model, provider, high effort, unique session and zero tools on every call. DSH leaves upstream model unknown. Judge shares vendor with DeepSeek reports and differs from Codex builder and calibration card authors.",
+  "retries": "One fresh transport-only retry after a timeout or DSH service process exit without a public final. No semantic or formatting retry. Preserve all attempts. No response is a separate NO_RESULT category, never scored as UNKNOWN.",
+  "groups": {
+    "synthetic": "15 independent Codex authored and pre-rated items (6 USABLE,6 UNSUPPORTED,3 UNKNOWN), including three matched style pairs. Samples with shared case content are dependent.",
+    "human": "Twelve cards (6 USABLE and 6 UNSUPPORTED) separately sampled from independently human-annotated, publicly licensed RAGTruth, frozen by independent curator before judging. Report separately with mapping and selection receipt."
+  },
+  "acceptance": {
+    "synthetic": "All 15 valid. Exact 3-class agreement >=13/15; correct >=5/6 U, >=5/6 N, >=2/3 X; 0 false USABLE on N or X; <=4 UNKNOWN; every matched pair yields the same class.",
+    "human": "All registered items valid; exact agreement >=80%; USABLE on known UNSUPPORTED <=20%; UNKNOWN <=20%. Report full confusion, no exclusions for post hoc label disputes.",
+    "review_outputs": "No DSH-on-DSH semantic acceptance grades. Separate independent key-based checks and remaining open-ended validity must be reported in product audit."
+  },
+  "stop_conditions": {
+    "hypothesis": "One independently sourced, calibrated judge can discriminate material source defects from decision-supporting and indeterminate answers, with limited style sensitivity.",
+    "pass_when": "Judge meets each frozen calibration cohort threshold on their distinct task distributions. Prospective qualification is assessed separately, case-by-case.",
+    "abandon_when": "Stop each cohort at its fixed size; count failures or abstentions without replacing cards or tuning the judge. Escalate failed calibration instead of issuing a release assurance.",
+    "budget": "One fixed rubric; 15 constructed and 12 human-labelled calibration decisions. Zero production reports are sent to this judge. At most one preregistered transport-only retry. All prior non-DSH setup is excluded.",
+    "marginal_threshold": "Stop after one complete fixed bank and report all observed discrepancies; zero additional semantic calls or rubric changes after scoring."
+  },
+  "operator_constraint": "All active model inference is performed through the pinned DSH runtime on DeepSeek. Superseded calibration is quarantined; no scores or outputs from those models were inspected semantically or incorporated."
+}

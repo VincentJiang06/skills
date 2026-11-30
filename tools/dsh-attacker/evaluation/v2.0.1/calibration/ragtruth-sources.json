@@ -1,0 +1,418 @@
+{
+  "revision": "c103204b9ce28d6bbad859304bf30de72b8ed8fe",
+  "files": {
+    "response.jsonl": {
+      "url": "https://raw.githubusercontent.com/ParticleMedia/RAGTruth/c103204b9ce28d6bbad859304bf30de72b8ed8fe/dataset/response.jsonl",
+      "sha256": "e4c2e4ac24fff676d8984cc61c35d791612fadc58015335d97dd632375e18073"
+    },
+    "source_info.jsonl": {
+      "url": "https://raw.githubusercontent.com/ParticleMedia/RAGTruth/c103204b9ce28d6bbad859304bf30de72b8ed8fe/dataset/source_info.jsonl",
+      "sha256": "0dffc26ea9f3c1c3d7c7e8336b56ef1646e3cec876edffcca3c9c624d12d578b"
+    }
+  },
+  "unit": "One generated QA response per distinct source_id in each sample and across the three samples. Every released source record was independently assessed by two RAGTruth annotators. Only the zero-marked-span and explicit evident-defect strata are sampled.",
+  "draws": {
+    "holdout": {
+      "protocol_sha256": "961f765ac2907557c2d1edc4f24d93e79406d49ab4cfaf76ea95668ea391100a",
+      "archive_manifest_sha256": "52716b5d9036b94998bc12562ccb65315df8ebfa901da2c030445660ac79966b",
+      "cards_sha256": "e3c93798bf9d6a586620406302d8bc655a1454c4fdc2c2e1b94b10788a706d47",
+      "gold_sha256": "022eac0821ac34750b45171db487543bdd6318aad286d4dc7056a0597aac18e8",
+      "sources": [
+        {
+          "id": "H7dd2b30e4777",
+          "response_id": "14502",
+          "source_id": "15338",
+          "response_row": 14503,
+          "source_row": 2418
+        },
+        {
+          "id": "Heb975344f5a8",
+          "response_id": "15629",
+          "source_id": "15525",
+          "response_row": 15630,
+          "source_row": 2605
+        },
+        {
+          "id": "H8b7363fd6a70",
+          "response_id": "12047",
+          "source_id": "14323",
+          "response_row": 12048,
+          "source_row": 2008
+        },
+        {
+          "id": "Hfea12f8a37a8",
+          "response_id": "16157",
+          "source_id": "12183",
+          "response_row": 16158,
+          "source_row": 2693
+        },
+        {
+          "id": "H8d3bbf450c8f",
+          "response_id": "14765",
+          "source_id": "15381",
+          "response_row": 14766,
+          "source_row": 2461
+        },
+        {
+          "id": "H88bf965e991d",
+          "response_id": "15270",
+          "source_id": "15466",
+          "response_row": 15271,
+          "source_row": 2546
+        },
+        {
+          "id": "H0be4bf6f577f",
+          "response_id": "12020",
+          "source_id": "14319",
+          "response_row": 12021,
+          "source_row": 2004
+        },
+        {
+          "id": "He953c7f6e362",
+          "response_id": "14134",
+          "source_id": "15275",
+          "response_row": 14135,
+          "source_row": 2356
+        },
+        {
+          "id": "Hf7009e6d427b",
+          "response_id": "13442",
+          "source_id": "15160",
+          "response_row": 13443,
+          "source_row": 2241
+        },
+        {
+          "id": "H88aac4584f94",
+          "response_id": "16775",
+          "source_id": "12287",
+          "response_row": 16776,
+          "source_row": 2796
+        },
+        {
+          "id": "H55ad9ed48d18",
+          "response_id": "15716",
+          "source_id": "15540",
+          "response_row": 15717,
+          "source_row": 2620
+        },
+        {
+          "id": "H7bad7ca92c36",
+          "response_id": "13070",
+          "source_id": "15097",
+          "response_row": 13071,
+          "source_row": 2179
+        }
+      ]
+    },
+    "holdout2": {
+      "protocol_sha256": "ae55836567042fda16589a36d87edc333e468abc3f73903faa8753496dcd9288",
+      "archive_manifest_sha256": "c56189cee1527b9bfe063eb4ce432cbde15781cd4d2a38d9c7b4c5da789dadbb",
+      "cards_sha256": "33e28815cf80a4d31691bf6bea4682c619a24cb484c648992940c599fb57844a",
+      "gold_sha256": "bee0730b8c7df47f709b3d5ed0bbbb39db42b55e476d68032bc31ba4d4f4f4e5",
+      "sources": [
+        {
+          "id": "H3e6eacceb1d7",
+          "response_id": "15787",
+          "source_id": "15552",
+          "response_row": 15788,
+          "source_row": 2632
+        },
+        {
+          "id": "H80bb369a093c",
+          "response_id": "15198",
+          "source_id": "15454",
+          "response_row": 15199,
+          "source_row": 2534
+        },
+        {
+          "id": "Hb090408f4b84",
+          "response_id": "15467",
+          "source_id": "15498",
+          "response_row": 15468,
+          "source_row": 2578
+        },
+        {
+          "id": "H69ccb5cff0c6",
+          "response_id": "13135",
+          "source_id": "15108",
+          "response_row": 13136,
+          "source_row": 2190
+        },
+        {
+          "id": "H94d44a14a6b2",
+          "response_id": "13039",
+          "source_id": "15092",
+          "response_row": 13040,
+          "source_row": 2174
+        },
+        {
+          "id": "H7a33d66a2e7f",
+          "response_id": "13265",
+          "source_id": "15130",
+          "response_row": 13266,
+          "source_row": 2211
+        },
+        {
+          "id": "Hccd6289f447b",
+          "response_id": "17514",
+          "source_id": "12414",
+          "response_row": 17515,
+          "source_row": 2920
+        },
+        {
+          "id": "Hed9887d22eda",
+          "response_id": "16895",
+          "source_id": "12307",
+          "response_row": 16896,
+          "source_row": 2816
+        },
+        {
+          "id": "Hc10e320024c7",
+          "response_id": "16469",
+          "source_id": "12236",
+          "response_row": 16470,
+          "source_row": 2745
+        },
+        {
+          "id": "H9d8b58cc615b",
+          "response_id": "12297",
+          "source_id": "14366",
+          "response_row": 12298,
+          "source_row": 2050
+        },
+        {
+          "id": "H1e7e6e1a2c79",
+          "response_id": "14284",
+          "source_id": "15300",
+          "response_row": 14285,
+          "source_row": 2381
+        },
+        {
+          "id": "H68f84b6c1542",
+          "response_id": "12458",
+          "source_id": "14394",
+          "response_row": 12459,
+          "source_row": 2077
+        }
+      ]
+    },
+    "holdout4": {
+      "protocol_sha256": "427a7c764a5903ed9cdf3f67e8b29ba2170d201147a3ad033aebec1a5ef335d5",
+      "archive_manifest_sha256": "4e4594ba3731e44095dd1cf27c4a3916afe8629aea7d5bf242039fff03fa9d0d",
+      "cards_sha256": "a589d3179950dc09faf4e98781bdf03057771350d839044ae3c938788d47032d",
+      "gold_sha256": "423e1de4eb57542065bcf38c457b2e5322ace61c8762dabe460337d9f7b6dc9a",
+      "sources": [
+        {
+          "id": "H569f7552f6e6",
+          "response_id": "14744",
+          "source_id": "15378",
+          "response_row": 14745,
+          "source_row": 2458
+        },
+        {
+          "id": "Hbf07b8e5fa34",
+          "response_id": "15652",
+          "source_id": "15529",
+          "response_row": 15653,
+          "source_row": 2609
+        },
+        {
+          "id": "Haa25566ae80c",
+          "response_id": "14294",
+          "source_id": "15302",
+          "response_row": 14295,
+          "source_row": 2383
+        },
+        {
+          "id": "H566fb8edd0fb",
+          "response_id": "16357",
+          "source_id": "12218",
+          "response_row": 16358,
+          "source_row": 2727
+        },
+        {
+          "id": "H5357f578c51c",
+          "response_id": "12015",
+          "source_id": "14318",
+          "response_row": 12016,
+          "source_row": 2003
+        },
+        {
+          "id": "H3fdf2517a6f3",
+          "response_id": "12260",
+          "source_id": "14360",
+          "response_row": 12261,
+          "source_row": 2044
+        },
+        {
+          "id": "H9ee9b7c87e9f",
+          "response_id": "14286",
+          "source_id": "15301",
+          "response_row": 14287,
+          "source_row": 2382
+        },
+        {
+          "id": "Hae499766ac56",
+          "response_id": "12526",
+          "source_id": "14405",
+          "response_row": 12527,
+          "source_row": 2088
+        },
+        {
+          "id": "Hdb2ae5cc3898",
+          "response_id": "14365",
+          "source_id": "15315",
+          "response_row": 14366,
+          "source_row": 2395
+        },
+        {
+          "id": "Hc95ba7a2e4ed",
+          "response_id": "16146",
+          "source_id": "12182",
+          "response_row": 16147,
+          "source_row": 2692
+        },
+        {
+          "id": "H580437cf28f8",
+          "response_id": "14398",
+          "source_id": "15320",
+          "response_row": 14399,
+          "source_row": 2400
+        },
+        {
+          "id": "Ha2b919093012",
+          "response_id": "12068",
+          "source_id": "14327",
+          "response_row": 12069,
+          "source_row": 2012
+        },
+        {
+          "id": "Hab7cc259a842",
+          "response_id": "16633",
+          "source_id": "12264",
+          "response_row": 16634,
+          "source_row": 2773
+        },
+        {
+          "id": "H41967c8a7993",
+          "response_id": "14748",
+          "source_id": "15379",
+          "response_row": 14749,
+          "source_row": 2459
+        },
+        {
+          "id": "H27c0f631d485",
+          "response_id": "14807",
+          "source_id": "15388",
+          "response_row": 14808,
+          "source_row": 2468
+        },
+        {
+          "id": "Haf69ade04983",
+          "response_id": "12520",
+          "source_id": "14404",
+          "response_row": 12521,
+          "source_row": 2087
+        },
+        {
+          "id": "H0ea78a223da1",
+          "response_id": "14323",
+          "source_id": "15308",
+          "response_row": 14324,
+          "source_row": 2388
+        },
+        {
+          "id": "Hbb999e58c9ce",
+          "response_id": "13157",
+          "source_id": "15111",
+          "response_row": 13158,
+          "source_row": 2193
+        },
+        {
+          "id": "H725394db6d3c",
+          "response_id": "17102",
+          "source_id": "12342",
+          "response_row": 17103,
+          "source_row": 2851
+        },
+        {
+          "id": "H7092e87dd692",
+          "response_id": "12602",
+          "source_id": "14418",
+          "response_row": 12603,
+          "source_row": 2101
+        },
+        {
+          "id": "H5af3a0be8fc6",
+          "response_id": "13532",
+          "source_id": "15175",
+          "response_row": 13533,
+          "source_row": 2256
+        },
+        {
+          "id": "Heffb6b3eec55",
+          "response_id": "15010",
+          "source_id": "15422",
+          "response_row": 15011,
+          "source_row": 2502
+        },
+        {
+          "id": "Hd9ef6c15c69e",
+          "response_id": "13376",
+          "source_id": "15149",
+          "response_row": 13377,
+          "source_row": 2230
+        },
+        {
+          "id": "H023778c812da",
+          "response_id": "12692",
+          "source_id": "14433",
+          "response_row": 12693,
+          "source_row": 2116
+        },
+        {
+          "id": "H12c5105131b8",
+          "response_id": "15755",
+          "source_id": "15546",
+          "response_row": 15756,
+          "source_row": 2626
+        },
+        {
+          "id": "H40bed9195909",
+          "response_id": "12902",
+          "source_id": "14468",
+          "response_row": 12903,
+          "source_row": 2151
+        },
+        {
+          "id": "Hb204797464a1",
+          "response_id": "16852",
+          "source_id": "12300",
+          "response_row": 16853,
+          "source_row": 2809
+        },
+        {
+          "id": "H3d4f6c54ebe3",
+          "response_id": "14717",
+          "source_id": "15373",
+          "response_row": 14718,
+          "source_row": 2453
+        },
+        {
+          "id": "H0cef561b4ae9",
+          "response_id": "17199",
+          "source_id": "12358",
+          "response_row": 17200,
+          "source_row": 2867
+        },
+        {
+          "id": "Hfb17b7bc3c7c",
+          "response_id": "12917",
+          "source_id": "14470",
+          "response_row": 12918,
+          "source_row": 2153
+        }
+      ]
+    }
+  }
+}

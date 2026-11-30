@@ -1,0 +1,5 @@
+# Single-agent follow-up
+
+For version 2.0.1, run the archived billing hunk and the five independently written holdouts three times each. One fresh DSH agent per review, official DeepSeek Flash high, one model request, no advertised tools, no network client in the skill. No semantic retry or replacing an unsuccessful report. A development smoke of Q04 is separate from the 18 trials. The calibration evaluator only sees the calibration prompt, independently authored answers, and original source, with labels kept offline.
+
+Structural success requires 18 actual distinct completed requests, all accepted evidence line references and exact source-side matches. Check the independently frozen per-case decision and required anchors separately. A grader disagreement, omitted evidence, partial output, or unscorable case is reported explicitly. Results cannot bound all possible future diffs. The printed quotes are generated exclusively from the supplied snapshot. Prose interpretation is model-generated.

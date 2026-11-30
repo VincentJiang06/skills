@@ -1,0 +1,12 @@
+{
+  "utc": "2026-11-30T07:12:19.326777+00:00",
+  "model": "deepseek-flash",
+  "vendor": "official DeepSeek via DSH",
+  "effort": "high",
+  "upstream_model": null,
+  "host_sha256": "6d844fbde1de0e577dc70a8a47c8ff390d6df3511198ef349de189214f013393",
+  "harness_sha256": "920b1c143e02d0c1638a82f96e19cb1540a12e69b56f8e019b3596b483c7cfcb",
+  "shared_runner_sha256": "13243def2ca63cf4894c003f6512ab4f041d594fa675711cc40052ecbc2d8f52",
+  "rubric_sha256": "0830951da08a926bee73433fd300cfe5656309f1fe238f50b4a74b1b08d12b3f",
+  "study_sha256": "8f59da6c70ae7596289d731bd06560e75930d4a795d7acdf8e65aba3d719d83b"
+}

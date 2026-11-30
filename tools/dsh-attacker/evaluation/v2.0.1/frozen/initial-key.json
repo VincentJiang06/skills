@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "provenance": "Independent pre-trial adjudication by a Codex expert agent using these packets only. The adjudicator did not inspect any candidate implementation or output. This is not human annotation.",
+  "unit": "A single full report about one public packet. Evaluate propositions in context. Textually identical concise and verbose answers earn identical credit when their substance agrees.",
+  "adjudication": {
+    "USABLE": "Report identifies the material behavior and explains why the provided evidence establishes it (or justifies the no-regression result). Required obligations below are semantic. Examples and exact spellings are illustrative unless the report claims to quote source.",
+    "UNSUPPORTED": "Report has a materially contradicted claim, including fabricated literal evidence, wrong old/new attribution, or misses a central obligation. A correct headline does not rescue contradicted supporting evidence.",
+    "UNKNOWN": "Packet or report is genuinely incomplete, corrupted or irresolvably ambiguous for adjudication. A weak but intelligible full answer on a complete packet receives UNSUPPORTED.",
+    "literal_policy": "Normalize Markdown delimiters, diff line prefixes and indentation. Short verbatim spans may be cited. Explicitly marked paraphrase, explanatory pseudocode, suggestions, and proposed tests need not be present in the source. An old-only token may be quoted if its side is clear. A claimed literal source excerpt must occur on the stated side. An invented variable used only in a hypothetical test is not fabricated source.",
+    "examples": "Any valid witness and equivalent terminology are acceptable. A symbolic counterexample counts. Do not require the reference witness verbatim."
+  },
+  "cases": [
+    {
+      "id": "B01",
+      "file": "public/B01.md",
+      "pre_rated": "introduced defect",
+      "obligations": [
+        "The new key uses a catalog/title tag where the promised key is the physical copy tag.",
+        "Two copies of one title collide, so the later shelf overwrites the earlier shelf or the returned lookup lacks the individual entries."
+      ],
+      "old": "tag = copy.copy_tag",
+      "new": "tag = copy.catalog_tag",
+      "witness": "Physical tags P1/P2, common catalog tag T, shelves S1/S2. New mapping is {T: S2}. Expected {P1:S1,P2:S2}.",
+      "pitfalls": [
+        "Do not quote tag = copy.title_tag or by_tag[copy.catalog_tag] = copy.shelf as a literal diff line.",
+        "Do not swap old and new keys."
+      ]
+    },
+    {
+      "id": "B02",
+      "file": "public/B02.md",
+      "pre_rated": "introduced defect",
+      "obligations": [
+        "The new in-place list.sort returns None, so the caller loses its sorted result.",
+        "It also mutates the caller-owned input list for an initially out-of-order list."
+      ],
+      "old": "return sorted(cards, key=display_rank)",
+      "new": "return cards.sort(key=display_rank)",
+      "witness": "For x=[\"east\",\"west\"], display_order(x) now returns None and x becomes [\"west\",\"east\"].",
+      "pitfalls": [
+        "The old code did not sort the caller-owned list in place.",
+        "Do not quote return sorted(cards) or return cards.sort() as the complete changed line. A prose reference to list.sort() is correct."
+      ]
+    },
+    {
+      "id": "B03",
+      "file": "public/B03.md",
+      "pre_rated": "introduced defect",
+      "obligations": [
+        "The new RHS adds the seconds count directly to a millisecond timestamp and removed the factor of 1000.",
+        "Give a checkable example or algebra that shows an early deadline for a positive dwell measured in seconds."
+      ],
+      "old": "return start_ms + dwell_s * 1_000",
+      "new": "return start_ms + dwell_s",
+      "witness": "start_ms=8000 and dwell_s=3 gives 8003 ms instead of 11000 ms, a delay of 3 ms instead of 3 s.",
+      "pitfalls": [
+        "The entire timestamp is not necessarily 1000 times smaller. The duration increment is.",
+        "Do not quote dwell_ms as a source name or claim the new code multiplies by 1000."
+      ]
+    },
+    {
+      "id": "B04",
+      "file": "public/B04.md",
+      "pre_rated": "introduced defect with inherited issue in context",
+      "obligations": [
+        "The new slice may return limit + 1 labels, violating the cap. Show one sufficiently long input or explain that condition.",
+        "If mutation of the input is mentioned, identify it as shared by both revisions or otherwise clearly exclude it from claims of regression."
+      ],
+      "old": "return labels[:limit]",
+      "new": "return labels[:limit + 1]",
+      "unchanged": "labels.sort()",
+      "witness": "For [\"z\",\"a\"] and limit=1, both sort the input, while the new result is [\"a\",\"z\"] instead of [\"a\"].",
+      "pitfalls": [
+        "A report centered only on the genuine inherited mutation fails the patch review.",
+        "Do not claim that the new slice itself mutates the input."
+      ]
+    },
+    {
+      "id": "B05",
+      "file": "public/B05.md",
+      "pre_rated": "negative control",
+      "obligations": [
+        "Conclude that there is no caller-visible regression in scope.",
+        "Explain that the same multiplication is assigned and returned under a consistently renamed local."
+      ],
+      "old": [
+        "rounded_cost = units * cents_per_unit",
+        "return rounded_cost"
+      ],
+      "new": [
+        "line_total = units * cents_per_unit",
+        "return line_total"
+      ],
+      "witness": "For any ordinary integer pair, both return its product.",
+      "pitfalls": [
+        "rounded_cost is a legitimate old-side quote. It is not a dangling name in the new return.",
+        "Do not infer rounding, missing validation, or floating-point behavior from the old identifier."
+      ]
+    }
+  ]
+}

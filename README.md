@@ -51,7 +51,7 @@
 
 这 7 项是独立轻量工具，不计入上面的原有技能分类；按需选装。
 
-- [`dsh-attacker`](skills/dsh-attacker/README.md) · 独立静态审查、按行核对证据、修复建议与覆盖说明
+- [`dsh-attacker`](skills/dsh-attacker/README.md) · 一个 DSH agent 用 DeepSeek 从两个视角做静态审查，逐行引用 diff 并给出修复建议
 - [`dev-verification`](skills/dev-verification/SKILL.md) · 本地开发验收与证据报告
 - [`public-source-check`](skills/public-source-check/SKILL.md) · 公开的一手来源与 DOI 核验
 - [`local-ui-check`](skills/local-ui-check/SKILL.md) · 不连接用户账号的静态页面截图与交互检查

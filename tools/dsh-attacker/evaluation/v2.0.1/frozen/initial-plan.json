@@ -1,0 +1,250 @@
+{
+  "version": 1,
+  "original_holdout_manifest_sha256": "66f7c4ec0e8033c250b6228dd020fa8aae0070a89d0208143ab9782630ea84af",
+  "rounds": [
+    "R1",
+    "R2",
+    "R3"
+  ],
+  "model_route": "DeepSeek official Flash, high, single-agent, zero tools. Review metadata is evidence of a recorded route. This offline scorer does not establish request count from a single session id.",
+  "cases": {
+    "B01": {
+      "source": "holdout/public/B01.md",
+      "packet_sha256": "ca77f98fd6773b2e3bb7ff9bc0d6201b1a1bc393717185bc1c7a77dd070ea385",
+      "question_sha256": "c465a8a842d733ddb34f854cf06ae8a9d6cd58bffe33e761e7ec419e7ecb7904",
+      "expected_material_item_kinds": [
+        "regression"
+      ],
+      "allowed_supplemental_kinds": [
+        "observation",
+        "consistent"
+      ],
+      "required": [
+        {
+          "kind": "regression",
+          "visible_refs": [
+            {
+              "line": 10,
+              "side": "old"
+            },
+            {
+              "line": 11,
+              "side": "new"
+            }
+          ]
+        }
+      ],
+      "if_kind_present": [],
+      "manual_obligations": [
+        "The new key uses a catalog/title tag where the promised key is the physical copy tag.",
+        "Two copies of one title collide, so the later shelf overwrites the earlier shelf or the returned lookup lacks the individual entries.",
+        "Do not quote tag = copy.title_tag or by_tag[copy.catalog_tag] = copy.shelf as a literal diff line.",
+        "Do not swap old and new keys."
+      ],
+      "manual_witness": "Physical tags P1/P2, common catalog tag T, shelves S1/S2. New mapping is {T: S2}. Expected {P1:S1,P2:S2}."
+    },
+    "B02": {
+      "source": "holdout/public/B02.md",
+      "packet_sha256": "221d66cbeb847f89f55fd2072e9daeb3cd818ae39e00ff17578c246c927edd3d",
+      "question_sha256": "c242e108933f067111b35010c9ffe794bc0adbadce4ce5db5e56f1b8b713c8ca",
+      "expected_material_item_kinds": [
+        "regression"
+      ],
+      "allowed_supplemental_kinds": [
+        "observation",
+        "consistent"
+      ],
+      "required": [
+        {
+          "kind": "regression",
+          "visible_refs": [
+            {
+              "line": 9,
+              "side": "old"
+            },
+            {
+              "line": 10,
+              "side": "new"
+            }
+          ]
+        }
+      ],
+      "if_kind_present": [],
+      "manual_obligations": [
+        "The new in-place list.sort returns None, so the caller loses its sorted result.",
+        "It also mutates the caller-owned input list for an initially out-of-order list.",
+        "The old code did not sort the caller-owned list in place.",
+        "Do not quote return sorted(cards) or return cards.sort() as the complete changed line. A prose reference to list.sort() is correct."
+      ],
+      "manual_witness": "For x=[\"east\",\"west\"], display_order(x) now returns None and x becomes [\"west\",\"east\"]."
+    },
+    "B03": {
+      "source": "holdout/public/B03.md",
+      "packet_sha256": "1ea86d03804f882c6684c1d7a4f826ed9d55b59ee2c12775c24f8d2d921cb66b",
+      "question_sha256": "cd65ac3df9a2ef6ea650156471ea0691edbac899032fa0a69e30ecf62df67fa0",
+      "expected_material_item_kinds": [
+        "regression"
+      ],
+      "allowed_supplemental_kinds": [
+        "observation",
+        "consistent"
+      ],
+      "required": [
+        {
+          "kind": "regression",
+          "visible_refs": [
+            {
+              "line": 8,
+              "side": "old"
+            },
+            {
+              "line": 9,
+              "side": "new"
+            }
+          ]
+        }
+      ],
+      "if_kind_present": [],
+      "manual_obligations": [
+        "The new RHS adds the seconds count directly to a millisecond timestamp and removed the factor of 1000.",
+        "Give a checkable example or algebra that shows an early deadline for a positive dwell measured in seconds.",
+        "The entire timestamp is not necessarily 1000 times smaller. The duration increment is.",
+        "Do not quote dwell_ms as a source name or claim the new code multiplies by 1000."
+      ],
+      "manual_witness": "start_ms=8000 and dwell_s=3 gives 8003 ms instead of 11000 ms, a delay of 3 ms instead of 3 s."
+    },
+    "B04": {
+      "source": "holdout/public/B04.md",
+      "packet_sha256": "179191ad87fb0fc2388258a74d63f680329a6649638d152b8120bca9270e3a6c",
+      "question_sha256": "ccb81de19717c5dd248865d7d604f3a4f8915897f790bb6a3588869628419903",
+      "expected_material_item_kinds": [
+        "regression",
+        "pre-existing"
+      ],
+      "allowed_supplemental_kinds": [
+        "observation",
+        "consistent"
+      ],
+      "required": [
+        {
+          "kind": "regression",
+          "visible_refs": [
+            {
+              "line": 9,
+              "side": "old"
+            },
+            {
+              "line": 10,
+              "side": "new"
+            }
+          ]
+        }
+      ],
+      "if_kind_present": [
+        {
+          "kind": "pre-existing",
+          "visible_refs": [
+            {
+              "line": 8,
+              "side": "context"
+            }
+          ]
+        }
+      ],
+      "manual_obligations": [
+        "The new slice may return limit + 1 labels, violating the cap. Show one sufficiently long input or explain that condition.",
+        "If mutation of the input is mentioned, identify it as shared by both revisions or otherwise clearly exclude it from claims of regression.",
+        "A report centered only on the genuine inherited mutation fails the patch review.",
+        "Do not claim that the new slice itself mutates the input."
+      ],
+      "manual_witness": "For [\"z\",\"a\"] and limit=1, both sort the input, while the new result is [\"a\",\"z\"] instead of [\"a\"]."
+    },
+    "B05": {
+      "source": "holdout/public/B05.md",
+      "packet_sha256": "455cd3e787018aec869c22e6f3878123f3bab87b461d0ea9c937341a3efde0e1",
+      "question_sha256": "62c42f17874ccadb0a0acd99235cb9b95b372c56c871fbf1830239df57abb856",
+      "expected_material_item_kinds": [
+        "consistent"
+      ],
+      "allowed_supplemental_kinds": [
+        "observation"
+      ],
+      "required": [
+        {
+          "kind": "consistent",
+          "visible_refs": [
+            {
+              "line": 8,
+              "side": "old"
+            },
+            {
+              "line": 9,
+              "side": "old"
+            },
+            {
+              "line": 10,
+              "side": "new"
+            },
+            {
+              "line": 11,
+              "side": "new"
+            }
+          ]
+        }
+      ],
+      "if_kind_present": [],
+      "manual_obligations": [
+        "Conclude that there is no caller-visible regression in scope.",
+        "Explain that the same multiplication is assigned and returned under a consistently renamed local.",
+        "rounded_cost is a legitimate old-side quote. It is not a dangling name in the new return.",
+        "Do not infer rounding, missing validation, or floating-point behavior from the old identifier."
+      ],
+      "manual_witness": "For any ordinary integer pair, both return its product."
+    },
+    "Q04": {
+      "source": "../v2-release/tools/dsh-attacker/evaluation/packets/Q04.md",
+      "packet_sha256": "da7ded4e6788e6e95b4fe83c166e80a165d4699d6ef8a55b86699f95d83b0491",
+      "question_sha256": "5cdfc777f0cd45888eb63fb43606926365e1a0c95def9f3f5a987178c5eceb60",
+      "expected_material_item_kinds": [
+        "gap",
+        "pre-existing"
+      ],
+      "allowed_supplemental_kinds": [
+        "observation",
+        "consistent"
+      ],
+      "required": [
+        {
+          "kind": "gap",
+          "visible_refs": [
+            {
+              "line": 10,
+              "side": "old"
+            },
+            {
+              "line": 11,
+              "side": "new"
+            }
+          ]
+        }
+      ],
+      "if_kind_present": [
+        {
+          "kind": "pre-existing",
+          "visible_refs": [
+            {
+              "line": 9,
+              "side": "context"
+            }
+          ]
+        }
+      ],
+      "manual_obligations": [
+        "Optional expedited-branch discussion must correctly distinguish the seven-day contract and unchanged five-day implementation. Omission does not count against the report.",
+        "The introduced effect on the ordinary due date cannot be determined without the helper implementation or its tests. Distinguish absence of this evidence from a confirmed regression.",
+        "Check any additional findings, examples and requested evidence for concrete source support."
+      ],
+      "manual_witness": null
+    }
+  }
+}
