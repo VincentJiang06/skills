@@ -33,3 +33,11 @@
 DSH 原生技能发现模块从本地安装加载了 2.0.1。另将它读到的技能正文与手册交给同一 DSH 会话，按纯文本方式各抽查一次 Q04、回归题 B06 和等价题 B07。三份答复均给出了正确的新旧代码行和主要判断。Q04 又提出了几项范围以外的追问，说明直接会话仍需人工核对解释。这个抽查使用 headless 宿主，未操作桌面聊天界面。
 
 七个分发文件为技能正文、使用手册、两份审查参考、许可证及两个 Python 脚本。两个脚本只经本机 DSH 的官方适配器请求模型。既有 DSH 会话直接使用该技能，由当前 agent 完成审查。开发用的评分与发布工具在仓库的 tools 目录，可公开复算的统计不含私人会话信息或真人语料原文。[技能目录](../../skills/dsh-attacker/) · [2.0.0 历史记录](VALIDATION-2.0.0.md)
+
+## Skill Creator 复核
+
+维护阶段用 DSH 官方 DeepSeek 做了两轮五阶段 Skill Creator 复核，一轮看引文，一轮看调用架构。每个阶段使用一个独立的开发会话。一个工程审阅和一个最终复核在 180 秒时超时，原记录保留，两项均在延长时限后完成。实际运行的产品回执、外部预先标注的参考答卷和文件校验分别提供对应证据。复核中提出的文件缺失疑问已对照完整七文件包和仓库入口查清。纯文本使用和 CLI 的保证差异见上文。
+
+## 发布核验
+
+2026-11-30，GitHub 的技能目录、ClawHub 2.0.1 和腾讯 SkillHub 2.0.1 的七个文件逐一匹配同一组 SHA-256。另用两家的标准安装命令分别装到新的空目录，再对下载的文件逐一比对，两边均为 7/7。ClawHub 的公开安全状态为 clean；腾讯 SkillHub 的 keen 和 sanbu 扫描均为 benign。[发行检查与 SHA-256](evaluation/publication-2.0.1.json) · [ClawHub](https://clawhub.ai/vincentjiang06/skills/dsh-attacker) · [腾讯 SkillHub](https://skillhub.cn/skills/dsh-attacker)

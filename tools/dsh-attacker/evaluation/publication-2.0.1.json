@@ -1,0 +1,50 @@
+{
+  "version": "2.0.1",
+  "package_commit": "8f391fafb5ad7bc68e67d53c49be93ca828bf606",
+  "files": {
+    "LICENSE.md": "93ca5f3adc4f375f7685a11fd9a4ddb7f41590fd69e528074d01e671e5d33531",
+    "README.md": "915fb252ad0c8df86894eb7d85522bb62746eb0539be6351e00b8b14dcf90cdc",
+    "SKILL.md": "3faee69153d7e808310238779469426e7450da6b8d6cde68cdfdf56cbc51a77a",
+    "references/report.md": "daa5a4137c5a244ddd12d68c549efd3c35852eb4a16564013871d6961fa90392",
+    "references/review.md": "1b99b075ef900645293fcf158495de73971175e4a7746d40bb857bb12632d28e",
+    "scripts/diff_report.py": "7c3a055aab1056a49d036bb3129b20a165c40f282c7829f3e6454da7f749b90a",
+    "scripts/dsh_review.py": "6d844fbde1de0e577dc70a8a47c8ff390d6df3511198ef349de189214f013393"
+  },
+  "public_apis": {
+    "at": "2026-11-30T07:39:09.767493+00:00",
+    "ClawHub": {
+      "public_http": 200,
+      "version": "2.0.1",
+      "security": "clean",
+      "matching": 7,
+      "exact_file_set": true
+    },
+    "SkillHub": {
+      "public_http": 200,
+      "owner": "user_ddfdfa23",
+      "version": "2.0.1",
+      "security": {
+        "keen": "benign",
+        "sanbu": "benign"
+      },
+      "file_http": 200,
+      "matching": 7,
+      "exact_file_set": true
+    }
+  },
+  "fresh_installs": {
+    "ClawHub": {
+      "matched": 7,
+      "market_added_files": [
+        ".clawhub/origin.json",
+        "_meta.json"
+      ]
+    },
+    "SkillHub": {
+      "matched": 7,
+      "market_added_files": [
+        "_meta.json"
+      ]
+    }
+  }
+}
