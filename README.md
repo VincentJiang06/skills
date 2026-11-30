@@ -49,8 +49,9 @@
 
 ## DSH 工具集
 
-这 6 项是独立轻量工具，不计入上面的原有技能分类；按需选装。
+这 7 项是独立轻量工具，不计入上面的原有技能分类；按需选装。
 
+- [`dsh-attacker`](skills/dsh-attacker/README.md) · 独立静态审查、按行核对证据、修复建议与覆盖说明
 - [`dev-verification`](skills/dev-verification/SKILL.md) · 本地开发验收与证据报告
 - [`public-source-check`](skills/public-source-check/SKILL.md) · 公开的一手来源与 DOI 核验
 - [`local-ui-check`](skills/local-ui-check/SKILL.md) · 不连接用户账号的静态页面截图与交互检查

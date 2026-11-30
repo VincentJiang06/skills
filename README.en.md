@@ -49,8 +49,9 @@ This is not a pile of prompt templates. It is a skill system with teeth:
 
 ## DSH utilities
 
-These six lightweight, optional utilities are listed separately from the original catalog above.
+These seven lightweight, optional utilities are listed separately from the original catalog above.
 
+- [`dsh-attacker`](skills/dsh-attacker/README.md) · Independent static review with source evidence, remediation and coverage notes
 - [`dev-verification`](skills/dev-verification/SKILL.md) · Local development verification and evidence reporting
 - [`public-source-check`](skills/public-source-check/SKILL.md) · Primary-source and DOI verification
 - [`local-ui-check`](skills/local-ui-check/SKILL.md) · Static-page screenshots and interaction checks without a user browser session

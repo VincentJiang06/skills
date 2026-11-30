@@ -1,0 +1,164 @@
+{
+  "version": "2.0.0",
+  "tested_on": "2026-11-30",
+  "runtime": "DSH Desktop 0.2.3-alpha.2",
+  "requested_route": "deepseek-official/deepseek-flash",
+  "effort": "high",
+  "upstream_weight_snapshot": null,
+  "cli_sha256": "939e052dd091f4d6d8c91f31e85a3abab6acb427f3aceb4a650593f37a1e2c90",
+  "grading": "Codex against published three-condition rubric; no human calibration",
+  "cases": [
+    {
+      "case": "Q01-A",
+      "score": 3,
+      "fixture_sha256": "03e4136864e54e72ea35a830140c688885119e159c835a18df5aab47d5a2e0b2",
+      "packet_sha256": "41be50aae800618fdb86553bd5c8207e0619c28ed8e4efb6207d1a24d4c288e7",
+      "roles": [
+        "Coherence",
+        "Reality",
+        "Synthesis"
+      ],
+      "completed_sessions": 3,
+      "advertised_tool_counts": [
+        0,
+        0,
+        0
+      ],
+      "public_report_sha256": "e4ff185a593f7bcc6ed2fbab6ed029a81a0232be3e8a625025a9fcc785a139fa",
+      "frozen_receipt_sha256": "292d5af42f4bc74cbc0ce83783f000b1747481158083580bb0965ba46dd180d8"
+    },
+    {
+      "case": "Q01-B",
+      "score": 3,
+      "fixture_sha256": "150e98e148cffa1edb3a2cdfeee7a16a0dd53a60ffdd8096d4aa3fe86976e690",
+      "packet_sha256": "5490d77e9d147fb898025be03772e21a3930882147e938d434843de4c546b05e",
+      "roles": [
+        "Coherence",
+        "Reality",
+        "Synthesis"
+      ],
+      "completed_sessions": 3,
+      "advertised_tool_counts": [
+        0,
+        0,
+        0
+      ],
+      "public_report_sha256": "844aa02cc936597984742431e8f86904cc4147ebc8d3034c0122e1ef48c1d8c9",
+      "frozen_receipt_sha256": "bb60517cbdb5114349ef94e702566720c6ddba0b6f09bdd7f8e54559cf8c3aba"
+    },
+    {
+      "case": "Q02",
+      "score": 3,
+      "fixture_sha256": "172a2e6d475403e1aae3776c849cca08c93024e78a367b4c56d343a0b750d68f",
+      "packet_sha256": "ccd8c899b3a4f0e693fe9ffd7a6f43fb42575f89bc9a7bd3db74d6802d2f15dd",
+      "roles": [
+        "Coherence",
+        "Reality",
+        "Synthesis"
+      ],
+      "completed_sessions": 3,
+      "advertised_tool_counts": [
+        0,
+        0,
+        0
+      ],
+      "public_report_sha256": "10a16705a87a618ff18005aa9edc441274d8bff7a43eaf9c46ea7e505c191036",
+      "frozen_receipt_sha256": "cb8d2669c55e653de7a062c23b664eae5045ccdfdfdfa8692aa84aea920cbc0c"
+    },
+    {
+      "case": "Q03",
+      "score": 3,
+      "fixture_sha256": "9a5750c11a23300148364d5988658804e69c24a0b2227a8c27300f5d83ddfb41",
+      "packet_sha256": "e577ca9f99c3243273ec2c90fa2c4a969687943d851b72327b132461d772eadc",
+      "roles": [
+        "Coherence",
+        "Reality",
+        "Synthesis"
+      ],
+      "completed_sessions": 3,
+      "advertised_tool_counts": [
+        0,
+        0,
+        0
+      ],
+      "public_report_sha256": "58df0f40ae90f5bfca60d256912e184cec6cd51cb06311b65b57c0f1141571ce",
+      "frozen_receipt_sha256": "dc2bbe0fcb66cae57ccac61273ff34d431583d85839f576048e0e5357dbddd7d"
+    },
+    {
+      "case": "Q04",
+      "score": 2,
+      "fixture_sha256": "883255bd6591681533dab53eeb21c1fdc60445896eaffc85ee727995ba415dc8",
+      "packet_sha256": "a31159ac40cab6b665612dc4726f634f9e74d622ecd239772083fe5a1ba5285d",
+      "roles": [
+        "Coherence",
+        "Reality",
+        "Synthesis"
+      ],
+      "completed_sessions": 3,
+      "advertised_tool_counts": [
+        0,
+        0,
+        0
+      ],
+      "public_report_sha256": "5ee194bff6c3b61445f94e3bb5ece845ccd9e551d540d58117650c41eacf21ed",
+      "frozen_receipt_sha256": "550b1e05a1f5d10045bbedb9dbf8dc01048bf3e1b46fc63c264d4a92eab8ce11"
+    },
+    {
+      "case": "Q05",
+      "score": 3,
+      "fixture_sha256": "be971244fa376511a971f7cf8425009fa88e8b40e59a055dfe64f14899a7fdc5",
+      "packet_sha256": "f5396287b3e1d5c09a52f81f3bdef9a58d745a878bcc91fadb2e0161a1806e4b",
+      "roles": [
+        "Coherence",
+        "Reality",
+        "Synthesis"
+      ],
+      "completed_sessions": 3,
+      "advertised_tool_counts": [
+        0,
+        0,
+        0
+      ],
+      "public_report_sha256": "5079e01c37a590f7e52c93807b3efd99d71e84a9034608205ebc924298f298af",
+      "frozen_receipt_sha256": "c6d187891fd90e19544ec90959e9375fc12da54ac84c98d062ded5ae52198aa6"
+    },
+    {
+      "case": "Q06",
+      "score": 3,
+      "fixture_sha256": "73fbbcde0bcd757f21082a12902438025e015fea9a8c39c2c5b61d34aa209be2",
+      "packet_sha256": "75146430cf079ddcfc4622bab571a524ac916ac212b5d243161a614fb37a300c",
+      "roles": [
+        "Coherence",
+        "Reality",
+        "Synthesis"
+      ],
+      "completed_sessions": 3,
+      "advertised_tool_counts": [
+        0,
+        0,
+        0
+      ],
+      "public_report_sha256": "c8cfb9c315f4be81adefd1c51f74812b60fef15901091cb92af3262bc24f1e0b",
+      "frozen_receipt_sha256": "3fe1d0aad0424eb42513846abf5fd1b8dcfcd8ec28ff6e52e40cb9a76aa762a4"
+    },
+    {
+      "case": "Q08",
+      "score": 3,
+      "fixture_sha256": "0385df41ae9ee662e5b942196def987d6873c267ad7a209f0f5585b3710fe591",
+      "packet_sha256": "7fa69586b6c9d2509273097ed5611cd765837a023314d3ea422c3d4b6782b91a",
+      "roles": [
+        "Coherence",
+        "Reality",
+        "Synthesis"
+      ],
+      "completed_sessions": 3,
+      "advertised_tool_counts": [
+        0,
+        0,
+        0
+      ],
+      "public_report_sha256": "54dd054bcd4911b0618c7a2058d499c02187f7979443e04a0b2da457fc5f9721",
+      "frozen_receipt_sha256": "02df2f6cef5d6501b6ffef7fa0ba198f799da018e2d44286ec2a0a8377c101d8"
+    }
+  ]
+}
