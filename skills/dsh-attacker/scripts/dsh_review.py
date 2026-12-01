@@ -12,18 +12,21 @@ import sys
 import tempfile
 
 DEFAULT_DSH = "/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh"
-VERSION = "0.2.3-alpha.2"
 PROVIDER, MODEL = "deepseek-official", "deepseek-flash"
 SKILL = Path(__file__).resolve().parents[1]
 LENSES = ("Coherence", "Reality", "Evidence", "Gaming", "Foundation")
 
 # The read-only permission service requires lower-level sandbox services. The
 # model receives no shell/file/delegation tools. Unknown shipped rows stay off.
-SERVICES = set("""
+COMMON_SERVICES = set("""
 llm session session-projection agent agent-default-model deepseek-auth llm-deepseek
-tools tool-executor-native system-prompt agent-loop headless-startup headless-runner
+tools system-prompt agent-loop headless-startup headless-runner
 approval permission sandbox-policy sandbox bash-sandbox subprocess shell-env timer
 """.split())
+SERVICES_BY_VERSION = {
+    "0.2.3-alpha.2": COMMON_SERVICES | {"tool-executor-native"},
+    "0.2.3-alpha.3": COMMON_SERVICES | {"tool-registry-native"},
+}
 
 # This pre-dispatch hook never subscribes to output. The exclusive metadata
 # file also prevents a retry or an unexpected secondary inference request.
@@ -58,29 +61,40 @@ def host_environment(root, with_key=False):
     return env
 
 
+def _inspect(binary, root, *args):
+    run = subprocess.run([binary, *args], cwd=root, env=host_environment(root),
+                         stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                         timeout=10, check=True, text=True)
+    return run.stdout.strip()
+
+
+def _host_version(binary, root):
+    version = _inspect(binary, root, "--version")
+    if version not in SERVICES_BY_VERSION:
+        supported = " or ".join(SERVICES_BY_VERSION)
+        raise ValueError(f"Requires DSH {supported}. Use --dsh to select the supported executable.")
+    return version
+
+
 def trusted_config(binary):
     with tempfile.TemporaryDirectory(prefix="dsh-config-") as tmp:
         root = Path(tmp)
-        def inspect(*args):
-            run = subprocess.run([binary, *args], cwd=root, env=host_environment(root),
-                                 stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
-                                 timeout=10, check=True, text=True)
-            return run.stdout.strip()
-        if inspect("--version") != VERSION:
-            raise ValueError(f"Requires DSH {VERSION}. Use --dsh to select the verified executable.")
-        tree = inspect("headless", "--dump-default-config")
+        version = _host_version(binary, root)
+        tree = _inspect(binary, root, "headless", "--dump-default-config")
     rows = re.findall(r"^- id: ([A-Za-z0-9_-]+)$", tree, re.MULTILINE)
-    if tree.count("\n- ") + int(tree.startswith("- ")) != len(rows) or len(rows) != len(set(rows)) or not SERVICES.issubset(rows):
+    services = SERVICES_BY_VERSION[version]
+    if tree.count("\n- ") + int(tree.startswith("- ")) != len(rows) or len(rows) != len(set(rows)) or not services.issubset(rows):
         raise ValueError("Unrecognized shipped headless profile.")
-    return "".join(f"- id: {row}\n  disabled: true\n" for row in rows if row not in SERVICES)
+    return "".join(f"- id: {row}\n  disabled: true\n" for row in rows if row not in services)
 
 
 def run_session(role, prompt, binary, disabled, effort, timeout):
     receipt = {"role": role, "status": "failed", "source": "this run",
-               "host_version": VERSION, "configured_model": MODEL, "upstream_model": None}
+               "host_version": None, "configured_model": MODEL, "upstream_model": None}
     try:
         with tempfile.TemporaryDirectory(prefix="dsh-reader-") as tmp:
             root = Path(tmp)
+            receipt["host_version"] = _host_version(binary, root)
             work = root / "work"
             work.mkdir()
             guard = root / "guard.mjs"

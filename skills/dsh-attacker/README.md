@@ -1,10 +1,10 @@
 # DSH Attacker · 静态审查使用指南
 
-2.0.1 用一个 DSH agent 审查一份已选定的 diff、设计、规范或知识库摘录。DSH 内的官方 DeepSeek Flash 从两个互补视角阅读同一版本，交付一份报告。报告列出可定位的问题、影响、修正建议，以及可能改变结论的材料缺口。
+2.0.2 是本地宿主兼容候选版。它用一个 DSH agent 审查一份已选定的 diff、设计、规范或知识库摘录。DSH 内的官方 DeepSeek Flash 从两个互补视角阅读同一版本，交付一份报告。报告列出可定位的问题、影响、修正建议，以及可能改变结论的材料缺口。
 
 ## 安装与首次使用
 
-从 ClawHub 或腾讯 SkillHub 安装整个 `dsh-attacker` 目录。
+以下命令安装市场当前公开的版本。使用本地兼容候选版时，请选择候选目录中的运行器。
 
 ```sh
 clawhub install dsh-attacker
@@ -14,7 +14,7 @@ clawhub install dsh-attacker
 skillhub install dsh-attacker
 ```
 
-以市场 CLI 回执中的安装位置为准。2.0.1 的技能目录包含 `SKILL.md`、本指南、`LICENSE.md`、两份 `references/` 手册和 `scripts/` 下的两个 Python 文件。手动安装到 DSH Desktop 时，可将整个目录放入 `~/.dsh/skills/dsh-attacker/`，再打开 DSH 会话，确认技能可见并选中官方 DeepSeek Flash。
+以市场 CLI 回执中的安装位置为准。2.0.2 候选版的技能目录包含 `SKILL.md`、本指南、`LICENSE.md`、两份 `references/` 手册和 `scripts/` 下的两个 Python 文件。手动安装到 DSH Desktop 时，可将整个目录放入 `~/.dsh/skills/dsh-attacker/`，再打开 DSH 会话，确认技能可见并选中官方 DeepSeek Flash。
 
 在当前 DSH 会话中直接提交审查问题和脱敏材料。
 
@@ -26,7 +26,7 @@ skillhub install dsh-attacker
 
 ## 从 DSH 外启动一次审查
 
-市场安装已包含运行器。此入口适用于 macOS、Python 3.9+ 和可信的 DSH Desktop **0.2.3-alpha.2**。先为 DSH 的官方 DeepSeek 适配器配置 `DEEPSEEK_API_KEY`。该变量仅供可选的外部启动方式使用。Python 通过本机 DSH 启动一次 headless 审查，模型请求由 DSH 的官方适配器发送。审查材料会交给该服务，请先脱敏。
+市场安装已包含运行器。此入口适用于 macOS、Python 3.9+ 和可信的 DSH Desktop **0.2.3-alpha.2** 或 **0.2.3-alpha.3**。先为 DSH 的官方 DeepSeek 适配器配置 `DEEPSEEK_API_KEY`。该变量仅供可选的外部启动方式使用。Python 通过本机 DSH 启动一次 headless 审查，模型请求由 DSH 的官方适配器发送。审查材料会交给该服务，请先脱敏。
 
 将 `<installed-skill>` 替换为安装回执里 `dsh-attacker` 的完整路径。用 `--question` 单独指定问题，标准输入只放材料。
 
@@ -36,7 +36,7 @@ python3 "<installed-skill>/scripts/dsh_review.py" \
   --receipt review.json < review-packet.txt
 ```
 
-在源码仓库根目录可使用兼容入口 `python3 tools/dsh-attacker/review.py --question '核对退款范围' < review-packet.txt`。两个入口均支持 `--help`。`--receipt` 可省略。如需保存，请指定新文件。回执可能包含审查材料的引文。
+在源码仓库根目录可使用兼容入口 `python3 tools/dsh-attacker/review.py --question '核对退款范围' < review-packet.txt`。两个入口均支持 `--help`。要核实终端入口，传入 `--dsh "$(command -v dsh)"`。运行器按宿主版本启用原生工具注册服务，关闭所有工具提供方和 PTC，派发前检查工具数为零。回执的 `review.host_version` 取自所选可执行文件的版本检测结果，`review.request_model` 记录 DSH 实际派发的模型路由。`--receipt` 可省略。如需保存，请指定新文件。回执可能包含审查材料的引文。
 
 ## 如何核对报告
 
