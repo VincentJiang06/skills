@@ -3,10 +3,10 @@ name: dsh-attacker
 slug: dsh-attacker
 displayName: DSH Attacker
 description: "Defensive static review in one DSH agent using DeepSeek. Examine supplied code, diffs, designs, arguments, policies or proposed fixes from two complementary perspectives. 在同一 DSH 会话内用两个互补视角核对原文、修订与证据。"
-version: 2.0.2
+version: 2.0.3
 license: MIT-0
 metadata:
-  version: "2.0.2"
+  version: "2.0.3"
   openclaw:
     envVars:
       - name: DEEPSEEK_API_KEY
