@@ -12,7 +12,7 @@
 - **[feynman-physics-distiller](skills/feynman-physics-distiller/)** —— 一对一中文物理辅导：从具体问题组织讲解，伴读费曼讲义，核对归因；来源地图只证明观点出处，引号必须核对本轮读到的原文。v3.1.0，candidate，无专用 API 密钥依赖。
 - **[album-review](skills/album-review/)** —— 「主创署名 + 专辑名」→ 一篇 10,000–15,000 字、可溯源、覆盖每个音乐维度的中文乐评。**v0.2.0：发布门诚实化——长度门只证长度、检不出汉字重复 padding（judge-must-flag 负例登记制）+ 修补循环加上限与 escalate 出口（资料量与下限不相容属契约问题，不许靠加字过关）。**
 - **[hifi-review](skills/hifi-review/)** —— **v1.2.0**：客观、可溯源的 HiFi 评价；新增可选声音仪表盘 JPEG 与分享链接，依赖外部 CLI，未安装时仍可交付文字评价。
-- **[course-study](skills/course-study/)** —— **v4.5.0**。详细讲解与自足慢讲都沿原课件就地拆解难点，用同一实例讲清每一步和换条件后的变化。保留逐问作业解析、提示、批量深化、课程记忆库与期末总结。
+- **[course-study](skills/course-study/)** —— **v4.5.1**。讲义默认档 2 自足慢讲，沿课件原法与顺序在正文补全先修、推导和算例。可指定档 1 详细伴读，保留逐问作业解析、提示、批量深化、课程记忆库与期末总结。
 - **[fact-check](skills/fact-check/)** —— 对事实性问题给出快速、有出处的 BLUF 回答（≤2 / ≤5 分钟）。
 - **[humanizer-academic](skills/humanizer-academic/)** —— 重写 AI 生成的严肃文本（中 / 英 / 混合），两模式（学术 / 科普）；先判定、读着像人就不动，去 AI 痕迹同时保留体裁腔调。**v4.0.0 完成模式切分结构重建**（按模式/语言拆参考包、按需加载，常驻 −15%、常见路径约 −35%；质量守住而非跃升）。
 - **[paper-writer](skills/paper-writer/)** —— 从需求（字数 / 引用风格 / 章节）和/或选题写出一篇**新的**、完整合规的论文；两条完整性铁律：绝不编造引用、绝不抄袭，查不到的来源标 `[SOURCE NEEDED]` 而非发明。

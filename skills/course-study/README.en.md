@@ -4,9 +4,9 @@
 
 **English** · [简体中文](README.md)
 
-**v4.5.0 modes** — Detailed PPT explanation is the default. “Replace the lecture / use only the PPT approach” selects self-contained slow teaching, preserving the slides’ method and order while explaining prerequisites and intermediate reasoning in the main text. “Detailed homework solutions” selects a standalone document organized by the original subquestions, with givens, substitutions, calculations, explicit answers, and checks. Hint-only output stays separate.
+**v4.5.1 defaults to Mode 2 for lectures.** A request for a study companion follows the slides’ method and order, teaching prerequisites, derivations and worked examples in the main text. Ask for Mode 1 to allow lengthy repetitive calculations in a linked appendix. Mode 3 covers worked homework solutions by subquestion. Hint-only requests keep answers private.
 
-Solutions track dataset versions, dimensions, sum/mean conventions, initialization, thresholds, rounding, and dependencies between subquestions. Code or a theory overview cannot replace doing the requested work. Slow teaching cannot substitute an outside shortcut for the PPT method. See [lecture modes](rules/lecture-modes.md) and [worked solutions](rules/worked-solutions.md). The v4.2 evaluation results below are historical, and do not establish results for 4.5.0.
+Solutions track dataset versions, dimensions, sum/mean conventions, initialization, thresholds, rounding, and dependencies between subquestions. Code or a theory overview cannot replace doing the requested work. Slow teaching cannot substitute an outside shortcut for the PPT method. See [lecture modes](rules/lecture-modes.md) and [worked solutions](rules/worked-solutions.md). The v4.2 evaluation results below are historical, and do not establish results for 4.5.1.
 
 **What it does** — Takes one lecture's slides and writes a Chinese companion document that follows the lecture's own order (flat under the course folder's `study/`; courses that already have a `study/伴读/` keep using it), while appending the lecture's new knowledge to `study/记忆库/` so the next lecture can pick up the thread correctly. At the end of term it summarizes the whole course from that memory bank.
 
