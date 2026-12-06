@@ -1,5 +1,11 @@
 # changelog — Version History
 
+## 2026-12-07 — 4.5.0
+
+- 三档共用连续讲解示范。用同一对象解释动机、推演、换条件与适用范围，逐页复查末题及跨 Part 承接。保留原题、原法、档位与考试证据边界。
+- 三问与五条用于复查。档 1 只外移冗长机械展开，档 2 必要步骤就地讲，档 3 每问独立验算。提示限制覆盖全部产物。
+- 按关系选图，空间位置用坐标网格，补上无法渲染时的读法。更新开发仓和安装包结构检查。沿用 4.4.1 的隔离渲染。市场版保留课程管理只读验收。
+
 ## 2026-11-02 — 4.4.0 GitHub distribution
 
 - Publish the existing Codex-installed 4.4.0 runtime, preserving its lecture-mode, worked-solution, source and memory contracts. Normalize the local vince-course-study alias to the public course-study name.
