@@ -24,6 +24,12 @@ executed source of truth is `copy.py`'s `ALLOWED_FLAGS_OPENRSYNC` /
 edit this table to change behaviour** — it documents a measurement, and changing
 the measurement means re-running it and re-dating this header.
 
+**2026-12-13 compatibility note.** On macOS 27.2.1 the directory copy
+with `-a -E` preserved a test attribute. Adding `--dry-run` caused exit 23
+on absent AppleDouble files. The individual flags in the historical table
+still work separately. Probe the combination by copying synthetic data in a
+private temporary directory. Backup dry runs still leave destinations untouched.
+
 ## Flag matrix
 
 | flag | verdict | note |
@@ -94,7 +100,8 @@ So:
   `xattr_flag_unsupported`, and the report carries an `XATTRS_NOT_PRESERVED`
   anomaly. It never claims fidelity it did not achieve.
 * `verify.py` compares the extended-attribute NAMES of up to 8 sampled files per
-  unit at L3/L4. A data-fork SHA-256 is identical for a file that arrived with
+  unit at L3/L4 via a native name list, including embedded newlines. It does
+  not compare attribute values. A data-fork SHA-256 is identical for a file that arrived with
   its metadata and one that arrived stripped, so without this check no verify
   level could see a fidelity regression at all.
 * `config.json`'s `fidelity_units` key is **obsolete** and ignored: every unit

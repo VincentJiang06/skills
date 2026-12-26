@@ -118,10 +118,14 @@ nothing — this is the vacuity every green-but-wrong incident traces back to [S
       or `encoded-preference` (encodes team-specific workflow/taste; accept on FIDELITY: behaviour
       non-inferior with 0 negatives + a positive ARTIFACT delta against a bare arm asked for the
       same artifact + a cost cap). Behaviour and artifact delta both ≈0 → the third branch:
-      retire, or shrink to the artifact-producing core. The classification is a proposal the
+      retire, or shrink to the artifact-producing core — **scoped per `(skill × host × model)`
+      triple** (A38: retire on hosts whose native tools/base caught up without deleting
+      heterogeneous hosts carrying a non-STALE A37 positive net-value record; breaking
+      Trigger/interface changes go through K3). The classification is a proposal the
       conductor confirms at the stage-3 gate (K3), not self-declared.
 - [ ] Report resolution honestly: an MDE or confidence interval against a third arm (placebo /
-      same-length unrelated skill) or a wording-perturbation floor; without one, write
+      same-length unrelated skill), a wording-perturbation floor, **and the same-harness rerun noise
+      floor** (2–5pp typical [WEB-HarnessTokens], P12); without one, write
       "directional only" and list the missing validity items as partial compliance. List
       task-level negative deltas on their own line. Injection sentinels (cases carrying an
       injected payload where the WITH arm must downgrade authority) are reported separately,
@@ -186,11 +190,12 @@ of round starvation [ANT-Demystify][SELF-battery渐近].
 
 ---
 
-## 8. Checkpoints assert STATE, not path — E5
+## 8. Checkpoints assert persistent STATE (`V3`), not path or dispatch receipt — E5/S15/A52
 
-- [ ] For E-L4 workflow cases, declare the key state transitions and assert only artifact
-      state at each ("red log exists and predates first green"), never step order or tool choice
-      ("step 3 called search"). Multiple legal paths must pass [ANT-Demystify].
+- [ ] For E-L4 workflow cases, declare the key state transitions and assert only **persistent
+      external state (`V3`)** at each ("red log exists and predates first green", on-disk/DB/API
+      readback), never step order, tool choice, `V1` dispatch receipts (`ok: true`), or `V2` UI
+      visual changes (`UNVERIFIED@V2` [SELF-cua-通道阶梯]). Multiple legal paths must pass [ANT-Demystify].
 - [ ] Don't densify checkpoints to close the gaps between them — reward-shaping density doesn't
       buy correctness [LAB-rewardshaping]. The gaps are covered by §9 (evaluator audit) and by
       the conductor's independent battery, not by more asserts.
@@ -275,6 +280,12 @@ For an llm_judge:
       FPs. Audit overlap BEFORE reporting agreement — inter-judge agreement is blind to
       manipulability (exploit rate can drop 10pp with the agreement coefficient unmoved
       [WEB-RubricAudit]), so "our judge agrees with humans at 0.85" is not rubric validation.
+- [ ] **Privilege separation & eval-tells hygiene (R21 F1, [WEB-SplitBench][LAB-METR-EvalTells]).**
+      Isolate the test-execution sandbox from the answer-holding grader process/container so the
+      tested agent cannot inspect or tamper with reference answers/verdicts; keep frozen anchor
+      guards on co-evolving verifiers; and audit alignment/safety cases for obvious mock/honeypot
+      eval tells that let frontier reasoning models game the test. Uncalibrated local ML classifiers
+      (e.g. surface `ai_score`) are diagnostic signals only, never acceptance gates.
 
 ---
 

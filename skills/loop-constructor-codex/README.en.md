@@ -1,5 +1,7 @@
 # loop-constructor-codex
 
+**0.3.4** · Require explicit Codex intent. Separate verified module progress from the whole-shard handoff gate.
+
 > Design the engineered *loop* for a medium/large task you want an AI agent to run (semi-)autonomously **on the OpenAI Codex CLI** — and only design it, never run it.
 
 **English** · [简体中文](README.md)

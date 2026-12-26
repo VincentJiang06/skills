@@ -1,5 +1,7 @@
 # loop-constructor
 
+**0.5.4** · Route unspecified agent workflows to the general design.
+
 > Designs the engineered *loop* for a medium/large task you want an AI agent to run (semi-)autonomously — and only designs it, never runs it.
 
 **English** · [简体中文](README.md)

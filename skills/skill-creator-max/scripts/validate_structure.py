@@ -9,9 +9,8 @@ Python 3 stdlib only.
 Invariants enforced (see --selftest for the exhaustive, self-proving list):
   1. units[]: all ten tuple fields present; provenance non-empty;
      authority.{content_authority, action_surface} present.
-  2. authority_tiers: count(tier==invariant) <= 15% of count(invariant+default)
-     (advice excluded from the denominator); every invariant entry has
-     provenance_class != "none" (else it must be demoted, not left invariant);
+  2. authority_tiers: count(invariant) <= max(1, ceil(0.15 * count(invariant+default)))
+     (A11; advice excluded); every invariant entry has provenance_class != "none";
      every entry has a non-empty bad_good_example.
   3. rejected_structures non-empty.
   4. trust_boundary.injection_test_dimensions mentions BOTH a
@@ -36,6 +35,7 @@ Usage:
 from __future__ import annotations
 
 import json
+import math
 import os
 import sys
 import tempfile
@@ -118,11 +118,9 @@ def validate(data: dict, target_dir: str, check_files: bool = False) -> list:
     n_invariant = sum(1 for t in tiers if isinstance(t, dict) and t.get("tier") == "invariant")
     n_default = sum(1 for t in tiers if isinstance(t, dict) and t.get("tier") == "default")
     denom = n_invariant + n_default
-    if denom > 0 and n_invariant > 0.15 * denom:
-        v.append(
-            f"authority_tiers: {n_invariant} invariant / {denom} (invariant+default) "
-            f"exceeds the 15% cap ({0.15 * denom:.2f} allowed)"
-        )
+    cap = max(1, math.ceil(0.15 * denom)) if denom > 0 else 0
+    if denom > 0 and n_invariant > cap:
+        v.append(f"authority_tiers: {n_invariant} invariant / {denom} (invariant+default) exceeds A11 cap ({cap} allowed)")
     for i, t in enumerate(tiers):
         if not isinstance(t, dict):
             continue
@@ -184,7 +182,6 @@ def _green_fixture(tmpdir: str) -> dict:
             {"rule_id": "r4", "tier": "default", "provenance_class": "spec_failure_cost", "bad_good_example": "BAD: X / GOOD: Y"},
             {"rule_id": "r5", "tier": "default", "provenance_class": "spec_failure_cost", "bad_good_example": "BAD: X / GOOD: Y"},
             {"rule_id": "r6", "tier": "default", "provenance_class": "spec_failure_cost", "bad_good_example": "BAD: X / GOOD: Y"},
-            {"rule_id": "r7", "tier": "default", "provenance_class": "spec_failure_cost", "bad_good_example": "BAD: X / GOOD: Y"},
             {"rule_id": "r8", "tier": "advice", "provenance_class": "none", "bad_good_example": "advice example"},
         ],
         "layering_argument": {
@@ -320,6 +317,19 @@ def run_selftest() -> int:
                 print(f"  - {x}")
         else:
             print("selftest: green fixture ok under --check-files (0 violations)")
+
+        # A11 max(1, ceil(0.15 * denom)): a lean 3-rule skill (1 invariant + 2 default) is legal
+        lean_ok = _green_fixture(tmpdir)
+        lean_ok["authority_tiers"] = lean_ok["authority_tiers"][:3]  # 1 invariant + 2 default => max(1, ceil(0.45)) == 1
+        if validate(lean_ok, tmpdir):
+            ok = False
+            print(f"SELFTEST FAIL: A11 lean 1-invariant/2-default skill falsely rejected: {validate(lean_ok, tmpdir)}")
+        lean_bad = _green_fixture(tmpdir)
+        lean_bad["authority_tiers"] = lean_bad["authority_tiers"][:4]
+        lean_bad["authority_tiers"][1]["tier"] = "invariant"  # 2 invariant + 2 default => 2 > max(1, ceil(0.60)) == 1
+        if not validate(lean_bad, tmpdir):
+            ok = False
+            print("SELFTEST FAIL: A11 2-invariant/2-default violation was NOT caught")
 
     print(f"selftest: 1 green ok, {caught}/{total} traps caught")
     return 0 if ok and caught == total else 1

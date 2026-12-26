@@ -1,5 +1,29 @@
 # Changelog — test-driven-development
 
+## 1.1.4 · 2026-12-13
+
+将先写失败测试再给补丁、仅在回复中展示的修复纳入触发。
+
+Recognize regression-first fixes even when the test and patch are requested inline.
+
+## 1.1.3 · 2026-12-13
+
+评测按文件清单和内容摘要核对 22 份候选，空目录和替换件不计入覆盖。需要红绿循环的场景另用参考测试验证候选实现。该项纳入总评，只覆盖参考用例，断言提前返回仍须审阅。 [P5 E6 P13]
+
+Verify file paths and content hashes for all 22 registered candidates. Empty or replaced entries fail the run and do not count toward coverage. Engage scenarios also require the implementation to pass the fixture’s reference tests. This covers the reference examples only. Review early returns that bypass assertions.
+
+## 1.1.2 · 2026-12-13
+
+评测按登记名单核对 22 项。pytest 和 Vitest 的原生报告须显示回退用例在修复后确实跑过并通过。跳过、空选或缺报告均不能判绿。 [P5 E6 P13]
+
+The harness checks all 22 registered candidates by name. Native pytest and Vitest reports must show that the reverted tests passed with the fix. Skips, empty selections and missing reports cannot establish GREEN.
+
+## 1.1.1 · 2026-12-13
+
+补日常开发触发，分开重构、补测与行为变更，只保留一套可核验的红绿流程。 本地评测直接调用夹具内的 Vitest。无用例运行时退出 2，部分运行标为 PARTIAL。 [C6 P2 P5 P10 S5 Z2 Z5]
+
+Recognize everyday development requests, route refactors and characterization separately, and unify the evidence cycle. Local tests use the fixture’s Vitest entry point. Zero checks exit 2 and partial runs are labeled PARTIAL.
+
 ## 1.1.0 — 2026-09-25 — targeted settlement for Opus 5.5 / Fable 5.1 (incremental alignment, A40/O7)
 
 Settled under claude-opus-5-5, effort high, Claude Code 2.1.280 (R20 upgrade wave;

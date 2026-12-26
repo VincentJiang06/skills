@@ -1,5 +1,29 @@
 # Changelog — loop-constructor
 
+## 0.5.4 · 2026-12-13
+
+未指定工具的多轮开发和可恢复闭环默认走通用设计。
+
+Route unspecified agent workflows to the general design.
+
+## 0.5.3 · 2026-12-13
+
+先独立确定验收标准，再按需查看交付物和差异。
+
+Freeze acceptance criteria before inspecting deliverables and diffs.
+
+## 0.5.2 · 2026-12-13
+
+统一结构选择与交付说明。无独立交接点时使用单层循环，有交接点才分阶段。
+
+Align selection and handoff. Use the flat form when there are no stage boundaries and the staged form otherwise.
+
+## 0.5.1 · 2026-12-13
+
+按检查、契约和落盘顺序合并重复说明，明确通用与 CLI 设计的分界。 [S2 H1 H4 D0 D7]
+
+Consolidate design checks and distinguish portable runbooks from Codex CLI plans.
+
 All notable changes to this skill. Versioning is semver on the loop-design JSON
 schema the linter binds to: a new required field / renamed key is a breaking change.
 

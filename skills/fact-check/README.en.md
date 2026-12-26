@@ -1,5 +1,7 @@
 # fact-check
 
+**1.1.3** · Ignore fenced code, hidden sources and caveat URLs. Match cited numbers to visible URLs and keep the uncertain example evidence-limited.
+
 > A fast, citation-backed answer to a factual question — and never confident-and-wrong.
 
 **English** · [简体中文](README.md)
@@ -14,7 +16,7 @@
 
 **Measured status (1.1.0, 2026-09-25)** — In a three-case two-arm test against bare Opus 5.5 with this skill disabled, the per-case result was 0 wins, 0 losses, 3 ties: this skill cites more cleanly (per-claim sources) but is not faster, and on the simple question its first run used about 4× the bare model's tool calls (about 2.2× counting the resume, still over the preregistered 2× bound). One independent attack round: 5/5 seeds hit, 8 confirmed findings, all P3, not fixed and carried to the next wave. Its core speed-first claim is not supported, and retirement has been recommended to the owner (nothing deleted). Details and open findings: [CHANGELOG](CHANGELOG.md) 1.1.0.
 
-**When to use** — "fact-check this" · "quickly look up X / is it true that Y" · "what is <tech/term>"; or call `/fact-check`.
+**When to use** — "fact-check this" · "quickly look up X / is it true that Y" · "verify the definition of this term against its original source"; or call `/fact-check`.
 **Not for** — exhaustive multi-source research reports (→ deep-research); subjective / recommendation questions ("best laptop for me"); domain deep-evaluations with their own skill (album-review for 乐评, hifi-review for audio gear).
 
 **Install** — `npx skills add VincentJiang06/skills` (or `cp -R skills/fact-check ~/.claude/skills/`).

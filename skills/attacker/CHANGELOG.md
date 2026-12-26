@@ -1,5 +1,29 @@
 # Changelog — attacker
 
+## 0.8.6 · 2026-12-13
+
+区分实际反方审查与含评审字样的文字替换。
+
+Separate critique requests from edits to quoted review language.
+
+## 0.8.5 · 2026-12-13
+
+量表正文由 1,593 压至 1453 tokens。保留 16 个样本和独立裁决要求。
+
+Add-ledger (cl100k_base). Body 1,528 → 1,593 in 0.8.4 (+65), now 1453 (-140). Golden samples unchanged at 855.
+
+## 0.8.4 · 2026-12-13
+
+区分提示长度、风险预算和独立性。缺少分级依据时只报冒烟检查，明确评委尚未校准。
+
+Separate prompt length, review budget and independence. Without a documented floor use smoke-only. Judge calibration remains pending.
+
+## 0.8.3 · 2026-12-13
+
+补上挑刺和反例请求，分开复核、证据和疑点。 [P10 E6 E9]
+
+Recognize independent critique requests and separate verified findings from open questions.
+
 All notable changes to the `attacker` skill. Semver.
 
 ## [0.8.2] — 2026-09-25

@@ -1,16 +1,18 @@
-# worked-example-quetelet.md — the canonical before/after (calibration anchor)
+# A complete example
 
-A full unfold of the canonical statistics-normal / Quetelet passage. Read it when you
-want a concrete model of a complete unfold, not the abstract moves. This is the day-one
-eval instance and the probe's positive anchor.
+**Source**　在两个统计周期内，商店的营业收入保持不变，售出的商品件数却比之前更少了。因此，每件商品的平均售价上升了。
 
-The specific propositions here are the Quetelet node's — this is a calibration anchor, NOT
-a template to paste. The before/after quoted inline below is authoritative and
-self-contained. (The dev harness also keeps them as raw fixtures under `evals/`, which is
-NOT shipped with the installed skill.) Objective gates on the after, with the Quetelet
-`--terms` list supplied: `length ratio 1.267x · dropped names/nums none · downgrades none`.
+**Rewrite**　两个统计周期内，商店的营业收入不变，售出的商品件数却减少了。同样的收入分摊到更少的商品上，每件商品的平均售价就上升了。
 
----
+The added bridge distributes the unchanged total across fewer items. The
+two paragraphs have 52 and 59 non-space characters, respectively (1.135×).
+Measure only the Chinese text, excluding labels. Check fidelity separately.
+
+## Quetelet excerpts
+
+The next three pairs illustrate local reasoning moves. The ellipses mark
+omissions. These excerpts cover different spans, so do not use them to
+calibrate full-paragraph length, new facts or preservation of terms.
 
 ## Paragraph 1 — the reveal needs its mechanism (transform F + B)
 
@@ -40,7 +42,7 @@ claim verbatim: 「…而是因为国家要治理一样新东西，叫人口。�
   for word. It is NOT paraphrased into 「数字帮助我们理解社会」 (that is the silent inversion the
   fidelity invariant forbids — see anti-patterns §5).
 - Given-new: 治理人口 → (人口)看不见 → 换一种看法(统计) → 数字摆出 → 社会被看见.
-- 权力动作, 治理, 印刷数字的雪崩 all survive.
+- 治理 appears in both excerpts. Checking 权力动作 and 印刷数字的雪崩 requires the full texts.
 
 ## Paragraph 3 — the load-bearing 3-in-1 (A + B + C)
 
@@ -54,10 +56,6 @@ AFTER unfolds the minimal chain, anchoring each step on the prior new element: �
 - Given-new chain: 真值(在正中央) → 真值=客观事实 → (人也散成钟形) → 保留语义 → 平均人 →
   翻转 → 客观位置 vs 理想.
 - The semantic transfer that was swallowed is now its own named step ("他顺手保留了天文学那个语义").
-- 分量, 翻转, 杂音, 误差, 理想, 标准, 矫正, 平均人, 驯服偶然 all survive — zero downgrade.
-- Net paragraph growth is the bulk of the 1.267x; every added char is a real inferential step,
-  no spackle.
+- In the third excerpt the central link is explicit. Check every added premise against the full source before using such a bridge.
 
-## What a reader should feel
-Same voice, same words, same claims, same order — but each jump now lands on ground the
-previous sentence just handed them. That is 跳得稳, achieved by re-anchoring, not by padding.
+Each sentence opens from the point the previous sentence just handed them. That is 跳得稳, achieved by re-anchoring, not by padding.

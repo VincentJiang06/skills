@@ -1,5 +1,7 @@
 # reorganize-logic
 
+**0.3.5** · Distinguish a code-derived contract rebuild from routine sync and clarify legacy protection, scope and independent review.
+
 > Rebuild a project's design-contract layer from scratch when docs have rotted past where incremental sync is worth it — code is the only source of truth, and never green-but-wrong.
 
 **English** · [简体中文](README.md)

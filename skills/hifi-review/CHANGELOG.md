@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.1 — 2026-12-13
+
+- Clarify listening, drive and graph requests. Keep the public CLI and bilingual output. Require comparable conditions for numeric claims.
+
 ## 1.2.0 — 2026-11-02
 
 - Publish the existing local sound-dashboard integration: a rules page, Python CLI wrapper, and SKILL.md entry for transducer JPEG summaries and share URLs.

@@ -1,5 +1,23 @@
 # Changelog — mp-cli-sup
 
+## 0.3.3 · 2026-12-13
+
+区分整页与元素截图，示例注明输出目录。
+
+Distinguish full-page and element captures and specify the output directory.
+
+## 0.3.2 · 2026-12-13
+
+先确认查询结果再操作，快照、重连、换页和节点替换后重新查询。
+
+Use returned element IDs. Refresh after snapshot, reconnect, navigation or node replacement.
+
+## 0.3.1 · 2026-12-13
+
+补微信调试口语，分清工程、登录与日志目标，校正异步回读和 uid 失效。 [C6 S6 S10 S13 Z5 Z7]
+
+Cover natural DevTools requests, distinguish project, login and log targets, and verify async effects with current uids.
+
 ## 0.3.0 — 2026-09-25 (R20 incremental alignment, A40/O7)
 
 Minor: the action-surface / trust-boundary contract changed. No CLI change (`tools/vince-mp-cli`

@@ -1,5 +1,11 @@
 # Changelog — album-review
 
+## 0.3.1 · 2026-12-13
+
+补整碟与古典乐评入口，按真实证据字段核对正文，分开字数检查与内容审读。 [C6 S6 S10 Z2 P13]
+
+Recognize conversational album and classical review requests, align evidence IDs with the schema and separate length checks from editorial review.
+
 All notable changes to this skill. Format loosely follows Keep a Changelog;
 versioning is semver.
 

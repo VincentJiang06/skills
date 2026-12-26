@@ -10,10 +10,23 @@
     "artifact_type": {"type": "string", "enum": ["decision_record"]},
     "target": {"type": "string"},
     "produced_by_role": {"type": "string", "enum": ["conductor"]},
-    "capability_level": {"type": "string", "enum": ["O-L0", "O-L1", "O-L2", "O-L3", "O-L4"], "description": "O7: ships at O-L0 (every gate human-judged); upgrades pre-registered, a serious incident auto-demotes one level"},
+    "capability_level": {"type": "string", "enum": ["O-L0", "O-L1", "O-L2", "O-L3", "O-L4"], "description": "O7: ships at O-L0 (every gate human-judged, or conductor-judged under standing_delegation pending owner ratification); upgrades pre-registered, a serious incident auto-demotes one level"},
+    "standing_delegation": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "O7/K4/T12: optional written delegation between O-L0 and O-L1 allowing adjudicator='conductor'; unratified conductor rulings cap effective_verdict below industrial and do not enter K4 precedent pool.",
+      "required": ["granted_by", "scope", "expires", "revocable", "ratified_by_owner"],
+      "properties": {
+        "granted_by": {"type": "string"},
+        "scope": {"type": "string"},
+        "expires": {"type": "string"},
+        "revocable": {"type": "boolean"},
+        "ratified_by_owner": {"type": "boolean"}
+      }
+    },
     "gates": {
       "type": "array",
-      "description": "O2: one complete decision object per gate crossing. O4: each gate is high-leverage or routine.",
+      "description": "O2/O4: one decision per gate. Empty only for stopped_unmet draft with not_run and blocking gaps.",
       "items": {
         "type": "object",
         "additionalProperties": false,
@@ -28,7 +41,7 @@
           "options_considered": {"type": "array", "items": {"type": "string"}},
           "options_rejected": {"type": "array", "description": "O2: empty rejected list = un-thought signal", "items": {"type": "object", "additionalProperties": false, "required": ["option", "why"], "properties": {"option": {"type": "string"}, "why": {"type": "string"}}}},
           "uncertainty": {"type": "string"},
-          "adjudicator": {"type": "string", "enum": ["human", "machine"], "description": "O7: which the capability level allows"},
+          "adjudicator": {"type": "string", "enum": ["human", "conductor", "machine"], "description": "O7: human, conductor (under standing_delegation), or machine"},
           "verdict": {"type": "string", "enum": ["pass", "fail", "loopback"]},
           "routing_hypothesis": {"type": "string", "description": "O3 min(): on failure, which upstream artifact/field is the SMALLEST term (not where it alarmed). Void if a repair there doesn't clear the failure."},
           "remediation_path": {"type": "string"}
@@ -39,13 +52,16 @@
       "type": "object",
       "additionalProperties": false,
       "description": "O5: builder's green light is not the end of evidence. effective_verdict <= min(re_audit, battery); the written verdict may never exceed battery_verdict.",
-      "required": ["re_audit_verdict", "battery_verdict", "battery_independence_tier", "battery_stop_reason", "effective_verdict"],
+      "required": ["re_audit_verdict", "expected_lenses", "valid_lenses", "battery_grade", "battery_verdict", "battery_independence_tier", "battery_stop_reason", "effective_verdict"],
       "properties": {
         "re_audit_verdict": {"type": "string", "enum": ["draft", "candidate", "industrial"]},
-        "battery_verdict": {"type": "string", "enum": ["clean", "breaches_found", "not_run"], "description": "clean = no adjudicated P1/P2 finding (seed hits stripped; P3s and flags are recorded, not blocking); breaches_found = >=1 adjudicated P1/P2. A 'green but visibly wrong' output is at least P2, so a FAILURE, not a pass (roles/battery.md Output)"},
-        "battery_independence_tier": {"type": "string", "enum": ["none", "instance", "model", "human"], "description": "O5/A33: high stakes require model-tier (different-vendor attacker); 'none' only when battery_verdict=not_run"},
-        "battery_stop_reason": {"type": "string", "description": "E9 pre-registered condition that fired; never 'N clean rounds'"},
-        "effective_verdict": {"type": "string", "enum": ["draft", "candidate", "industrial"], "description": "<= min(re_audit, battery-capped). validate_decision checks only this ceiling; the conductor caps lower (tier below what the stakes need, smoke-only grade, every run void) and records why"}
+        "expected_lenses": {"type": "array", "items": {"type": "string", "enum": ["coherence", "gaming", "evidence", "reality", "foundation", "evaluator_audit", "fix_audit"]}, "description": "A51/E12: pre-registered lens set for the battery"},
+        "valid_lenses": {"type": "array", "items": {"type": "string", "enum": ["coherence", "gaming", "evidence", "reality", "foundation", "evaluator_audit", "fix_audit"]}, "description": "A51/E12: lenses that returned non-void (hit their planted seed); clean requires set(valid_lenses)==set(expected_lenses), empty requires not_run"},
+        "battery_verdict": {"type": "string", "enum": ["clean", "breaches_found", "not_run"], "description": "clean = no adjudicated P1/P2 finding and all expected_lenses non-void (seed hits stripped; P3s and flags are recorded, not blocking); breaches_found = >=1 adjudicated P1/P2; not_run = not dispatched or 0 non-void lens runs. A 'green but visibly wrong' output is at least P2, so a FAILURE, not a pass (roles/battery.md Output)"},
+        "battery_independence_tier": {"type": "string", "enum": ["none", "instance", "instance_plus", "model", "human"], "description": "O5/A33/K1: instance=same model; instance_plus=same vendor different resolved model (L-i+, never L-m); model=different-vendor attacker (L-m, required at high stakes); human=L-h; 'none' only when battery_verdict=not_run"},
+        "battery_grade": {"type": "string", "enum": ["smoke-only", "standard", "high", "not_run"], "description": "E9: copy coverage_gaps.battery_grade. Use not_run if never dispatched, smoke-only if the risk floor is unknown or unmet."},
+        "battery_stop_reason": {"type": "string", "description": "E9: non-blank condition that fired or why no run occurred. Never 'N clean rounds'."},
+        "effective_verdict": {"type": "string", "enum": ["draft", "candidate", "industrial"], "description": "<= min(re_audit, battery-capped). smoke-only caps at candidate. The conductor checks the actual tier, grade and coverage and records any further downgrade."}
       }
     },
     "final_verdict": {"type": "string", "enum": ["done", "stopped_unmet"], "description": "on loop-budget exhaustion, honest stopped_unmet with named blocking_gaps; never relax a gate to force a pass"},

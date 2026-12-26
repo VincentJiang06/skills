@@ -47,6 +47,7 @@ logical link survives (`references/lexical-en.md` §10a–10b, `references/lexic
 
 "不是……而是……/并非……而是……/这不仅是……更是……/X 的本质是……/真正的 X 是……" and
 EN "not just X, but Y" / "It's not X. It's Y." / "less about X than Y" —
+In editable prose only (verbatim quotations and other locked spans are excluded from the count),
 **default-rewrite every instance to the direct claim** (drop the negated strawman,
 keep the assertion). **At most ONE may survive per document**, and only when the
 source genuinely argues both sides (the denied position is real and cited, not a
@@ -185,7 +186,7 @@ a claim the source does not state is). But **do not add a new analogy in academi
 mode at all** — even a faithful gloss is a register slip here (SKILL.md mode table),
 so it is never an academic ADD move.
 
-**Do at least both moves, every triggered academic rewrite:**
+**Use both moves where supported. If a move needs absent evidence, name the gap and skip that move.**
 
 1. **Surface ≥1 committed claim with calibrated confidence** — state a point the
    source already makes as a held, calibrated claim (`the evidence indicates`, `more

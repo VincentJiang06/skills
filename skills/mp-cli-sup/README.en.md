@@ -1,6 +1,8 @@
 # mp-cli-sup
 
-> Debug a *live* WeChat Mini Program — one connect, instant repeat commands, uids stable across calls.
+**0.3.3** · Distinguish full-page and element captures and specify the output directory.
+
+> Debug a *live* WeChat Mini Program — one connect, instant repeat commands, reuse a live session.
 
 **English** · [简体中文](README.md)
 
@@ -8,7 +10,7 @@
 
 **Why it's good** —
 - **One connect, instant repeat commands**: connect once and every later command reuses that connection, so repeats are near-instant.
-- **Element uids STABLE across calls**: `query` a uid, then `tap` it in a separate call — no re-querying.
+- Re-query after snapshot, reconnect, navigation or node replacement. Use only the returned uid.
 - **Camera-less `scan` smoke** plus single-element screenshots — drive the scan path with no physical camera.
 - A real `doctor` (tsc + `.js` freshness); and client↔backend error-log correlation by `requestId`.
 

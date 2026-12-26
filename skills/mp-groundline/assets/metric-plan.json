@@ -10,7 +10,7 @@
   },
   "candidate": {
     "with_skill_run_id": "r20-2026-09-25 e11 arms case-1..3/with (worktree SKILL.md 0.1.2)",
-    "new_skill_version": "0.2.3"
+    "new_skill_version": "0.2.4"
   },
   "required_metrics": [
     "metric.migration_correctness",

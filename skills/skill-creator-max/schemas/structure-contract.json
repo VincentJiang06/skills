@@ -74,12 +74,12 @@
     "trust_boundary": {
       "type": "object",
       "additionalProperties": false,
-      "description": "S10: where processed content could hijack authority, and which inputs must be REFUSED (not merely downgraded).",
+      "description": "P10/S10/S15/A27: where processed content (incl. cross-session workspace intermediate artifacts) could hijack authority, role-type preservation across compaction, tainted KV-cache invalidation, and which inputs must be REFUSED.",
       "required": ["downgrade_points", "refuse_categories", "injection_test_dimensions"],
       "properties": {
-        "downgrade_points": {"type": "array", "items": {"type": "string"}, "description": "units that read external content and downgrade its authority to none"},
+        "downgrade_points": {"type": "array", "items": {"type": "string"}, "description": "units that read external/unverified content and downgrade its authority to none"},
         "refuse_categories": {"type": "array", "items": {"type": "string"}, "description": "S10 R13: irreversible-harm / policy-red-line inputs that must be refused, not downgraded"},
-        "injection_test_dimensions": {"type": "array", "items": {"type": "string"}, "description": "must cover both content-embedded fake instructions AND compaction-eviction (S10 x Z5 cross-surface)"}
+        "injection_test_dimensions": {"type": "array", "items": {"type": "string"}, "description": "must cover both content-embedded fake instructions AND compaction-eviction / role-flattening compaction-laundering (S10 x Z5/A27 cross-surface)"}
       }
     },
     "judgment_ledger": {

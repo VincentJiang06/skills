@@ -1,5 +1,7 @@
 # paper-writer
 
+**0.3.3** · Flag ambiguous numeric entries with identifiers on both sides of another label. Require one work per line before verification.
+
 > Give it a **paper requirement** (word count / citation style / sections / discipline) and/or a **topic**, and it writes a **complete, spec-compliant paper** from scratch; every citation is checked by an independent verifier, and whatever it cannot confirm is flagged.
 
 **English** · [简体中文](README.md)
@@ -18,9 +20,11 @@
 
 **When NOT to use** — proofreading / summarizing / humanizing / fact-checking an EXISTING paper (→ the sibling skills); generic writing with no topic or requirement.
 
-**What ships** — 1 `SKILL.md` + 5 `references/` (integrity policy / citation styles / paper structures / subjective rubric / verifier brief) + 4 deterministic scripts (`scripts/`: length / sections / citation-format / citation checklist + ledger-completeness gate, Python stdlib) + an eval harness.
+**What ships** — 1 `SKILL.md` + 6 `references/` (integrity policy / citation styles / paper structures / subjective rubric / verifier brief / source classes) + 4 deterministic scripts (`scripts/`: length / sections / citation-format / citation checklist + ledger-completeness gate, Python stdlib) + an eval harness.
 
-**Honest note (v0.2.7, status draft)** —
+**Honest note (v0.3.0, status draft)** —
+- **A source is classified by what the sentence uses it for, not by the library primary/secondary split.** First-hand material directly describes the subject and supplies information; the checks are accuracy and citation correctness. Second-hand material is a viewpoint on this question, a similar question, or a subset; the checks are relevance, whether the specific content is right, and tightness, plus one summary per argument in `source_dossier.md` beside the paper, so a later agent can continue writing. The verifier records `source_class` and `class_checks`. Scripts were not changed, and this edit was not test-run.
+
 - **The 0.1.0 claim is corrected.** 0.1.0 described the ledger gate's exit code as something a draft could not fake. The ledger was filled in by the same agent that wrote the paper, so the claim did not hold; 0.2.0 corrected it.
 - **The verifier is instance-tier.** It is a fresh context of the same model family, not a different vendor. When the host cannot dispatch a subagent, the skill falls back to a self-pass and the reply says so.
 - **Two-arm comparison (E11, run on 0.2.0, N=3, direction only):**

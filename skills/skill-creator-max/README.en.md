@@ -1,5 +1,9 @@
 # skill-creator-max
 
+**1.5.2** · New decisions require planned and valid lenses, a battery grade and a stop reason. Smoke tests cap the verdict at `candidate`.
+
+Use `python3 scripts/validate_decision.py --legacy record.json` only to inspect historical records. `LEGACY ONLY` cannot establish current acceptance.
+
 > The whole skill-building pipeline in one skill — a thin conductor dispatches a **fresh subagent** per role, judges only the returned typed artifact, gates on it, and routes; every rule cites a `skill-philosophy` KB anchor.
 
 **English** · [简体中文](README.md)
@@ -22,6 +26,15 @@
 4. **Bloat** — the conductor body stays thin; the heavy rules live in role-packs and enter only the subagent's context on demand.
 5. **Orchestration friction + correlated authorship** — one skill removes the cross-skill handoffs; **fresh-subagent dispatch per role** decorrelates builder from grader by construction.
 6. **Description / portability** — six-vendor-intersection schemas + description-length discipline + hard anti-triggers.
+
+**v1.5.0 (full 23-file pipeline parity with `skill-philosophy v0.5.0` + 4-root local sync)** —
+- **Four L0 script & tool fixes (pure skeleton checks, 0 new false positives across 161 real artifacts):** `validate_structure` fixes `A11` cap to `max(1, ceil(0.15*denom))` so lean small skills are not falsely rejected; `validate_report` enforces closed `evaluator_kind` enum, rejects bare aliases on `llm_judge` `model_baseline` (A37), and fixes its `--selftest` E9 stop string; `validate_decision` adds `instance_plus` (`L-i+`); `measure_tokens` accounts `roles/` and `schemas/` and expands brace globs (`validate_{spec,...}.py`) before orphan checks.
+- **All five role-packs & schemas aligned with `v0.5.0`:** `guidance` adds `§10(d)` `S15/A52` branch (channel exhaustion ladder, `V3` persistent-state verification / `UNVERIFIED@V2`, plugin-bundle max-side-effect grading & MCP Apps `visibility: ["app"]`) plus `P10` cross-session workspace artifact & role-type rules; `zipper` narrows `Z5` Pinning to necessary-not-sufficient (`[WEB-ARCBench]`), forbids role-flattening Compaction-Laundering (`A27`), and updates 2026Q4 prefix/ciphertext contracts (`Z6`); `engineer` adds `(skill×host×model)` scoped retirement (`A38`), rerun noise floor (`P12`), `V3` state checkpoints, and execution/grading container privilege separation (`E12`); `composer` adds `T20` same-duty SkillClash merge triage; `SKILL.md` & `battery` add portable cross-vendor model mapping, `O10` shared-quota concurrency gating, `vince-attacker 0.8.2` sync, 4-root local deploy (`~/.agents`, `~/.claude`, `~/.codex`, `~/.qoder`), and `O9/A39` public publish 3-gate verification.
+
+**v1.4.0 (`skill-philosophy v0.5.0` alignment; closes both 1.3.4 open P2s + lands O7 standing delegation)** —
+- **Closed-enum fail-closed (A51/E12):** `validate_decision` validates `re_audit_verdict`, `battery_verdict`, `battery_independence_tier`, `effective_verdict`, non-dict `acceptance`, and `adjudicator` fail-closed against their enums so off-enum values can no longer bypass the ceiling check.
+- **Pre-registered lens-set non-vacuity (A51/E12):** `decision-record.json` `acceptance` adds optional `expected_lenses` and `valid_lenses` (backward-compatible with legacy records): 0 valid runs requires `battery_verdict = not_run` (capped at `candidate`), and `clean` requires `set(valid_lenses) == set(expected_lenses)` so under-dispatched or partially voided runs never pass as `clean`.
+- **O7 standing delegation & `adjudicator: "conductor"` (O7/K4/T12②):** supports written `standing_delegation` (`granted_by`, `scope`, `expires`, `revocable: true`, `ratified_by_owner`), capping unratified conductor rulings below `industrial`. Zero new false positives across all 38 real Decision Records on disk.
 
 **v1.3.4 (release record for repair round 3; no behaviour change)** — round 3 was authorized by the owner's ruling of 2026-09-25 ("这七个你都继续去做把他们做完"). Effective verdict: `candidate`, releasable at `candidate` (not `industrial`); pipeline: `stopped_unmet`.
 - **Round-3 audit** (instance tier): 2 P2, 1 P3, no P0/P1.
@@ -92,11 +105,11 @@
   gates — **gate order and the min() adjudication are unchanged**, and no semantic judgment was
   mechanized.
 
-**Trigger discipline (important)** — This skill is **EXPENSIVE** (large token cost). It fires ONLY on an explicit user request to **author/build/create an agent skill** ("build me a skill", "create a new skill", "$skill-creator-max"), with hard anti-triggers against daily-memory-summary / journaling / any generic "create/make/summarize X". Trigger holdout eval: **0/12 false-fires**. If intent is ambiguous, it asks one question rather than betting the pipeline on a guess.
+**Trigger scope** includes authoring a skill and explicitly requesting the pipeline to upgrade existing skills. Clarify ambiguous intent first. Skip journaling, memory summaries, ordinary editing and installation.
 
 **When to use** — "build me a skill" · "create a new skill for X" · "package this repeated workflow so it triggers automatically" · "$skill-creator-max".
 
-**When NOT to use** — Summarizing/writing daily memory or journaling (hard anti-trigger); any single stage on its own (auditing an existing skill, compressing only, running one attack round → the respective standalone skills); any generic create request that is not authoring an agent skill.
+**Single checks** can run on their own when a full pipeline was not requested.
 
 **Model-agnostic** — Role-packs are portable Markdown; all artifact schemas use six-vendor-intersection JSON; any model can run the whole pipeline. A different-vendor attacker at high-stakes acceptance buys stronger battery independence.
 

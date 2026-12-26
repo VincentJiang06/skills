@@ -214,10 +214,8 @@ pieces), or a thoughtful 科普 column: clear, example-driven, honest about unce
 
 ## Step 3 — ADD human texture (without inventing)
 
-SUBTRACT alone leaves prose scrubbed but flat. **Once a rewrite is triggered, the ADD
-below is required, not optional**, bounded hard by zero net-new facts: **never invent** a
-number, case, study, quote, or implication. Specificity is **retrieval from the
-source**, never generation.
+Use the source for every fact. If it lacks a mechanism, example or implication,
+name the gap outside the draft. Skip any move that would require invention.
 
 > **Analogy rule** (stated identically in `blind-judge-rubric.md`, hard-fail list):
 > an analogy may be a new image only as a gloss of a mechanism the source states —
@@ -225,14 +223,14 @@ source**, never generation.
 > a claim the source does not state (a new mechanism, cause, behavior, number, or
 > implication — even a true one) is fabrication.
 
-**Do at least both moves, every triggered popsci rewrite:**
+**Apply each move when supported.**
 
 1. **Let ONE real, source-grounded analogy or concrete example carry a key point** — the
    source's own if it has one, otherwise a gloss of a mechanism it states (Analogy rule
    above) — and let it do the explanatory work instead of restating the mechanism
    abstractly. Preserve existing craft (rhetorical Q,
    "you", analogy) — removing it is a false positive.
-2. **Replace any generic uplift close with a grounded one** — swap "the future is bright"
+2. **Cut a generic uplift close. If supported, ground the ending** — swap "the future is bright"
    / "未来可期" / "拭目以待" for an open question, real next step, or concrete implication
    **already in the source**. Vary rhythm; keep one through-line, not a listicle — and
    stay **serious**, never hype.
@@ -296,10 +294,8 @@ length and **no** new content: varied section openings, a single through-line, a
 
 ## ADD checklist (run after SUBTRACT, before the final register re-check)
 
-- [ ] Does **one** real, **source-grounded** analogy/example carry the key point (not the
-      mechanism restated abstractly), asserting nothing the source does not (Analogy rule)?
-- [ ] Is any generic uplift close replaced with a **grounded** one (open question / real
-      implication **already in the source**) — and **zero** new facts?
+- [ ] When possible, does one source-grounded analogy or example carry the point?
+- [ ] Is hype removed, with any replacement grounded in the source?
 - [ ] Is the craft **preserved** (rhetorical Q, "you", analogy) and the register still
       serious (cross-check the register floor above)? No hype/clickbait/emoji.
 - [ ] **Long inputs:** varied section openings, a single through-line, a **synthesizing**

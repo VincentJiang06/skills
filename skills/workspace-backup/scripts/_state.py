@@ -33,6 +33,7 @@ import re
 import socket
 import sys
 import time
+import unicodedata
 
 SCHEMA_VERSION = "1.1"
 MANIFEST = "manifest.json"
@@ -53,9 +54,17 @@ CONFIG_KEYS = {"schema_version", "state_dir", "source_roots", "known_units", "de
 
 
 def load_config(path):
-    with open(path, encoding="utf-8") as f:
-        cfg = json.load(f)
-    major_check(cfg.get("schema_version", SCHEMA_VERSION), "config.json")
+    try:
+        with open(path, encoding="utf-8") as f:
+            cfg = json.load(f)
+    except (OSError, ValueError) as e:
+        raise ConfigError(f"cannot read {path}: {e}") from e
+    if not isinstance(cfg, dict):
+        raise ConfigError(f"{path} must contain a JSON object")
+    try:
+        major_check(cfg.get("schema_version", SCHEMA_VERSION), "config.json")
+    except SchemaError as exc:
+        raise ConfigError(str(exc)) from exc
     # fail closed (ledger-format.md: "names the offending key"): a `sources` config
     # once ran as "0 units, 0 B", exit 0; a misspelt widening key would be ignored
     unknown = sorted(k for k in cfg if k not in CONFIG_KEYS and not k.startswith("_"))
@@ -65,6 +74,16 @@ def load_config(path):
     if not cfg.get("source_roots"):
         raise ConfigError(f"{path} has no source_roots: there is nothing to back up, and "
                           f"reporting '0 units' as success is the silent-empty-backup failure.")
+    def valid_text(value):
+        return isinstance(value, str) and bool(value.strip()) and "\0" not in value
+
+    roots = cfg["source_roots"]
+    if not isinstance(roots, list) or not all(map(valid_text, roots)):
+        raise ConfigError("source_roots must be a list of nonempty paths")
+    if "state_dir" in cfg and not valid_text(cfg["state_dir"]):
+        raise ConfigError("state_dir must be a nonempty path")
+    if not isinstance(cfg.get("destinations", []), list):
+        raise ConfigError("destinations must be a list")
     cfg["_path"] = os.path.abspath(path)
     cfg["state_dir"] = os.path.expanduser(cfg.get("state_dir", "~/.workspace-backup"))
     cfg["source_roots"] = [os.path.expanduser(p) for p in cfg.get("source_roots", [])]
@@ -73,12 +92,19 @@ def load_config(path):
     seen = {}
     for r in cfg["source_roots"]:
         b = os.path.basename(r.rstrip("/"))
-        if b in seen:
-            raise ConfigError(f"source roots {seen[b]} and {r} share the basename {b!r}, which "
-                              f"unit ids are keyed by; one would be silently dropped. Configure "
-                              f"a parent directory or rename one.")
-        seen[b] = r
-    for d in cfg.get("destinations", []):
+        # Destination volumes may fold case and Unicode normalization.
+        key = unicodedata.normalize("NFC", b.casefold())
+        if key in seen:
+            raise ConfigError(f"source roots {seen[key]} and {r} have colliding basenames "
+                              f"on a case-insensitive volume. Choose distinct root names.")
+        seen[key] = r
+    ids = set()
+    for i, d in enumerate(cfg.get("destinations", [])):
+        if not isinstance(d, dict) or not all(valid_text(d.get(k)) for k in ("id", "path")):
+            raise ConfigError(f"destinations[{i}] requires a nonempty string id and path")
+        if d["id"] in ids or "::" in d["id"]:
+            raise ConfigError(f"duplicate or ambiguous destination id {d['id']!r}")
+        ids.add(d["id"])
         d["path"] = os.path.expanduser(d["path"])
     # The copy-bomb rule protects DESTINATIONS from living inside a source root.
     # The state directory is an active writer too — journal, lock, memo, per-run

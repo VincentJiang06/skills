@@ -104,9 +104,26 @@ def sample_indices(n, offset=0):
 
 def xattr_names(path):
     try:
-        p = subprocess.run(["/usr/bin/xattr", path], capture_output=True, text=True, timeout=20)
-        return sorted(x for x in (p.stdout or "").split() if x)
-    except Exception:
+        if hasattr(os, "listxattr"):
+            return sorted(os.listxattr(path))
+        # Darwin's CLI separates names with newlines, which are legal in names.
+        # Read the NUL-separated list. If it grew between calls, report unknown.
+        if sys.platform != "darwin":
+            return None
+        import ctypes as c
+        fetch = c.CDLL(None).listxattr
+        fetch.argtypes = [c.c_char_p, c.c_void_p, c.c_size_t, c.c_int]
+        fetch.restype = c.c_ssize_t
+        key = os.fsencode(path)
+        size = fetch(key, None, 0, 0)
+        if size <= 0:
+            return [] if size == 0 else None
+        buf = c.create_string_buffer(size)
+        n = fetch(key, buf, size, 0)
+        if n < 0 or n > size or (n and buf.raw[n-1] != 0):
+            return None
+        return sorted(os.fsdecode(x) for x in buf.raw[:n].split(b"\0") if x)
+    except (OSError, AttributeError, ImportError):
         return None
 
 
@@ -114,7 +131,7 @@ def is_temp_artifact(rel):
     return bool(TEMP_ARTIFACT.match(os.path.basename(rel)))
 
 
-def _copier_could_carry_xattrs(state_dir, unit_id, dest_id):
+def _copier_could_carry_xattrs(state_dir, unit_id, dest_id, run_id):
     """Could the COPIER carry extended attributes for this (unit, destination)?
 
     This deliberately reads only the copier's CAPABILITY record
@@ -128,13 +145,19 @@ def _copier_could_carry_xattrs(state_dir, unit_id, dest_id):
     Fail-closed: anything unreadable, absent, or ambiguous returns True, so a
     missing journal can only ever make verification STRICTER, never weaker."""
     try:
-        events = _state.read_events(state_dir)
+        if not run_id:
+            return True
+        events = _state.read_events(state_dir, run_id)
     except Exception:
         return True
-    for e in events:
-        if (e.get("event") == "xattr_flag_failed_on_corpus"
-                and e.get("unit") == unit_id and e.get("dest") == dest_id):
+    # Never inherit a prior run's exception or an earlier attempt in this run.
+    for e in reversed(events):
+        if e.get("run_id") != run_id or e.get("unit") != unit_id or e.get("dest") != dest_id:
+            continue
+        if e.get("event") == "xattr_flag_failed_on_corpus":
             return False
+        if e.get("event") == "unit_copy_intent":
+            return True
     return True
 
 
@@ -259,7 +282,10 @@ def verify_unit(src_path, dst_path, exclusions, level, delete_on=False,
         if xattr_check and probed < XATTR_PROBE_MAX:
             probed += 1
             xs, xd = xattr_names(s), xattr_names(d)
-            if xs is not None and xd is not None and set(xs) - set(xd):
+            if xs is None or xd is None:
+                out["notes"].append(f"Extended attributes not checked for {_state.escape_untrusted(rel)}: listing failed")
+                continue
+            if set(xs) - set(xd):
                 lost = sorted(set(xs) - set(xd))
                 if not xattrs_expected:
                     # The copier told us, in this run's journal, that it could not
@@ -379,7 +405,7 @@ def main():
             # It records the answer per unit; a fallback copy (see copy.py's
             # xattr retry) sets it False, and verify must not then fail the unit
             # for the very loss the copier already reported (L4-32).
-            xattrs_expected = _copier_could_carry_xattrs(state, u["id"], dest_id)
+            xattrs_expected = _copier_could_carry_xattrs(state, u["id"], dest_id, run_id)
             res = verify_unit(u["path"], dest_path, cfg.get("exclusions", []), level,
                               delete_on=delete_on, run_id=run_id, unit_id=u["id"],
                               dest_id=dest_id, xattr_check=xattr_check,

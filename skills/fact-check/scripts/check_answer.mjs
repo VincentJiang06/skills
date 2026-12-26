@@ -33,10 +33,28 @@ function section(text, name, stops) {
   return m ? m[1] : "";
 }
 
+// Normalize non-prose once, before parsing fields, citations or numbered sources.
+// A shorter or different fence inside an example does not close the block.
+function outsideBlocks(text) {
+  let fence = null;
+  return text.split("\n").map(line => {
+    const mark = line.match(/^ {0,3}(`{3,}|~{3,})(.*)$/);
+    if (fence) {
+      if (mark && mark[1][0] === fence[0] && mark[1].length >= fence.length && !mark[2].trim()) fence = null;
+      return "";
+    }
+    if (!mark || (mark[1][0] === "`" && mark[2].includes("`"))) return line;
+    fence = mark[1];
+    return "";
+  }).join("\n").replace(/<!--[\s\S]*?(?:-->|$)/g, " ");
+}
+
 export function checkAnswer(text) {
   const errors = [];
   if (typeof text !== "string") text = String(text == null ? "" : text);
   text = text.replace(/^﻿/, "").replace(/\r\n?/g, "\n"); // strip BOM; normalize CRLF / lone-CR
+
+  text = outsideBlocks(text);
 
   // --- Tier ---
   const tf = field(text, "Tier");
@@ -57,16 +75,17 @@ export function checkAnswer(text) {
 
   // --- Sources block: numbered entries; the bar counts DISTINCT URLs (two entries that
   //     share a URL are one origin, not independent corroboration). ---
-  const sh = text.match(/\*{0,2}Sources\*{0,2}[ \t]*[:：]/i);
-  const sourcesBlock = sh ? text.slice(sh.index + sh[0].length) : "";
+  const sourcesBlock = section(text, "Sources", ["Caveats", "Answer", "Key evidence", "Tier", "Confidence"]);
   const sourceNumbers = new Set();
   const distinctUrls = new Set();
   for (const line of sourcesBlock.split("\n")) {
     const m = line.match(/^[ \t]*(\d+)[.)][ \t]+(.+)$/);
     if (!m) continue;
+    const u = line.replace(/<(https?:\/\/[^<>\s]+)>/gi, "$1")
+      .replace(/<\/?[a-zA-Z][^>]*>/g, " ").match(/https?:\/\/\S+/i);
+    if (!u) continue;
     sourceNumbers.add(Number(m[1]));
-    const u = line.match(/https?:\/\/\S+/i);
-    if (u) distinctUrls.add(u[0].replace(/[.,;)\]]+$/, "").toLowerCase());
+    distinctUrls.add(u[0].replace(/[.,;)\]]+$/, "").toLowerCase());
   }
   const sourcedCount = distinctUrls.size;
 
@@ -81,9 +100,7 @@ export function checkAnswer(text) {
   // uncited bottom line: HTML comments, markdown reference-link definitions ([1]: url),
   // fenced/inline code, HTML tags (a [n] inside an attribute), and URLs.
   const citable = (answerText + "\n" + keyEv)
-    .replace(/<!--[\s\S]*?-->/g, " ")               // HTML comments
     .replace(/^[ \t]*\[[^\]]+\]:\s*\S.*$/gm, " ")   // reference-link definitions: [1]: https://...
-    .replace(/```[\s\S]*?```/g, " ")                // fenced code blocks
     .replace(/`[^`]*`/g, " ")                       // inline code spans
     .replace(/<\/?[a-zA-Z][^>]*>/g, " ")            // HTML tags (a [n] in an attribute is not visible)
     .replace(/https?:\/\/\S+/gi, " ");              // URLs (a [n] inside a link is not a citation)

@@ -1,5 +1,29 @@
 # Changelog — loop-constructor-codex
 
+## 0.3.4 · 2026-12-13
+
+明确指定 Codex 时启用。分片逐轮核实已通过模块，整片未清零但有进展时不重启。
+
+Require explicit Codex intent. Separate verified module progress from the whole-shard handoff gate.
+
+## 0.3.3 · 2026-12-13
+
+大型示例按 40 个模块分配容量，按用例身份核验测试，先定标准再看差异。
+
+Size the large example for 40 modules, compare test identities and freeze criteria before reviewing diffs.
+
+## 0.3.2 · 2026-12-13
+
+统一结构选择与交付说明。无独立交接点时使用单层循环，有交接点才分阶段。
+
+Align selection and handoff. Use the flat form when there are no stage boundaries and the staged form otherwise.
+
+## 0.3.1 · 2026-12-13
+
+把评审隔离与持久状态放入对应步骤，明确只设计 Codex CLI 流程。 [P10 H1 H4]
+
+Place reviewer isolation and durable state at the point of use in Codex CLI designs.
+
 All notable changes to this skill. Versioning is semver on the loop-design JSON
 schema the linter binds to (the linter is a byte copy of `loop-constructor`'s, pinned
 by sha256 below): a new required field / renamed key is a breaking change.

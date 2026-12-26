@@ -60,6 +60,13 @@ def collect(cfg):
     entries = manifest.get("entries", {})
     dirty = _state.dirty_map(state)
     all_events = _state.read_events(state)
+    # Preserve journal order when copy and verify share a timestamp.
+    order = {id(e): i for i, e in enumerate(sorted(all_events, key=lambda e: e.get("ts", 0)))}
+
+    def newer_copy(pair):
+        c, v = copy_latest.get(pair), verify_latest.get(pair)
+        return c is not None and (v is None or order[id(c)] > order[id(v)])
+
     run_id = None
     cur = os.path.join(state, _state.CURRENT_RUN)
     if os.path.exists(cur):
@@ -117,6 +124,11 @@ def collect(cfg):
                                          f"forks")})
         if e.get("event") == "space_override":
             anomalies.append({"code": "SPACE_VERDICT_OVERRIDDEN", "detail": e.get("why")})
+    # Keep unit-level metadata loss visible on later status-only runs as well.
+    for (uid, did), c in copy_latest.items():
+        if c.get("ok") and c.get("xattrs_preserved") is False:
+            anomalies.append({"code": "XATTRS_NOT_PRESERVED", "dest": did, "unit": uid,
+                              "detail": "Latest copy ran without extended attributes. Data verification does not cover that loss."})
     for (uid, did), e in verify_latest.items():
         if e.get("level_configured") and e.get("level_executed") \
                 and e["level_configured"] != e["level_executed"] and not e.get("level_override"):
@@ -193,7 +205,8 @@ def collect(cfg):
             # that is the ordinary copy -> verify sequence of a healthy run.
             verify_ts = float((v or {}).get("ts") or 0)
             superseded = bool(r.get("changed") or r.get("dest_drift")) and plan_ts > verify_ts
-            committed = bool(ent) and journal_ok and not is_dirty and not superseded
+            recopied = newer_copy((uid, did))
+            committed = bool(ent) and journal_ok and not (is_dirty or superseded or recopied)
             if committed:
                 safe_dests += 1
             configured = r.get("verify_level")
@@ -208,6 +221,7 @@ def collect(cfg):
             per_dest[did] = {
                 "dest_path": r.get("dest_path"),
                 "committed": committed,
+                "copy_needs_verify": recopied,
                 "memo_entry_present": bool(ent),
                 "journal_verify_ok": (v.get("ok") if v is not None else None),
                 "dirty": is_dirty,
@@ -238,11 +252,11 @@ def collect(cfg):
             "recheck_required": pu.get("recheck_required"),
             "routed": routed,
             "safe": safe,
-            "verify_level_executed": lvl,
+            "verify_level_executed": lvl if safe else None,
             # every destination must have earned it, not just the first one
-            "checksum_verified": bool(levels) and all(x in ("L3", "L4") for x in levels),
-            "complete_checksum": bool(levels) and all(x == "L4" for x in levels),
-            "sample_rate": (min(rates) if rates else None),
+            "checksum_verified": safe and all(x in ("L3", "L4") for x in levels),
+            "complete_checksum": safe and all(x == "L4" for x in levels),
+            "sample_rate": (min(rates) if safe and rates else None),
             "per_dest": per_dest,
             "skipped_by_memo": any(s.get("unit") == uid for s in skips),
         })
@@ -270,9 +284,16 @@ def collect(cfg):
                        if e.get("run_id") == run_id and not e.get("ok")]
     ran_something = bool(copy_this_run) or bool([e for e in verify_latest.values()
                                                  if e.get("run_id") == run_id])
+    pending = []
+    for pair, copy in copy_this_run.items():
+        v = verify_latest.get(pair) or {}
+        if copy.get("ok") and (v.get("run_id") != run_id or newer_copy(pair)):
+            pending.append({"unit": pair[0], "dest": pair[1]})
     run_success = None
-    if ran_something:
-        run_success = not (copy_failures or verify_failures)
+    if copy_failures or verify_failures:
+        run_success = False
+    elif ran_something and not pending:
+        run_success = True
 
     # a secret is "at a second location" only where its UNIT is currently safe —
     # the same test the rest of the report uses, not a weaker one
@@ -326,7 +347,7 @@ def collect(cfg):
         "needs_answer": (plan_done or {}).get("needs_answer", []),
         "uncovered": (plan_done or {}).get("uncovered", []),
         "anomalies": anomalies,
-        "run_success": run_success,
+        "run_success": run_success, "pending_verification": pending,
         # the same truthiness copy.py uses, so this line can never say OFF while it deletes
         "delete_at_destination": cfg.get("delete_at_destination"),
         "secret_patterns": cfg.get("secret_patterns") or [],
@@ -350,7 +371,9 @@ def render(s):
     if s["run_success"] is False:
         W("RUN FAILED — at least one unit did not copy or did not verify this run. Details below.")
     elif s["run_success"] is True:
-        W("RUN OK — every unit attempted this run copied and verified.")
+        W("Recorded checks passed. See each destination for coverage and metadata gaps.")
+    if s.get("pending_verification"):
+        W(f"PENDING VERIFICATION — {len(s['pending_verification'])} copied unit(s) await a new check.")
     total = len(s["destinations"])
     ok = len([d for d in s["destinations"].values() if d["state"] == "CLEAR"])
     W(f"DESTINATIONS: {ok} of {total} OK, {total - ok} of {total} skipped")
@@ -421,6 +444,8 @@ def render(s):
             elif p["memo_entry_present"] and p["journal_verify_ok"] is None:
                 reasons.append(f"{did}: UNVERIFIED — a memo entry exists but NO journal event "
                                f"records the verify that produced it")
+            elif p.get("copy_needs_verify"):
+                reasons.append(f"{did}: UNVERIFIED — latest copy has no subsequent verification")
             elif p["superseded_by_a_newer_plan"]:
                 reasons.append(f"{did}: STALE — the last plan saw it change after the last "
                                f"passing verify, so what was verified is not what is there now")

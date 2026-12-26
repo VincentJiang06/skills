@@ -1,6 +1,34 @@
 # Changelog — paper-writer
 
+## 0.3.3 · 2026-12-13
+
+数字书目中间出现另一编号且两侧各有标识时，暂停核验并要求分行。
+
+Flag ambiguous numeric entries with identifiers on both sides of another label. Require one work per line before verification.
+
+## 0.3.2 · 2026-12-13
+
+数字引用重号时停止核验，最低来源数按去重后的已核作品计算。
+
+Block duplicate numeric IDs. Count distinct verified works for source minimums.
+
+## 0.3.1 · 2026-12-13
+
+明确新论文入口，按引用用途对账并在改稿后复核编号、标记和文献数。 [C6 Z7 S10 P10 S14 P13]
+
+Clarify new-paper requests, reconcile each citation use, and recheck IDs, markers and source counts after revision.
+
 All notable changes to the `paper-writer` skill. Semver.
+
+## [0.3.0] — 2026-11-09
+
+A source is classified by the job a sentence gives it, not by the library primary/secondary
+split. First-hand material directly describes what the sentence is about and supplies
+information; the checks are accuracy and citation correctness. Second-hand material is a
+viewpoint on this question, a similar question, or a subset; the checks are relevance,
+whether the specific content is right, and tightness, plus one summary per argument in
+`source_dossier.md` so a later agent can continue writing. The verifier records
+`source_class` and `class_checks`. Scripts are unchanged. No test run for this edit.
 
 ## [0.2.7] — 2026-09-25
 

@@ -1,5 +1,11 @@
 # Changelog — neat-freak
 
+## 1.3.1 · 2026-12-13
+
+聚焦开发收尾同步，按步骤加载规则，区分可直接核实的事实与须本人确认的改动。 [C6 S2 P10 A48 C1 C4]
+
+Focus on end-of-session project sync, load rules by step, and separate verified facts from edits needing direct confirmation.
+
 All notable changes to this skill.
 
 ## v1.3.0

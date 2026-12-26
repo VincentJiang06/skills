@@ -58,7 +58,7 @@ family hardest — as raw vocabulary tells decay with each model generation, thi
 frame (with A1–A3) carries more of the evidential weight than any word list.
 **Fix (academic mode — mandatory, with a quota):** default to the direct claim —
 delete the negated half, keep the actual assertion. **At most ONE surviving
-contrast frame per document**, and only where the source genuinely argues both
+contrast frame in editable prose per document** (exclude protected quotations), and only where the source genuinely argues both
 sides (the denied position is a real, cited position, not a strawman). Over
 quota = the rewrite is not done. Popsci: judge by density; an earned contrast is
 craft, stacked contrasts are the tell.

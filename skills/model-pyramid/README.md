@@ -1,8 +1,10 @@
 # model-pyramid
 
+**1.1.1** · 按任务区分漏查和能力不足，先核对宿主再推荐参数。
+
 > 在开会话、开子代理、决定要不要挂 advisor 的那一刻，把 **model + effort** 配到位 —— 只建议、不代劳。
 
-[English](README.en.md) · **简体中文** · 版本 1.1.0
+[English](README.en.md) · **简体中文** · 版本 1.1.1
 
 ## 两条轴 / The two axes
 

@@ -11,13 +11,10 @@
 [Hard rules copied verbatim from the user. Include must/never/only/branch/test constraints.]
 
 ## Steps
-1. Read the relevant code/docs/tests/current state before editing.
-2. Make the smallest scoped change that satisfies the objective.
-3. Preserve constraints and existing patterns.
-4. Verify, inspect failures, and iterate.
+[Order the permitted steps for this deliverable. Keep read-only work read-only.]
 
 ## Verification
-[Commands/checks to run, or how Codex should discover the right checks.]
+[State observable success and allowed checks. Preserve any restrictions on commands.]
 
 ## Output
 [What Codex should report back.]

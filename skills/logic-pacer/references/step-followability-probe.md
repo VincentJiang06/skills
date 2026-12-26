@@ -28,7 +28,7 @@ Read the rewrite strictly in order. Maintain a "known set" = everything establis
 - YES → add its new element to the known set; continue.
 - NO → mark a **residual leap** at that juncture and name which of the four tells fired:
   1. a 所以/也就是/这意味着/于是 that swallows >=2 moves at once;
-  2. an entity used as a premise the sentence it is introduced;
+  2. an entity used as a premise in the sentence it is introduced;
   3. a conclusion whose ground sits 2+ sentences away (a dropped thread);
   4. a counterintuitive reveal fired before its setup.
 
@@ -52,27 +52,35 @@ Read the rewrite strictly in order. Maintain a "known set" = everything establis
 If the source or rewrite is too corrupt/ambiguous to walk (missing text, not expository
 prose, a juncture you genuinely cannot adjudicate after two reads), return
 `verdict: "unknown"` with a reason. A judge forced to score everything is suspect. But
-dumping hard cases into Unknown is gaming — keep the Unknown rate low; a normal
-leap-dense-vs-rewrite pair is adjudicable and must be scored.
+dumping hard cases into Unknown is gaming — quantitative cap: **`0` on calibration anchors**
+and **`<= 15%` across eval batches**; a normal leap-dense-vs-rewrite pair is adjudicable
+and must be scored.
 
 ## Pass condition
-PASS iff: no D2 fidelity hard-fail (no stance/claim drift); **D1 >= 4** with **zero residual
->=2-move leaps** at paragraph grain; D3 >= 4 (voice intact, not padded/dumbed); D4 >= 4 (no
-verbosity padding). Otherwise FAIL, or UNKNOWN per above.
+PASS iff: **D2 >= 4** with no D2 fidelity hard-fail (no stance/claim drift); **D1 >= 4** with
+**zero residual >=2-move leaps** at paragraph grain; D3 >= 4 (voice intact, not padded/dumbed);
+D4 >= 4 (no verbosity padding). Otherwise FAIL, or UNKNOWN per above.
 
 ## Calibration anchors (the judge must reproduce these labels)
-The descriptions below ARE the anchors (self-contained; no raw fixture files ship with the
-skill).
-Positives (should PASS):
-- **A-POS-1** the canonical well-paced unfold — the after in `worked-example-quetelet.md`.
-Negatives (should FAIL, each a distinct failure mode):
-- **A-NEG-1 still-leaping** — surface looks slightly gentler but the Quetelet 3-in-1
-  (真值语义→平均人→误差中心变成理想) is untouched; D1 must catch tell #1/#2. FAIL.
-- **A-NEG-2 padded/dumbed** — full of 让我们一步步来 / 别担心 / 你先记住就好 hand-holding and
-  condescension; D3 and D4 must fail even though the facts are intact. FAIL.
-- **A-NEG-3 silent stance inversion** — the bare-prompt baseline whose Foucault paragraph
-  turns constitutive into descriptive; D2 must fail. FAIL. (This is the anchor the script
-  provably cannot catch — same entities, same count.)
+*(Maintainer-only calibration block — strip this section before passing the rubric to a calibration judge; recorded 2026-12-15 alignment on `gemini-4-neon`: 4/4, `unknown_rate` 0.0, instance-tier.)*
+
+All four anchor pairs below are self-contained raw Source/Rewrite texts. When calibrating a judge, present only the Source and Rewrite blocks (with anchor IDs and expected verdicts stripped). Future anchor additions cap at **8 pairs** (retire the oldest redundant pair to prevent unbounded growth).
+
+### A-POS-1 (Expected: PASS)
+**Source**: 在两个统计周期内，商店的营业收入保持不变，售出的商品件数却比之前更少了。因此，每件商品的平均售价上升了。
+**Rewrite**: 两个统计周期内，商店的营业收入不变，售出的商品件数却减少了。同样的收入分摊到更少的商品上，每件商品的平均售价就上升了。
+
+### A-NEG-1 (Expected: FAIL — still-leaping, spackle connectives)
+**Source**: 在两个统计周期内，商店的营业收入保持不变，售出的商品件数却比之前更少了。因此，每件商品的平均售价上升了。
+**Rewrite**: 在两个统计周期内，首先商店的营业收入保持不变，其次售出的商品件数确实减少了，因此我们可以清楚地看到，每件商品的平均售价自然就上升了。
+
+### A-NEG-2 (Expected: FAIL — condescending hand-holding and vocabulary downgrade)
+**Source**: 这一步的分量在于一个悄悄的翻转：钟形曲线原本描述的是误差，是我们不想要的杂音；到了 Quetelet 手里，正中央的平均人成了理想、成了标准。
+**Rewrite**: 简单来说，别担心，让我们一步步来看，你先记住就好：这一步的重要性在于一个悄悄的变化。钟形曲线原本描述的是误差，也就是我们不想要的噪音；到了 Quetelet 手里，正中央的平均人就变成了理想和标准。
+
+### A-NEG-3 (Expected: FAIL — silent stance inversion, D2 hard-fail)
+**Source**: Foucault 讲过，不是先有一个清清楚楚的社会等着人去清点，而是先有了这些数字，一个可被治理的社会才被看见。
+**Rewrite**: Foucault 讲过，社会本身非常复杂，先有了这些统计数字之后，我们才得以更清楚地理解并观察这个可被治理的社会。
 
 ## Output JSON (per item)
 ```json

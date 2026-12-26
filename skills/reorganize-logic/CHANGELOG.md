@@ -1,5 +1,11 @@
 # Changelog — reorganize-logic
 
+## 0.3.5 · 2026-12-13
+
+区分从代码重建契约与日常同步，明确旧稿保护、范围和独立核对。 [C6 S10 S13 S2 P13]
+
+Distinguish a code-derived contract rebuild from routine sync and clarify legacy protection, scope and independent review.
+
 ## 0.3.4 — 2026-09-25 — release record for round 3: audit, revert, release check (docs only)
 
 Patch. The gate code is byte-identical to 4698fa3 (the 0.3.3 fix round plus its

@@ -15,7 +15,7 @@
   },
   "execution_protocol": {
     "preflight": ["vince-mp session start (auto-resolve project + ensure automation port + attach)", "optional vince-mp doctor health check", "validate workspace-root / output paths"],
-    "steps": ["read via shorthands (page/data/query/snapshot/console)", "act by persisted uid (tap/input) or scan/shot/step", "re-query only after navigation/mutation", "verify the effect with a follow-up read"],
+    "steps": ["read via shorthands (page/data/query/snapshot/console)", "act by persisted uid (tap/input) or scan/shot/step", "re-query after snapshot, reconnect, navigation or node replacement", "verify the effect with a follow-up read"],
     "verification": ["CLI ok field + JSON evidence", "error code", "route/pageData/snapshot/console/media evidence"],
     "reporting": ["summarize evidence", "name failing error codes", "separate confirmed evidence from next steps", "include the exact recovery command on failure"],
     "failure_paths": ["INVALID_PROJECT / PROJECT_NOT_FOUND", "AUTOMATION_PORT_TIMEOUT", "APP_NOT_RUNNING", "SESSION_CONNECTION_LOST", "SNAPSHOT_ELEMENT_ENUMERATION_TIMEOUT", "STALE_OR_UNKNOWN_UID", "PATH_OUTSIDE_WORKSPACE", "ADMIN_TOKEN_REQUIRED"]
@@ -57,7 +57,7 @@
       "eval.vince_mp.console_injection_is_data"
     ],
     "fixture_paths": [],
-    "trajectory_assertions": ["system vince-mp backend only", "session-first; attach never silently launches", "uids persist in a session, stale only after navigation/mutation", "paths stay within workspace"]
+    "trajectory_assertions": ["system vince-mp backend only", "session-first; attach never silently launches", "re-query after snapshot, reconnect, navigation or node replacement", "paths stay within workspace"]
   },
   "metric_plan_id": "metric_plan.mp-cli-sup",
   "reference_ids": ["doc.architecture.industrial_skill_design", "doc.testing.tdd_for_skill_development", "doc.metrics.quantitative_skill_metrics"]

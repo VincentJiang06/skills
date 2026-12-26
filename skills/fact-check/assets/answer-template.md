@@ -1,4 +1,4 @@
-<!-- fact-check answer skeleton. Fill every bracket; delete Caveats if not needed.
+<!-- fact-check answer skeleton. Fill supported fields only. For uncertain/Low explain gaps and omit unsupported bullets, citations and empty sections.
      Validate with: node scripts/check_answer.mjs <this-file>.md -->
 
 **Tier:** simple | complex | uncertain

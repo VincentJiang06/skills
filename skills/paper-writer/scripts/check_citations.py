@@ -223,6 +223,14 @@ def check_authordate(body, ref_lines, style):
 
 # ---------------------------------------------------------------- numeric
 
+def merged_numeric_refs(entry):
+    """Flag a second standalone label between two identifiers for manual review."""
+    for label in re.finditer(r"(?<=\s)\[\d+\](?=\s)", entry):
+        if has_identifier(entry[:label.start()]) and has_identifier(entry[label.end():]):
+            return True
+    return False
+
+
 def check_numeric(body, ref_lines, style):
     problems = []
     # single [n] only: a bracketed group [1-3] / [1, 4] has the form of a date
@@ -232,7 +240,12 @@ def check_numeric(body, ref_lines, style):
     for entry in ref_lines:
         m = re.match(r"\[(\d+)\]", entry)
         if m:
-            listed[int(m.group(1))] = entry
+            number = int(m.group(1))
+            if merged_numeric_refs(entry):
+                problems.append(f"ambiguous reference [{number}] — use one numbered work per line")
+            if number in listed:
+                problems.append(f"duplicate reference number [{number}] — assign unique IDs before verification")
+            listed[number] = entry
         else:
             # wrong-style rejection: e.g. an author-date `Surname, I. (YYYY)` entry in an IEEE/GB/T list
             problems.append(f"{style} format: reference entry not in numeric `[n] …` form "

@@ -1,5 +1,35 @@
 # Changelog — humanizer-academic
 
+## 4.1.6 · 2026-12-13
+
+逐句核对目的、深度和重要性，避免去套话时改变原意。
+
+Check purpose, depth and importance clause by clause.
+
+## 4.1.5 · 2026-12-13
+
+保留研究目的、结论强弱和作者明确的评价，材料不足时不补例。
+
+Preserve intent, claim strength and explicit assessments. Avoid unsupported examples.
+
+## 4.1.4 · 2026-12-13
+
+科普稿缺例子、机制或结论时跳过对应补写，标明缺口。
+
+Skip unsupported examples, analogies and endings. Flag missing support outside the draft.
+
+## 4.1.3 · 2026-12-13
+
+只对可改正文计算对照句式配额，逐字引用保持原样。原稿无依据时指出缺口。
+
+Apply contrast quotas only to editable prose. Protect quotations and flag missing evidence.
+
+## 4.1.2 · 2026-12-13
+
+补入中英文去 AI 味请求，提前分流只检测、原样保留与分体裁改写。 [C6 Z7 S2 P13]
+
+Route Chinese and English requests for less formulaic prose to diagnosis, abstention or genre-specific editing.
+
 Versioning: the rewrite **behavior** is the public contract. A **breaking change**
 is any shift in default rewrite aggressiveness or in the register floor (the
 minimum formality the skill preserves). Those bump the major version.

@@ -1,5 +1,7 @@
 # neat
 
+**1.3.1** · Focus on end-of-session project sync, load rules by step, and separate verified facts from edits needing direct confirmation.
+
 > End-of-session / milestone knowledge-base cleanup with OCD-level rigor — so nothing rots.
 
 **English** · [简体中文](README.md)

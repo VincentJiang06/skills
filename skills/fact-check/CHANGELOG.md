@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.1.3 · 2026-12-13
+
+排除围栏代码、隐藏来源和局限段落中的网址，按编号核对可见来源。未核实例只写实际限制。
+
+Ignore fenced code, hidden sources and caveat URLs. Match cited numbers to visible URLs and keep the uncertain example evidence-limited.
+
+## 1.1.2 · 2026-12-13
+
+查不到来源时直接交代限制，允许省略空证据栏，禁止凑条数或编造引用。
+
+Allow an honest uncertain answer without evidence fillers or dangling citations.
+
+## 1.1.1 · 2026-12-13
+
+用自然问法识别传言、引文、出处和时效查证。普通解释直接回答，证据不足则说明缺口。 [C6 S6 S10 Z2 P13]
+
+Recognize requests to verify claims, quotations and current facts. Skip plain explanations and identify evidence gaps.
+
 All notable changes to **fact-check** are documented here. SemVer.
 
 ## [1.1.0] — 2026-09-25

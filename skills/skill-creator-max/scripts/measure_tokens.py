@@ -15,10 +15,8 @@ flags that surface the parts a restructure should refine.
                    invocation), Claude Code truncates it past a hard limit, and an
                    over-long one dilutes trigger signal. Measured + flagged here.
   - Always-loaded: SKILL.md (enters context the moment the skill is invoked)
-  - On-demand:     rules/, references/, scripts/, assets/  (only enter context
-                   when Claude explicitly Reads them)
-  - Untracked:     evals/, test/, anything under a dot-prefixed dir (test
-                   harness, never loaded by Claude)
+  - On-demand:     rules/, references/, roles/, schemas/, scripts/, assets/
+  - Untracked:     evals/, test/, anything under a dot-prefixed dir
 
 Usage:
   measure_tokens.py <skill_dir>
@@ -48,17 +46,12 @@ except ImportError:
 
 
 ALWAYS_LOADED = "SKILL.md"
-ON_DEMAND_DIRS = ("rules", "references", "scripts", "assets")
+ON_DEMAND_DIRS = ("rules", "references", "roles", "schemas", "scripts", "assets")
 SKIP_DIRS = ("evals", "test", "tests", "__pycache__")
 
-# --- Architecture budgets (thresholds the flags use; tune in diagnosis-rubric.md) ---
-# ⚠ STALE since the Claude 5 generation (philosophy KB ADC3/ADC4, settlement 2026-07-29):
-#   these numbers were hand-calibrated in the Opus 4.x era against the cl100k_base proxy.
-#   Claude 5 ships a NEW tokenizer (~+30% tokens on the same text for Sonnet 5), so both the
-#   proxy AND the cut-points are off. Treat every flag below as a RELATIVE signal (compare
-#   files against each other, watch the direction across a refactor) — do NOT quote the
-#   absolute numbers as a budget verdict until re-measured on the target model's tokenizer.
-#   Re-measurement is the fix; inventing new constants without measuring is not.
+# --- Architecture budgets (⚠ STALE since Claude 5 / Gemini 4 / GPT-6.2 tokenizers, A37/A34) ---
+# Hand-calibrated against cl100k_base; Claude 5+ tokenizer is ~+30% on identical text.
+# Treat flags as RELATIVE signals across refactors; verify deployment caps on target tokenizer.
 DESC_HARD_LIMIT = 1024     # chars — Claude Code TRUNCATES the description beyond this
 DESC_TARGET = 320          # chars — trigger-focused target (what + when/$trigger + key do-NOT)
 SKILL_TOK_CONCERNING = 1500
@@ -228,17 +221,20 @@ def compute_flags(report: SkillReport) -> list[tuple[str, str, str]]:
             flags.append(("warn", "on-demand",
                           f"{f.rel} is large ({f.lines} lines / {f.tokens:,} tokens) — consider splitting or compressing"))
 
-    # 4. orphan on-demand files: referenced by NOBODY (SKILL.md OR any other file) =
-    #    dead weight, or a missing 'load when' pointer.
+    # 4. orphan on-demand files (expand single-level brace globs like validate_{a,b}.py first)
+    def _expand(s: str) -> str:
+        return re.sub(r"([A-Za-z0-9_./-]*)\{([A-Za-z0-9_,.-]+)\}([A-Za-z0-9_./-]*)",
+                      lambda m: " ".join(m.group(1) + p + m.group(3) for p in m.group(2).split(",")), s)
     texts: dict[str, str] = {}
     for f in on_demand:
         try:
-            texts[f.rel] = f.path.read_text(encoding="utf-8")
+            texts[f.rel] = _expand(f.path.read_text(encoding="utf-8"))
         except UnicodeDecodeError:
             texts[f.rel] = ""
+    skill_ref_text = _expand(report.skill_md_text)
     for f in on_demand:
         base = f.rel.split("/")[-1]
-        referenced = (base in report.skill_md_text or f.rel in report.skill_md_text
+        referenced = (base in skill_ref_text or f.rel in skill_ref_text
                       or any((base in t or f.rel in t) for r, t in texts.items() if r != f.rel))
         if not referenced:
             flags.append(("warn", "orphan",

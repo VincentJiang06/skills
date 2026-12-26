@@ -1,5 +1,7 @@
 # test-driven-development
 
+**1.1.4** · Recognize regression-first fixes even when the test and patch are requested inline.
+
 > Test-driven development for *non-trivial* behavior — the suite is a LIVING SPEC of the current target, so when the target changes you edit it, not only add. Fully re-grounded in the skill-philosophy KB as of v1.0.0; targeted settlement for Opus 5.5 / Fable 5.1 in v1.1.0.
 
 **English** · [简体中文](README.md)

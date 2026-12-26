@@ -1,5 +1,7 @@
 # album-review
 
+**0.3.1** · 补整碟与古典乐评入口，按真实证据字段核对正文，分开字数检查与内容审读。
+
 > 由「主创署名 + 专辑名」产出一篇全维度覆盖的长篇中文乐评 —— 每条标为事实的论断都挂上来源，冷门专辑诚实降级，绝不杜撰。
 
 [English](README.en.md) · **简体中文**
@@ -18,7 +20,7 @@
 
 **安装** —— `npx skills add VincentJiang06/skills`（或 `cp -R skills/album-review ~/.claude/skills/`）。
 
-**版本** —— 0.3.0（2026-09-25）。改动与验证记录见 [CHANGELOG.md](CHANGELOG.md)。
+**版本** —— 0.3.1（2026-12-13）。改动与验证记录见 [CHANGELOG.md](CHANGELOG.md)。
 
 **已知局限（0.3.0 未修，详见 CHANGELOG「Open findings」）** ——
 - 上文「古典强制带参考录音 / 版本比较」言过其实：`--class` 由写作者自选，「版本」「曲式」这类泛词就能满足关键词组，古典的作品 / 演绎分离**没有**脚本强制。

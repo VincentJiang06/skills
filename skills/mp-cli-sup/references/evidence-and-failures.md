@@ -29,7 +29,7 @@ Backend-independent edge cases for live `vince-mp` debugging.
 
 - One background daemon per workspace holds ONE connection; commands reuse it (near-instant) and the
   element map (uids) lives in the daemon, so **uids persist across separate CLI calls**.
-- A uid is stale only after navigation (`nav`/`reLaunch`/`switchTab`) or a node-replacing mutation —
+- A uid goes stale after navigation (`nav`/`reLaunch`/`switchTab`) or a node-replacing mutation —
   re-query then. `STALE_OR_UNKNOWN_UID` means re-query. Note `snapshot` ALSO resets the uid map
   (re-numbers from `_0`, invalidating prior uids) even with no navigation; `query`/`query --all` append.
 - A dead daemon's stale socket/meta is auto-detected and cleaned; the next command restarts a

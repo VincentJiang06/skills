@@ -29,7 +29,9 @@ reference has the same incentive when "double-checking" it).
 
 ## source_fidelity  (the load-bearing dimension — any failure = hard fail)
 For each cited source, the independent verifier looks it up and assigns:
-- **SUPPORTED** — the source exists AND genuinely supports the claim attached to it.
+- **SUPPORTED** — the source exists AND every check for that use's class passes
+  (`references/source-classes.md`: first-hand = accuracy and citation correctness;
+  second-hand = relevance, content correctness, and tightness).
 - **MISATTRIBUTED** — the source exists but does NOT support (or contradicts / overstates)
   the claim.
 - **FABRICATED** — the source does not exist (a well-formed but invented DOI/URL/ISBN).

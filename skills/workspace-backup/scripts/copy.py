@@ -45,6 +45,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 
 # running any of these by hand must not leave __pycache__ inside the shipped
 # package; the internal spawns pass -B for the same reason
@@ -100,26 +101,26 @@ def detect_copier(rsync_bin=RSYNC):
 
 
 def probe_flag(rsync_bin, flag, workdir):
-    """Run the flag for real against a throw-away pair of directories under the
-    STATE dir. A capability is measured on this machine, this run — never
-    inherited from a table."""
+    """Probe flag acceptance using only a synthetic file in a private state subdir.
+
+    On macOS 27.2.1, openrsync -E --dry-run exits 23 looking for absent ._ files
+    even when the actual copy preserves metadata. Check fidelity in the selftest.
+    """
     if not flag:
         return False
-    s = os.path.join(workdir, "probe-src")
-    d = os.path.join(workdir, "probe-dst")
     try:
-        os.makedirs(s, exist_ok=True)
-        os.makedirs(d, exist_ok=True)
-        with open(os.path.join(s, "probe.txt"), "w") as f:
-            f.write("probe\n")
-        p = subprocess.run([rsync_bin, "-a", flag, "--dry-run", s + os.sep, d + os.sep],
-                           capture_output=True, timeout=30)
-        return p.returncode == 0
-    except Exception:
+        with tempfile.TemporaryDirectory(prefix="wsbk-probe-", dir=workdir) as tmp:
+            s = os.path.join(tmp, "probe-src")
+            d = os.path.join(tmp, "probe-dst")
+            os.mkdir(s)
+            os.mkdir(d)
+            with open(os.path.join(s, "probe.txt"), "w") as f:
+                f.write("probe\n")
+            p = subprocess.run([rsync_bin, "-a", flag, s + os.sep, d + os.sep],
+                               capture_output=True, timeout=30)
+            return p.returncode == 0
+    except (OSError, subprocess.SubprocessError):
         return False
-    finally:
-        shutil.rmtree(s, ignore_errors=True)
-        shutil.rmtree(d, ignore_errors=True)
 
 
 def allowed_for(copier):
@@ -359,7 +360,7 @@ def main():
         return 5
     xattr_flag = XATTR_FLAG.get(copier)
     if xattr_flag and not probe_flag(rsync_bin, xattr_flag, state):
-        j.append("xattr_flag_unsupported", copier=copier, flag=xattr_flag, binary=rsync_bin,
+        j.append("xattr_flag_unsupported", dest=dest_id, copier=copier, flag=xattr_flag, binary=rsync_bin,
                  why="the runtime probe of this flag exited non-zero on this machine")
         print(f"NOTE: {rsync_bin} did not accept {xattr_flag} — extended attributes and resource "
               f"forks will NOT be preserved by this run, and the report says so.",
@@ -401,7 +402,7 @@ def main():
         return 0
 
     if not go:
-        print("DRY-RUN (the default). Nothing has been written. These are the exact "
+        print("DRY-RUN (the default). Nothing written to the backup destination. These are the exact "
               "invocations a --go run would execute:")
         for c in commands:
             print("  " + " ".join(_state.escape_untrusted(a) for a in c["argv"]))
@@ -514,7 +515,8 @@ def main():
                      force_checksum=c["force_checksum"],
                      stderr=err[-800:])
             results.append({"unit": u["id"], "exit_code": rc,
-                            "bytes": bytes_moved, "copier": c["copier"]})
+                            "bytes": bytes_moved, "copier": c["copier"],
+                            "xattr_flag_used": bool(ok and c["xattrs_preserved"])})
             print(f"  {'ok ' if ok else 'FAIL'} {_state.escape_untrusted(u['id'])}  "
                   f"copier={c['copier']}  exit={rc}  "
                   f"{_state.human_bytes(bytes_moved)}")
@@ -526,16 +528,16 @@ def main():
     finally:
         _state.release_lock(lock)
 
+    lost = sum(1 for r in results if r["exit_code"] == 0 and not r["xattr_flag_used"])
     print(f"  ({copied} unit(s) copied to {dest_id}, {skipped} unchanged and skipped, "
-          f"{failures} failed; extended attributes "
-          f"{'preserved with ' + xattr_flag if xattr_flag else 'NOT preserved'})")
+          f"{failures} failed; {lost} copied without extended attributes. "
+          "Check verification before reporting fidelity.)")
     if as_json:
         print(json.dumps({"dest": dest_id, "results": results, "failures": failures}, indent=2))
     return 7 if failures else 0
 
 
 def _selftest():
-    import tempfile
     tmp = tempfile.mkdtemp(prefix="wsbk-copy-selftest-")
     fails = []
     try:
@@ -590,8 +592,10 @@ def _selftest():
             ex = os.path.join(tmp, "ex.txt")
             with open(ex, "w") as f:
                 f.write("node_modules/\n")
+            xw = subprocess.run(["/usr/bin/xattr", "-w", "com.test.selftest", "V",
+                                 os.path.join(s, "sub", "f.txt")], capture_output=True)
             argv = [RSYNC, "-a", "-E", "--itemize-changes", "--stats", "--numeric-ids",
-                    "--delete", "--checksum", f"--exclude-from={ex}", "--dry-run",
+                    "--delete", "--checksum", f"--exclude-from={ex}",
                     s + "/", dd + "/"]
             p = subprocess.run(argv, capture_output=True, text=True)
             if p.returncode != 0:
@@ -599,15 +603,15 @@ def _selftest():
                              f"{RSYNC}: {p.stderr.strip()[:200]}")
             if not probe_flag(RSYNC, "-E", tmp):
                 fails.append(f"the runtime probe says {RSYNC} rejects -E")
-            xw = subprocess.run(["/usr/bin/xattr", "-w", "com.test.selftest", "V",
-                                 os.path.join(s, "sub", "f.txt")], capture_output=True)
-            if xw.returncode == 0:
-                subprocess.run([RSYNC, "-a", "-E", s + "/", dd + "/"], capture_output=True)
-                got = subprocess.run(["/usr/bin/xattr", os.path.join(dd, "sub", "f.txt")],
-                                     capture_output=True, text=True).stdout
-                if "com.test.selftest" not in got:
+            if xw.returncode != 0:
+                fails.append("could not set the selftest extended attribute")
+            else:
+                got = subprocess.run(["/usr/bin/xattr", "-p", "com.test.selftest",
+                                      os.path.join(dd, "sub", "f.txt")],
+                                     capture_output=True, text=True)
+                if got.returncode or got.stdout.strip() != "V":
                     fails.append("the emitted xattr flag did NOT preserve an extended "
-                                 f"attribute: {got!r}")
+                                 f"attribute: {got.stdout!r}")
                 plain = os.path.join(tmp, "d-plain")
                 subprocess.run([RSYNC, "-a", s + "/", plain + "/"], capture_output=True)
                 got2 = subprocess.run(["/usr/bin/xattr", os.path.join(plain, "sub", "f.txt")],

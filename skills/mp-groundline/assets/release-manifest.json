@@ -4,7 +4,7 @@
   "skill": {
     "id": "skill.mp-groundline",
     "name": "mp-groundline",
-    "version": "0.2.3",
+    "version": "0.2.4",
     "owner": "Vince",
     "source_uri": "skills/mp-groundline",
     "artifact_uri": "skills/mp-groundline",
@@ -17,8 +17,8 @@
   },
   "change": {
     "change_type": "patch",
-    "summary_zh": "0.2.3 记录补丁（无行为改动，脚本与 0.2.2 相同）：记下第三轮修复（owner 2026-09-25 授权「这七个你都继续去做把他们做完」）的独立修复审计与发布检查结果。0.2.2 修掉了 OD1（packOptions.ignore 文件夹里的已声明页面照常扫描，不再静默漏报 rewrite）、OD2（默认布局提示只指向在 Skyline 上跑过的页面）以及 P3 的 OD3/OD5/OD6/OD7/OD8/OD9。审计无 P0/P1，留下 3 条 P3（OD1 放行整个文件夹、OD5 用例喂了 0.1.x 不产出的形状、gen_migration_map.mjs:160 的 OD2 残留），发布检查 release_ok:true；OD4 是 0.1.x 就有的已知限制。",
-    "summary_en": "0.2.3 record-only patch (no behaviour change; scripts identical to 0.2.2): records the independent fix audit and release check of the owner-authorized third fix round (2026-09-25). 0.2.2 fixed OD1 (a declared page inside a packOptions.ignore folder is scanned; no silent rewrite drop), OD2 (default-layout advice scoped to the pages that ran on Skyline) and P3s OD3/OD5/OD6/OD7/OD8/OD9. The audit found no P0/P1 and left 3 P3s (folder-wide OD1 un-skip, OD5 case fed a shape 0.1.x never emits, an OD2 residual at gen_migration_map.mjs:160); release check release_ok:true. OD4 is a known limit already present in 0.1.x.",
+    "summary_zh": "覆盖单独出迁移对照表和局部迁移，前置逐页基线，保留最小修复和未验证分支",
+    "summary_en": "Route map-only and page-level migrations, capture baselines before the flip, and preserve minimal fixes and unverified outcomes",
     "breaking_change": false,
     "public_behavior_contract_changed": false,
     "changelog_path": "CHANGELOG.md"
@@ -34,7 +34,7 @@
     "failed_check_ids": [],
     "waived_check_ids": [
       "real-program-smoke: scan-only smoke done 2026-09-25 on both deep-scan programs and wxa.cli.im; a DevTools before/after run was not possible offline (the earlier 'program no longer on disk' waiver was false)",
-      "trigger-eval: never run since 0.1.0; description unchanged through 0.2.2 (waived, open for the next K2 review)",
+      "trigger-eval: offline description routing only. Live invocation remains unmeasured.",
       "adversarial-checklist-16/16: 0.1.0 build-time evidence, superseded by the 49-case harness and the R20 battery; not re-run",
       "known-limit-OD4: a wx:// route on the same JS line after a quote-bearing regex literal is missed (documented in references/scanner-contract.md; present in installed 0.1.1 too, so not a regression; a fix needs regex-literal parsing)",
       "carried-P3s F09 F12 F13 F15 F16 F17(remainder) F04r: battery round-1 P3s, all present in 0.1.1; not fixed in this wave (see CHANGELOG)",
@@ -64,7 +64,7 @@
       "missed rewrite (silent drop)"
     ],
     "rollback_steps_path": "rules/minimal-fix-protocol.md",
-    "migration_target_rollback": "the SKILL's own migration edits a git working tree: revert = git checkout app.json + touched page json"
+    "migration_target_rollback": "Undo only the migration edits after checking concurrent changes. Verify each affected page."
   },
   "deprecation": {
     "deprecated": false,

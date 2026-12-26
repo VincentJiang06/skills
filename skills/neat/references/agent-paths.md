@@ -23,9 +23,9 @@
 | 项目级 override | `AGENTS.override.md`(若存在,覆盖同目录 AGENTS.md) |
 | Skills 目录 | `~/.codex/skills/<name>/SKILL.md` 或项目内 `.codex/skills/<name>/` |
 
-Codex 没有独立的"记忆文件 + 索引"机制,所有跨会话信息都直接写在 `AGENTS.md` 里。同步时把"项目事实"那部分内容统一放 AGENTS.md。
+先核对当前宿主提供的记忆入口与写入授权。只读索引不得直接修改。宿主要求显式请求或独立笔记时遵照该流程。没有记忆入口则只核对项目文档。升级为 AGENTS.md 指令仍按 C2 确认。
 
-发现项目里有 `TEAM_GUIDE.md` 或 `.agents.md` 也要看——这是 Codex 的 fallback 文件名。
+只有当前宿主将 `TEAM_GUIDE.md` 或 `.agents.md` 声明为后备指令时，才按该用途读取。
 
 ## OpenClaw
 

@@ -109,7 +109,7 @@ The single most characteristic post-2024 LLM move: deny a strawman, then
 **Academic-mode default (mandatory, not advisory): rewrite to the direct
 claim** — drop the negated half unless the source genuinely argues both sides
 (the denied position is a real, cited position, not a strawman). **Quota: at
-most ONE surviving contrast frame per document**; more than one means the
+most ONE surviving contrast frame in editable prose per document** (exclude locked quotations); more than one means the
 rewrite is not done. In popsci, judge by density — an occasional earned
 contrast is legitimate craft, but never stacked.
 

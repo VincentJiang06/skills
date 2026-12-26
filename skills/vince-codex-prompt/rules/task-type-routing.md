@@ -3,6 +3,9 @@
 Read this when the rough task type is unclear, mixed, or likely to need a
 domain-specific verification section.
 
+Apply the user’s limits first. Omit any actions or checks they prohibit.
+For read-only work, specify the evidence to report and leave out patch steps.
+
 ## Routing Table
 
 | Task Type | Signals | Verification Guidance |

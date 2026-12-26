@@ -179,6 +179,19 @@ def main() -> int:
         return 2
 
     citations = extract_citations(text, args.style)
+    if args.style in cc.NUMERIC_STYLES:
+        seen = set()
+        for cid, _, entry in citations:
+            if cc.merged_numeric_refs(entry):
+                print(f"BLOCK — ambiguous reference {cid}. Use one numbered work per line.")
+                return 1
+            match = re.fullmatch(r"\[(\d+)\]", cid)
+            if match:
+                number = int(match.group(1))
+                if number in seen:
+                    print(f"BLOCK — duplicate reference number [{number}]. Renumber and recheck citations.")
+                    return 1
+                seen.add(number)
 
     if args.verify is None:
         return emit_checklist(citations, args.style)

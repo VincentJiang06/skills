@@ -1,5 +1,7 @@
 # hifi-review
 
+**1.2.1** · Recognize listening, drive and graph questions while separating comparability, audibility and provenance.
+
 > Objective, source-traceable HiFi gear evaluation — every claim traced to evidence, review consensus never dressed up as measurement.
 
 **English** · [简体中文](README.md)
@@ -19,7 +21,7 @@
 
 **Known limitations** — `validate_output.py` checks structure only (schema, every claim traced to a listed source, claims with a technicality `attribute` tagged consensus — it reads the tag, not the sentence, so an untagged technicality claim slips past it); it does not judge whether a claim is justified (e.g. an audible-difference claim — that is the Step 8 self-read against the judgment card). The L1 goldens are regression baselines frozen by the engines on synthetic curves: they prove determinism and no regression, not accuracy. Known gaps still open in 1.2.0: a coloration / sibilance id such as `coloration_high` tagged measured still passes; `compare.py` still returns `comparable: true` when a rig is missing or misspelled and records the skipped guard only in `warnings` — read the warnings, not the flag, before calling two curves comparable. Two-arm check (3 cases, vs bare Opus 5.5): the skill was better in 2 (the edge is rig / target matching), tied in 1, worse in 0.
 
-Current version 1.2.0 — see [CHANGELOG.md](CHANGELOG.md). Full spec: [SKILL.md](SKILL.md)
+Current version 1.2.1 — see [CHANGELOG.md](CHANGELOG.md). Full spec: [SKILL.md](SKILL.md)
 
 
 ## Sound dashboard (1.2.0)

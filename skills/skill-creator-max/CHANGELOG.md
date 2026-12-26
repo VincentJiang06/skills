@@ -1,5 +1,81 @@
 # Changelog
 
+## 1.5.2 · 2026-12-13
+
+新决策记录须填写预注册与有效镜头、测试等级和停止原因。冒烟测试最高为 `candidate`。空关卡仅限尚未开始验收且列明阻碍的停工草稿。旧档须显式用 `--legacy` 查阅。 [O2 O5 E9 E12 A51]
+
+New decisions require planned and valid lenses, a battery grade and a stop reason. Smoke tests cap the verdict at `candidate`. Empty gates require a blocked draft stopped before review. Read historical records explicitly with `--legacy`.
+
+## 1.5.1 · 2026-12-13
+
+修正描述格式，支持明确的存量升级请求，保留高成本任务边界。 [C6 A40 A51]
+
+Fix discovery metadata and route explicit pipeline upgrades without absorbing routine edits.
+
+## [1.5.0] — 2026-12-07
+
+**Full-pipeline upgrade to `skill-philosophy v0.5.0` across all 5 role-packs, schemas, L0 scripts,
+and all 4 local install roots** (owner-authorized 2026-12-07). Built via TDD (`RED → GREEN →
+REVERT-TO-RED → GREEN`) with **0 new false positives across 161 real pipeline artifacts** (38
+Decision Records, 44 SkillSpecs, 36 Structure Contracts, 43 Evidence Dossiers).
+[S15, A52, Z5, A27, O9, O10, A11, A37, A38, K1, T19, T20]
+
+- **L0 script & tool fixes (pure D-plane skeleton, 0 semantic regex):**
+  - `validate_structure.py`: fixed `A11` 15% cap to `max(1, ceil(0.15 * (invariant + default)))` so
+    lean small skills with 1 invariant and ≤5 defaults are no longer falsely rejected.
+  - `validate_report.py`: enforced closed `evaluator_kind` enum (`deterministic | llm_judge`),
+    rejected bare model aliases (`opus`, `fable`, `n/a`, etc.) on `llm_judge` `model_baseline` (A37),
+    and replaced the self-contradictory `"3 clean rounds"` string in `--selftest` `_green_fixture`
+    with an E9-compliant marginal condition.
+  - `validate_decision.py` + `schemas/decision-record.json`: added `"instance_plus"` (`L-i+`, same
+    vendor different resolved model) to `battery_independence_tier` (re-synced with `vince-attacker
+    0.8.2` and `K1`).
+  - `measure_tokens.py`: added `roles/` and `schemas/` to `ON_DEMAND_DIRS` and expanded single-level
+    brace globs (`validate_{spec,...}.py`) before orphan checks (eliminating 5 false orphan warnings
+    on `skill-creator-max` itself).
+- **Role-pack & schema upgrades (`Philosophy v0.5.0` full parity):**
+  - `roles/guidance.md` + `schemas/structure-contract.json` + `SKILL.md` §1: added `§10(d)`
+    `S15/A52` conditional surface branch (deterministic-first channel exhaustion ladder, `V1 < V2 <
+    V3` persistent-state verification with `UNVERIFIED@V2`, plugin-bundle max-side-effect grading &
+    MCP Apps `visibility: ["app"]` isolation, zero resident scripts on uninstall) and `P10`
+    cross-session workspace artifact / role-type preservation / tainted KV-cache rules.
+  - `roles/zipper.md`: narrowed `Z5` Constraint Pinning to **necessary, not sufficient**
+    (`[WEB-ARCBench]`, never replaces `S13` enforcement locks), forbade role-flattening
+    Compaction-Laundering (`A27`), and added 2026Q4 prefix/ciphertext contracts (`Z6`).
+  - `roles/engineer.md`: added `(skill × host × model)` scoped retirement (`A38`), same-harness
+    rerun noise floor (`P12`), `V3` persistent-state checkpoints (`A52`), and execution/grading
+    container privilege separation (`E12` `[WEB-SplitBench]`).
+  - `roles/composer.md`: added `T20` same-duty SkillClash check (merge co-activated worked-example
+    skills instead of splitting siblings) and host-scoped triage (`A38`).
+  - `SKILL.md` §2 + `roles/battery.md` + `references/orchestration-anchors.md`: portable cross-vendor
+    model policy + `O10` shared-quota concurrency gating (`[SELF-quota-并发扇出耗尽]`), `vince-attacker
+    0.8.2` `instance_plus` + `L-i incomplete` host-injection confession, 4-root local install list
+    (`~/.agents`, `~/.claude`, `~/.codex`, `~/.qoder`), and `O9/A39` public publish 3-gate rule.
+
+## [1.4.0] — 2026-12-07
+
+**R21 (`skill-philosophy v0.5.0`) alignment & closure of the two open 1.3.4 P2s** (owner-authorized
+iteration 2026-12-07). Built via TDD (`RED → GREEN → REVERT-TO-RED → GREEN`) with zero new false
+positives across all 38 real Decision Records on disk (`fp/decision_fp.py`: 38/38 identical).
+[A51, E12, O7, K4, T12②]
+
+- **Closed-enum fail-closed on `acceptance` and `gates[].adjudicator` (closes 1.3.4 open P2 #2;
+  A51/E12):** `validate_decision.py` now checks `re_audit_verdict`, `battery_verdict`,
+  `battery_independence_tier`, `effective_verdict`, non-dict `acceptance`, and `gates[].adjudicator`
+  fail-closed against their enums instead of silently skipping the ceiling check on off-enum values.
+- **Pre-registered lens-set non-vacuity (`expected_lenses` / `valid_lenses`; closes 1.3.4 open P2 #1
+  + R21 `A51`/`E12`):** `schemas/decision-record.json` adds optional `acceptance.expected_lenses`
+  and `acceptance.valid_lenses` (optional for backward compatibility with legacy records, X8). When
+  present, both must use the recognized lens enum, empty `valid_lenses` (all-void battery) requires
+  `battery_verdict == "not_run"` (capping `effective_verdict` at `candidate`), and
+  `battery_verdict == "clean"` requires `set(valid_lenses) == set(expected_lenses)` so an
+  under-dispatched or partially voided battery cannot pass as `clean` / `industrial`.
+- **`O7` standing delegation & `adjudicator: "conductor"` (`O7` / `K4` / `T12②` / `infrastructure.md`
+  item 10):** `schemas/decision-record.json` adds `"conductor"` to `gates[].adjudicator` and an
+  optional top-level `standing_delegation` (`granted_by`, `scope`, `expires`, `revocable: true`,
+  `ratified_by_owner`). At `O-L0`, `"conductor"` is accepted iff `standing_delegation` is valid, and
+  unratified `"conductor"` rulings cap `effective_verdict` below `"industrial"`.
+
 ## [1.3.4] — 2026-09-25
 
 **Release record for fix round 3. No behaviour change in this patch**: only the version string,

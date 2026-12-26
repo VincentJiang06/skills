@@ -1,8 +1,10 @@
 # model-pyramid
 
+**1.1.1** · Separate incomplete checks from capability limits and verify runtime support before sizing.
+
 > Right-size **model + effort** at the moment you open a session, spawn subagents, or decide whether to attach an advisor — it advises, it never acts for you.
 
-**English** · [简体中文](README.md) · version 1.1.0
+**English** · [简体中文](README.md) · version 1.1.1
 
 ## The two axes
 

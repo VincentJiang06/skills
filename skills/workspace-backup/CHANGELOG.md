@@ -1,5 +1,23 @@
 # Changelog — workspace-backup
 
+## 0.3.3 · 2026-12-13
+
+重新复制后撤销旧验证，所有目的地通过才报完整校验。修复属性名换行和路径配置错误。
+
+Invalidate old checks after recopy. Require every destination for full verification. Preserve newlines in attribute names and reject invalid paths.
+
+## 0.3.2 · 2026-12-13
+
+逐单元报告扩展属性回退，复制后等待验证。修正属性名空格、历史例外和无效配置返回码。
+
+Report metadata fallback by unit and leave copies pending until verified. Preserve spaces in attribute names, isolate exceptions by run and return 2 for invalid configuration.
+
+## 0.3.1 · 2026-12-13
+
+区分查状态、续传和设置，保留七条限制，用独立临时样本实测扩展属性支持。 macOS 27.2.1 上用临时样本验证扩展属性，避开 -E 与 --dry-run 组合的误判。默认仍不写备份目的地。 [C6 P10 P12 S13 Z2 Z5 E5 E6]
+
+Separate status, resume and setup, keep all seven safeguards and check extended attribute support in private scratch space. Test extended attributes in private scratch space to avoid a false negative from -E with --dry-run on macOS 27.2.1. Backup dry runs leave destinations untouched.
+
 All notable changes to this skill. Dates are the build date on the machine the
 measurements were taken from.
 

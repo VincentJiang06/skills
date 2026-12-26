@@ -98,12 +98,16 @@ is separate and human-gated.
   "steps": [
     {"type":"currentPage"},
     {"type":"pageData","maxJsonBytes":200000},
-    {"type":"query","selector":".item","all":true,"includePosition":true},
-    {"type":"elementScreenshot","uid":"view_0","output":"captures/item.png","padding":4}
+    {"type":"query","selector":".item","all":true,"includePosition":true}
   ],
   "options": {"continueOnError": false}
 }
 ```
+
+Read the result first. In the same persistent session, send a separate
+`elementScreenshot` step with the selected item's actual uid and explicit
+output path. Repeat the query after snapshot, reconnect or UI replacement.
+A one-shot result cannot supply a uid to another invocation.
 
 A `run` with no `connect` (and without `--no-session`) reuses the session. A `run` that embeds its
 own `connect`, or uses `--connect`, is one-shot. Supported step types:

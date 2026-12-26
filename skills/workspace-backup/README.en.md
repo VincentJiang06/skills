@@ -1,5 +1,7 @@
 # workspace-backup (installed as `vince-workspace-backup`)
 
+**0.3.3** · Invalidate old checks after recopy. Require every destination for full verification. Preserve newlines in attribute names and reject invalid paths.
+
 **Pure local** file backup of a Mac workspace: `inventory -> classify -> route ->
 copy -> verify`, mirroring `~/playground`, `~/experiment` and `~/WorkBuddy` into
 **both** a fixed local directory **and** an external drive, with a persistent
@@ -181,13 +183,9 @@ per-machine mutable state and must survive the skill being reinstalled.
 - **The secret list is a pattern match** (`.env`, `.env.*`, `*.pem`, `*.key`):
   `id_rsa`, `credentials.json`, `.npmrc` and the like are not in it, and the
   report says so.
-- **The fix audit left one P2 open (0.3.0).** Two source roots whose names differ
-  only in case (`a/Work`, `b/work`) still pass the duplicate check; on a
-  case-insensitive destination they land in one directory, the default L2 verify
-  does not notice, and the report calls both SAFE. **Do not configure that until
-  it is fixed.** Eight P3 items are also open (`save_config` drops `_` note keys,
-  a JSON syntax error is still a traceback + exit 1, the space lower-bound
-  warning misfires with delete ON, …); the full list is in the 0.3.0 CHANGELOG.
+- Source root names that collide after case folding or Unicode normalization are
+  refused on all volumes. Invalid JSON or path settings exit 2. See the 0.3.0
+  changelog for historical findings.
 - **The 0.3.0 adversarial round is instance-tier only** (attacker, adjudicator,
   fixer and auditor were fresh instances of one model); effective verdict candidate.
 

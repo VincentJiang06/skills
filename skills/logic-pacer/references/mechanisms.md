@@ -13,12 +13,12 @@ When an explanation fails, the explainer took ONE step back where two or more we
 needed. Writers systematically assume the reader can cross in one hop a distance that
 needs several. → This is the CORE DIAGNOSIS behind **A (leap detection)**: find the
 junctures where the text advances more inferential moves than an average reader can make
-unaided. "One inferential move" is judgment-laden (U1); the operational test lives in the
+unaided. "One inferential move" is judgment-laden; the operational test lives in the
 probe rubric — a step is too big when a cold reader who has read only up to step N cannot
 accept step N+1 without importing an unstated premise.
 
 ## 2. Curse of knowledge + classic style (Pinker, *The Sense of Style*)
-"The single best explanation of why good people write bad prose." The expert cannot
+"The single best explanation I know of why good people write bad prose." The expert cannot
 imagine not knowing what they know, so they skip "the missing steps that seem too obvious
 to mention." Pinker's fix is *classic style*: treat the reader as an equal, guide their
 eye to terrain they haven't seen — NOT oracular pronouncement, NOT condescension. → This

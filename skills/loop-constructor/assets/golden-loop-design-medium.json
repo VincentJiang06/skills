@@ -142,7 +142,7 @@
     "evaluator": {
       "separate_context": true,
       "adversarial": true,
-      "mandate": "a fresh context that never saw the impl or the generator's reasoning; assume the rate limiter is broken and try to prove it — bypass the window, race the counter, regress an existing endpoint"
+      "mandate": "a fresh context that sees the diff only after criteria freeze and never sees generator reasoning; assume the rate limiter is broken and try to prove it — bypass the window, race the counter, regress an existing endpoint"
     }
   },
   "contract": {

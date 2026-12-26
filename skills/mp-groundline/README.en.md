@@ -1,5 +1,7 @@
 # mp-groundline
 
+**0.2.4** · Route map-only and page-level migrations, capture baselines before the flip, and preserve minimal fixes and unverified outcomes.
+
 > Land a Mini Program from Skyline back onto WebView — consistency-first: flip the renderer, but never strip the existing compatibility code.
 
 **English** · [简体中文](README.md)

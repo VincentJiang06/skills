@@ -1,125 +1,70 @@
 ---
 name: model-pyramid
 description: >-
-  Right-size MODEL + EFFORT for the session and for each subagent at fan-out time,
-  and decide whether to attach an advisor. Two axes: capability gap → change model;
-  thoroughness gap → change effort. Use when spawning / fanning out / delegating
-  subagents, or when asked which model or effort something should get:
-  "$model-pyramid". NOT API price shopping.
+  这个任务该用哪个模型、开多大思考力度？为会话、子代理分工、并行研究或评审选择模型、effort 和顾问。
+  Size model and reasoning effort per task or subagent, including fan-out and advisor choices.
+  Use for “哪些任务可以降档” or "$model-pyramid". Excludes API price comparisons.
 license: MIT
 metadata:
-  version: "1.1.0"
+  version: "1.1.1"
   model_baseline: "claude-opus-5-5 · effort high · Claude Code 2.1.280 · facts read 2026-09-25 against claude5-family.md base 2026-09-24"
 ---
 
-# model-pyramid
+# Model and effort selection
 
-Pick **model** and **effort** for the session and for every subagent you spawn, then say so
-in one line each. This skill recommends and reports — it never spawns agents, edits configs,
-or blocks you.
+Recommend one line per task. This skill never spawns agents, edits configuration
+or blocks work. Honor explicit user choices and disclose unsupported settings.
 
-> **Everything numeric here is dated** (stamp: `metadata.model_baseline`). **Any point version
-> (e.g. 5.1, 5.5) or a silent weight swap under the same name** ⇒ re-verify defaults, thinking,
-> pairing and what it touched; **a new model generation** ⇒ full re-sweep, your evals included.
+## Diagnose before adjusting
 
-## The two axes (use these, not a rule table)
+- Missed a file, check or follow-up? Raise effort. Search and exploration are the
+  last place to cut effort because fewer tool calls can end the search early.
+- Still wrong with the right context and enough effort? Change the model.
+- Verify current runtime support before giving concrete settings. The dated tables
+  describe a tested baseline. Recheck affected defaults, thinking and pairings on a
+  point release or silent change. Re-run the full comparison on a new generation.
+  Reduce cost only where an evaluation shows quality holds.
 
-- **Claude had the context, tried — at higher effort too — and still got it wrong → capability gap → change the MODEL.**
-- **Claude got it wrong by skipping a file, not running tests, not double-checking → thoroughness gap → change the EFFORT.**
+## Size each assignment separately
 
-Effort is the main thinking-depth control — **and more**: it governs *all* response tokens (text,
-tool calls, thinking) — how many files get read, how much gets verified, how far a task runs
-before checking in. **Lower effort ⇒ fewer tool calls.**
+| Task | Starting recommendation |
+|---|---|
+| Peer work, deep task, judging | Inherit session model and effort. For independent review use a fresh context without author history. |
+| Search, repository sweep, evidence gathering | Inherit model, hold or raise effort. |
+| Many similar cheap lookups (roughly 20+) | Lower one effort step or one model tier, never both. |
+| Long autonomous run (over 30 min, very large budget) | Consider supported `xhigh` with measured benefit. Change model for a capability gap. |
+| Other | Inherit model, state its verified default effort explicitly. |
 
-⛔ **The corollary that kills the most common mistake**: search / exploration / repeated tool
-calling is the *last* place to economise on effort. Cutting effort on a search agent buys an
-agent that stops looking. Hold it or raise it (not to `xhigh` by reflex — see below).
+Prefer two layers. Justify a third, a jump to bottom tier, or `low` in one line.
+At most one downward adjustment per layer. A user override takes precedence.
 
-## Defaults: start here, move on evidence
+## Check the runtime
 
-1. **Model** — subagents inherit the session model; that is the correct default. Override only
-   for a reason you can name.
-2. **Effort** — **set it explicitly.** Omitted on the API = *that model's* default: **Opus 5.5
-   `medium`**; Fable 5.1, Opus 5, Sonnet 5 `high`; Haiku 4.5 none. A bare Agent-tool call inherits
-   the *session's* (`references/runtime-knobs.md`).
-3. **Adjust with evals, not vibes.** Step down where quality holds, up where it doesn't.
-   Carrying settings over from an earlier model generation ⇒ **re-sweep**, don't reuse.
+- `references/model-and-effort.md` for model IDs, levels, defaults and thinking.
+  Unsupported levels may fall back. For `xhigh` or `max`, check output plus
+  thinking budget. The historical Claude starting point was 64k `max_tokens`,
+  128k on long turns. Reserve `max` for measured frontier gains. On always-on
+  thinking models such as the listed Opus 5.5 and Fable releases, lower effort
+  instead of sending disabled thinking or `budget_tokens`.
+- `references/runtime-knobs.md` before giving concrete API, CLI or agent settings.
+  An omitted API effort may differ from session inheritance. Check available
+  workflow and agent-type controls before declaring effort inexpressible.
+  Hold model and top-level effort stable for cached conversations. Vary across
+  workloads or use per-message effort only where cache preservation is confirmed.
+- `references/orchestration.md` for advisors, split planning (`opusplan`), blind
+  panels or long runs. An advisor helps at occasional consequential decisions in
+  routine work. Require a supported pairing for every participant. An unlisted
+  pair needs a successful test before recommendation. Skip it on short tasks.
 
-## Sizing a fan-out
-
-Classify **per task, never per batch**. One spawn of five mixed tasks gets five decisions.
-
-| Task shape | Model | Effort | Why |
-|---|---|---|---|
-| **Peer co-work** — equal-difficulty shards, judge panels, adversarial verifiers, one delegated deep task | inherit | inherit | It is the same work, split. Cutting either knob cuts the work. An *independence* verifier (blind judge, fresh red team) is **non-fork** — a fork (Claude Code default) shares its author's context. |
-| **Search / exploration** — codebase sweep, web research, evidence gathering | inherit | **inherit or raise** | Effort governs tool-call volume. This is the axis you *raise* for search. |
-| **High-volume homogeneous lookups** (~20+ cheap, near-identical) | inherit — *or* drop **one** tier (Opus→Sonnet) | one step down — *or* inherit if the tier dropped | **One knob, not both** (clamp); effort is usually the safer one. |
-| **Long-horizon autonomous run** (>30 min, token budgets in the millions) | Opus 5.5; Fable 5.1 when the gap is capability | `xhigh` | `xhigh` is defined for exactly this. |
-| **Anything else** | inherit | the model's default, written out | No reason to move a knob ⇒ don't move it — but name the level. |
-
-**Clamps**
-- At most **one knob per layer** — one tier down *or* one effort step, not both.
-- Two layers is the norm. A third layer, or a bottom-tier pick from a frontier session, needs
-  a one-line justification in the report.
-- **No hard floor.** `low` is a documented, legitimate subagent setting — justify it, don't ban it.
-- An explicit user override **wins verbatim**. Advisory means advisory.
-
-## Before you emit `xhigh` or `max`
-
-- **Raise `max_tokens`** — 64k is the documented start, 128k for long agentic turns (Opus 5.5
-  thinks more per turn; Fable 5.1 wants it large from `high` up). It caps thinking **plus** text.
-- **Check the level exists on that model** — an unsupported level silently falls back to the
-  highest supported level at or below it.
-- **Thinking is always on for Opus 5.5 / Fable 5.1 / Fable 5** — `thinking:disabled` or
-  `budget_tokens` ⇒ 400 at *any* effort; lower effort instead. (Opus 5: 400 only at `xhigh`/`max`.)
-- **`max` is for genuinely frontier problems** — elsewhere it adds cost for small gains. On Opus
-  5.5, reserve `xhigh`/`max` for a *measured* quality gain.
-
-## Cost levers that are not "pick a cheaper model"
-
-- **Advisor** — a stronger model consulted only *at decision points*. Fits long multi-step
-  tasks where most turns are routine but plan quality decides the outcome; adds little on short
-  tasks. Legal for *every* model it attaches to; no pairing row (Opus 5.5 today) ⇒ **no advisor**
-  until a test request with that pair succeeds. → `references/orchestration.md`
-- **`opusplan`** — Opus in plan mode, Sonnet for execution: free when the task genuinely splits that way.
-- **Effort down-step** — usually a bigger, safer lever than a model down-step: it degrades
-  gracefully and applies per request.
-
-## The cache trap
-
-Changing **model or top-level effort invalidates the prompt cache**. Hold one level per cached
-conversation — vary effort *across* workloads, or use **per-message effort (beta)**, which keeps
-the cache on Opus 5.5 / Fable 5.1 / Opus 5.
+If a plan JSON exists, run `node scripts/check_plan.mjs '<plan-json>'`.
+Check levels, budget, thinking, pairings, cache and cuts against the resolved
+session effort. Aliases cannot establish model-specific validity. Recheck
+`model-unknown` and treat zero findings only as silence from these checks.
 
 ## Report
 
-One line per agent:
+`<label> model=<alias|id> effort=<level> rule=<peer|search|bulk|long-horizon|default|override> [flags]`
 
-```
-<label>  model=<alias|id>  effort=<level>  rule=<peer|search|bulk|long-horizon|default|override>  [flags]
-```
-
-Flags worth emitting: `inherited`, `justified:<reason>`, `override`, `max_tokens-raised`,
-`cache-hold`, `advisor:<model>`, `non-fork`, `degraded:<what the runtime could not express>`
-(`effort-not-expressible` only if neither Workflow `opts.effort` nor agent-type `effort:`
-frontmatter is available). Each line carries its rule + flags, so it survives compaction.
-
-## Files
-
-| File | Load when |
-|---|---|
-| `references/model-and-effort.md` | a non-session model is named, or you need a model's default, levels or thinking legality |
-| `references/orchestration.md` | an advisor, opusplan, verifier/judge fan-out or >30-min run is on the table |
-| `references/runtime-knobs.md` | emitting knobs for a concrete runtime (Claude Code, Agent tool, Workflow, agent frontmatter, API, Codex) |
-| `scripts/check_plan.mjs` | a plan JSON exists — run it, don't read it |
-
-## Mechanical check
-
-```bash
-node scripts/check_plan.mjs '{"agents":[{"label":"reviewer","model":"claude-opus-5-5","effort":"max"}]}'
-```
-
-Checks only table facts (levels, `max_tokens`, thinking, advisor pairing, cache, search/both-knobs
-cuts vs the session's resolved effort). Unknown models are **reported** (`model-unknown`: re-verify
-this skill), never passed; aliases get no model-specific verdict. **Zero findings = nothing fired,
-not "verified"**; whether your sizing is wise is not judged.
+Attach applicable flags on each line, e.g. `inherited`, `justified:<why>`,
+`override`, `max_tokens-raised`, `cache-hold`, `advisor:<model>`, `non-fork`
+or `degraded:<unsupported control>`. Distinguish planned changes from actions taken.

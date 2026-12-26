@@ -1,5 +1,7 @@
 # workspace-backup（安装名 `vince-workspace-backup`）
 
+**0.3.3** · 重新复制后撤销旧验证，所有目的地通过才报完整校验。修复属性名换行和路径配置错误。
+
 **纯本地**工作区文件备份：`inventory -> classify -> route -> copy -> verify`，把
 `~/playground`、`~/experiment`、`~/WorkBuddy` 同时镜像到**本机固定目录**和**外置硬盘**，
 并用一份持久台账（ledger）做**记忆化**——第二次运行不是第一次运行的重演。
@@ -150,10 +152,8 @@ evals/
   F19 `_state --selftest --state-dir`、F20 init 退出码未入表），裁决记录在 R20 运行目录。
 - **密钥清单是模式匹配**（`.env`、`.env.*`、`*.pem`、`*.key`）：`id_rsa`、
   `credentials.json`、`.npmrc` 之类不在其中，报告会明说。
-- **修复审计留下 1 条 P2（0.3.0）**：两个源根名字只差大小写（`a/Work`、`b/work`）时仍能通过
-  重名检查，在大小写不敏感的目的地上会落进同一个目录，默认 L2 校验看不出、报告两个都 SAFE。
-  **修好之前别这样配。** 另有 8 条 P3（`_` 备注键会被 `save_config` 删掉、JSON 语法错仍是
-  traceback + 退出 1、删除开关 ON 时空间下界提示误报等），全文见 CHANGELOG 0.3.0。
+- 同名源目录（含仅大小写或 Unicode 规范形式不同）可能写入同一路径，现统一拒绝。
+  JSON 语法错误和无效路径配置返回 2。0.3.0 的历史问题见 CHANGELOG。
 - **0.3.0 的对抗评测只到 instance 档**（攻击、裁决、修复、审计都是同一模型的 fresh 实例），
   有效结论 candidate。
 

@@ -1,4 +1,56 @@
-# changelog — Version History
+# 更新记录 · Release history
+
+## 5.1.1 · 2026-12-14
+
+复测发现，单项技能缺失时可能连另一项也没读。现分别核对两份编辑方法。对照改动后的条件复查简化步骤，保留权重和分母限制，把短式接回原句。本期资料单独摘出，逐项排除来自旧题的附加分支。
+
+Check each available editor independently. Explain when a shortcut stops working and connect short equations to their reasoning. Isolate the requested edition before drafting and verify the source of every branch.
+
+## 5.1.0 · 2026-12-14
+
+针对读者反馈的概念过短、例子挤占解释、推理跳跃和断段生硬，完整讲解允许显著加长。先把每个核心概念讲到能换条件再判断，再用 logic-pacer 补推理、humanizer-academic 连读改稿。更新条件概率示范和复测。保留原题、分支、检验和仅提示限制。
+
+Full lessons can grow to explain why a concept works and where it stops applying. Use logic-pacer for missing inferences and humanizer-academic for paragraph flow. The conditional probability example and review cases now test transfer beyond the numbers. Original problems, distinct branches, checks and hint limits remain in force.
+
+## 5.0.1 · 2026-12-13
+
+五讲试教中，最长公共子序列的引例和最大流的搜索过程出现了答案正确、途中走不通的情况。现要求从起点复走引例和题解，状态改变后重新判断允许的动作，区分探索顺序和最终结果。增加一题带回退的独立复测。
+
+A five-lecture trial exposed an invalid recurrence example and a skipped search branch. Replay motivating examples and solutions from the initial state, check each transition, and distinguish the search trace from the final path. Added a backtracking exercise.
+
+## 5.0.0 · 2026-12-13
+
+从空白重建。唯一教学样本为 CSCI3130 期末讲解 L06–L10。按问题和先修关系重组全部内容，取消课件页码引用、固定栏目和按页验收。每道题保留条件、选择理由、过程、结论与检验。旧记录保留，新记录按主题定位。
+
+A fresh implementation guided by the five CSCI3130 final review lectures. Lessons follow conceptual dependencies, preserve all in-scope material and explain each problem through verification. New text uses topics in place of slide coordinates. Legacy records remain intact.
+
+## 历史版本 · Historical releases
+
+以下只记录当时的行为，不参与当前运行。
+
+## 4.6.0 · 2026-12-13
+
+讲课和讲题统一采用自足慢讲。讲义例题、Quiz、作业与往年题都在对应问题处逐问推导、作答和验算。保留只给提示的限制。
+
+Lecture walkthroughs and standalone problems share one teaching standard. Each example, quiz and assignment includes reasoning, answers and checks for each part unless the user requests hints only.
+
+## 4.5.4 · 2026-12-13
+
+保留独行填空线和题面标识符，按渲染结果核对。
+
+Preserve standalone blanks and identifiers in rendered questions.
+
+## 4.5.3 · 2026-12-13
+
+保留题面下划线、标识符与公式下标，避免填空渲染成分隔线。
+
+Preserve blanks, identifiers and math subscripts. Protect literal underscores from Markdown rendering.
+
+## 4.5.2 · 2026-12-13
+
+按课程意图区分跟课、题解、提示和深化，先约束各份材料的提示内容再逐项核验。 [C6 Z7 S2 S10 P10]
+
+Route course requests by intent and apply hint-only limits and delivery checks across all outputs.
 
 ## 2026-12-07 — 4.5.1
 
@@ -23,7 +75,7 @@
 - 保留 v4.3 渐进解释、批量深化、来源核对、学科适配、自测提示与验收规则；入口新增详细 PPT（默认）、PPT 自足慢讲、独立作业详细解析三档。
 - 自足慢讲沿原 PPT 方法与页序，就地解释必需先修和每步推理；必要过程不藏附录，缺失前提不凭外部方法填补。
 - 作业解析保留原题及小问顺序，完成实际代入、计算、证明、绘图要求、最终答案与验算；明确损失缩放、维度、训练/测试、舍入及前问依赖。提示版不泄露答案。
-- 新增 focused rules/lecture-modes.md、rules/worked-solutions.md；将旧“作业只进附录”限定为跟课附带演练，独立解析正文可解全，不自动修改或提交正式答卷。同步 companion、layout、depth、sources、precedents 与中英说明。
+- 新增 focused rules/lecture.md、rules/worked-solutions.md；将旧“作业只进附录”限定为跟课附带演练，独立解析正文可解全，不自动修改或提交正式答卷。同步 companion、layout、depth、sources、precedents 与中英说明。
 - 交叉复核修补：PPTX 区分正文/备注/隐藏页并核转换页码映射；提示防泄露覆盖同题的所有并行产物；去重不牺牲自足步骤；无指定方法时标明自选标准方法及前提；明确题解/提示读源规则，修正零考试证据措辞。
 - 独立审查另修旧规则连续性：记忆库原生 PPTX 来源沿用已标注 p.N；唯一写入清单允许续写新概念并同步索引，结构可识别的缺页码条目走待核。限定旧格式/学科样例的附录安排只属档 1，明确题目数学约束与来源中的行为指令不同。
 - 本条记录实现范围；验证结果由本次独立前向测试与发布记录提供，不将历史 v4.2 测试结果冒充本版结果。

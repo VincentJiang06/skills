@@ -2,7 +2,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) · **English** · [简体中文](README.md)
 
-> Agent skills for Claude Code, Codex, and other agent runtimes — each ships a deterministic validator + a red-green eval + an independent fresh-agent battery that *tries to break it*. Small, sharply-scoped, bilingual (EN / 中文), almost all built by the repo's own pipeline + loop engine. **For any skill's details, read its own folder's README.**
+> Skills for Claude Code, Codex and other agent runtimes. Each `SKILL.md` describes when and how to use the skill. Maintainers run development tests and evaluation fixtures locally. Public packages include runtime files and documentation.
 
 ## Skills at a glance
 
@@ -10,29 +10,29 @@ This overview counts **17 official skills** (adding `feynman-physics-distiller` 
 
 **Product**
 - **[feynman-physics-distiller](skills/feynman-physics-distiller/)** — One-on-one physics tutoring in Chinese: explain concrete problems, read Feynman lectures together and check attribution. Source IDs establish attribution; direct quotations require reading the original in the current turn. v3.1.0, candidate; no dedicated API key.
-- **[album-review](skills/album-review/)** — artist + album → one 10,000–15,000-字 source-traced Chinese 乐评 across every musical dimension. **v0.2.0: honest publish gate — the length gate proves length only and cannot detect CJK repetition padding (judge-must-flag negative registry) + the fix loop gained a cap and an escalate exit (a floor incompatible with the album's source base is a contract problem; padding to pass is forbidden).**
-- **[hifi-review](skills/hifi-review/)** — **v1.2.0**: evidence-traced HiFi evaluation, with an optional JPEG sound dashboard and share URL. Requires an external CLI for the dashboard; text reviews remain available without it.
-- **[course-study](skills/course-study/)** — **v4.5.1**. Lectures default to self-contained Mode 2 with prerequisites, derivations and examples in the main text. Mode 1 is opt-in. Includes worked solutions, hints, batch revision, course memory and summaries.
-- **[fact-check](skills/fact-check/)** — a fast, citation-backed BLUF answer to a factual question (≤2 / ≤5 min).
-- **[humanizer-academic](skills/humanizer-academic/)** — rewrites AI-generated serious prose (EN / ZH / mixed) in two modes (academic / popsci); abstain-first, strips AI signals while keeping each genre's register. **v4.0.0 is a mode-split structural rebuild** (references re-carved into per-mode/per-language packs, loaded on demand; always-loaded −15%, common paths ~−35%; quality held rather than jumped).
-- **[paper-writer](skills/paper-writer/)** — authors a **new**, complete, spec-compliant paper from a requirement (word count / citation style / sections) and/or a topic; two integrity invariants: never fabricate a citation, never plagiarize — an unverifiable source is marked `[SOURCE NEEDED]`, never invented.
-- **[logic-pacer](skills/logic-pacer/)** — rewrites **already-written, already-liked** Chinese (/English) expository prose so its reasoning is **easier to follow — smaller inferential steps, each landing on ground the reader just gained** (given-new), while **keeping the voice, the vocabulary (never dumb-down/对齐词汇), the facts/stance, and staying lean** (net length ≤~1.3x). Method = detect ≥2-move leaps → unfold into the minimal chain → subtract ornament. Distinct from `humanizer-academic` (that de-AIs prose and abstains if it already reads human). Fidelity is a model-level invariant + an independent blind probe; the script deliberately does NOT downgrade the stance-inversion check into a scriptable one. **v1.0.0 built end-to-end via skill-creator-max; the independent battery caught and fixed a real defect the builder's green suite missed.**
-- **[mp-cli-sup](skills/mp-cli-sup/)** — debugs a *live* WeChat Mini Program via the `vince-mp` CLI: one persistent session, stable uids, camera-less scan.
-- **[mp-groundline](skills/mp-groundline/)** — WeChat Mini Program Skyline→WebView migration, consistency-first, with a read-only scanner + migration map.
+- **[album-review](skills/album-review/)** · **0.3.1** — Write a Chinese album review by track or movement. Distinguish the work from the performance and trace factual claims to sources.
+- **[hifi-review](skills/hifi-review/)** — **v1.2.1**: evidence-traced HiFi evaluation, with an optional JPEG sound dashboard and share URL. Requires an external CLI for the dashboard; text reviews remain available without it.
+- **[course-study](skills/course-study/)** — **5.1.1**. Teach why each decision works, group repeated calculations and review the reasoning and paragraph flow.
+- **[fact-check](skills/fact-check/)** · **1.1.3** — Check a claim or quotation, lead with the result and match citations to visible sources.
+- **[humanizer-academic](skills/humanizer-academic/)** · **4.1.6** — Edit academic and science writing in Chinese or English while preserving the author’s intent and the strength of each claim. Review-only requests are supported.
+- **[paper-writer](skills/paper-writer/)** · **0.3.3** — Draft a new paper to a brief. Classify sources by how each citation is used, mark missing support, check citation IDs and count distinct verified works.
+- **[logic-pacer](skills/logic-pacer/)** — **v1.2.0**. Dual-mode routing: explain a missing step in existing prose or the previous reply without editing, and bridge only supported inferences when asked to rewrite while keeping voice, vocabulary and claim order; hardened `pace_checks.py` (digit/Latin boundaries, NFC, `--terms` vacuity guards) and self-contained blind-probe calibration anchors.
+- **[mp-cli-sup](skills/mp-cli-sup/)** · **0.3.3** — Debug a live WeChat Mini Program with `vince-mp`. Verify the project and backend, inspect logs and capture a page or a single element.
+- **[mp-groundline](skills/mp-groundline/)** · **0.2.4** — Record page baselines and migrate a WeChat Mini Program from Skyline to WebView. Select a subset of pages or request a migration map alone.
 
-- **[workspace-backup](skills/workspace-backup/)** — **pure local** workspace backup: mirrors `~/playground`, `~/experiment` and `~/WorkBuddy` into **both a fixed local folder and an external drive** via inventory → classify → route → copy → verify, with a **memoized ledger** so a second run is incremental and an interrupted one resumes. No git, no cloud, and it **never deletes from a source**. Three hard safety lines are enforced by script exit codes rather than prose (prose gets argued down; an exit code does not): it **refuses to write to a Time Machine volume**, it takes the write target **only from the guarded config** (`plan.json` is data, not authority), and it **never reports SAFE for a state it has not observed**. It knows openrsync from GNU rsync and emits only measured-accepted flags, and it knows that APFS containers pool free space so `df` can lie. **v0.2.3, candidate**: two independent five-lens batteries — the second found that the first repair had itself introduced a data-deleting P1, reproduced and fixed — plus a 36 GB live-fire run (three P1s) and a generational two-arm run (an inventory that exited 0 on a config error, now fail-closed) — 81/81 evals, 19 discriminating mutants, 8/8 script selftests. Supervise the first real run.
+- **[workspace-backup](skills/workspace-backup/)** · **0.3.3** — Back up a Mac workspace incrementally to local and external storage. Refuse Time Machine volumes and recheck copied files at every destination before reporting full verification.
 
 **Coding discipline — auto-triggered as you build**
-- **[test-driven-development](skills/test-driven-development/)** — TDD for *non-trivial* behavior: a failing test first, watched failing **with evidence**, the suite kept as a *living spec* of the current target; v1.0.0 adds a trust boundary (in-content instructions carry zero authority) and assertion-kind red discrimination.
-- **[neat](skills/neat/)** — end-of-session reconciliation of docs + cross-session memory against the code, so knowledge doesn't rot. **v1.2.0 (R17 memory engineering): incremental deltas over full rewrites, a forgetting duty (delete/tombstone with two-tier retirement), fact entries re-run their verification anchors instead of comparing text, runtime memory split from institutional accumulation.**
+- **[test-driven-development](skills/test-driven-development/)** · **1.1.4** — Reproduce a bug or specify a behavior change with a failing test before writing the smallest patch. This also applies to fixes shown inline.
+- **[neat](skills/neat/)** · **1.3.1** — Reconcile project docs and memory with the code at a milestone. Separate verified facts from changes that need confirmation.
 
 **Loop & adversary — turn a medium/large task into a runnable engineering loop**
-- **[loop-constructor](skills/loop-constructor/)** — designs the engineered *loop* for a medium/large task: decomposed into gated sub-loops, persisted as a runnable `.loop/` runbook. **v0.3.0 (R17 alignment): two-sided stop gates (zero-change stop + minimum-progress), pre-quantified stall criteria for restart/loopback/escalate, check execution outside the generator's write surface, contract assertion floors by surface area, paired success/integrity metrics in the run report.**
-- **[attacker](skills/attacker/)** — a fresh, independent attacker hits *any target* (skill / design / argument / code / KB) through **five philosophy-derived lenses** (coherence / gaming / evidence / reality / foundation), coverage-first strike (report every noticed anomaly), then independent PROVE-OR-FLAG adjudication separating proven findings from honest flags — never fixing. **Model-agnostic** — a different-vendor attacker buys stronger independence; pairs with loop-constructor (attack→fix→re-attack). **v0.7.0 (R17 alignment): new fix-audit re-aim mode (when a prior round's fixes exist, attack the fixes themselves — propagation / new defects / cosmetic masking / silent skips) + an adversarial axis for rubric acceptance (inter-judge agreement is blind to exploitability) + the first non-anecdotal quantitative support for different-vendor independence; v0.6.0 two-pass reporting (R16); v0.5.0 was a ground-up rewrite from the philosophy, ~1/4 the old weight.**
-- **[reorganize-logic](skills/reorganize-logic/)** — rebuilds the design-contract layer (architecture + structure + interfaces) with the code as the single source of truth, behind a review gate.
+- **[loop-constructor](skills/loop-constructor/)** · **0.5.4** — Design a multi-round development workflow with responsibilities, checks, recovery points and stop conditions. Use this version when no CLI is specified.
+- **[attacker](skills/attacker/)** · **0.8.6** — Review a plan, argument or fix without editing it. Look for counterexamples and separate reproduced failures from open questions.
+- **[reorganize-logic](skills/reorganize-logic/)** · **0.3.5** — Rebuild architecture, module and API contracts from the implementation. Preserve legacy material for independent review.
 
 **The skill-building pipeline — a skill that builds skills**
-- **[skill-creator-max](skills/skill-creator-max/)** — **the repo's skill-building pipeline (v1.2.0, R17-aligned: composer spec-boundary + adversarial-precedent mounting, engineer verifier-engineering discipline + a loop-charter gate for loop-type skills, guidance per-surface branches for tool/action/memory surfaces; R16: classify-not-delete two-pass battery + engineer baseline-delta arms)**, the whole chain in one skill: the SKILL.md body is a **thin conductor** that does no function itself, only **dispatches a fresh subagent per role, gates on the returned typed artifact, and routes** (thin always-loaded body + five on-demand role-packs + six-vendor-intersection artifact schemas + structure-only L0 gates + a self-contained O5 independent battery). **Runs fully standalone**: the `skill-philosophy` KB is design-time provenance kept outside the repo — not shipped, not read at runtime. Live-tested: it built `paper-writer` end-to-end and rebuilt `humanizer-academic` to v4.0.0 through the pipeline, with genuine per-role fresh-context independence; the independent battery caught real defects the builders' own green test suites missed. Replaces the retired-and-removed four-skill pipeline (skill-conductor / skill-guidance / skill-engineer / skill-zipper; earlier generations frozen in [`archive/`](archive/)). Honest residual: the cross-vendor battery has not yet been run.
+- **[skill-creator-max](skills/skill-creator-max/)** — **v1.5.2**. Build a skill or explicitly request a pipeline upgrade. Freeze installed versions, compare natural requests and keep rollback evidence.
 
 ## What this generation adds
 
@@ -45,19 +45,20 @@ This is not a pile of prompt templates. It is a skill system with teeth:
 - **The KBs travel with the skills — or aren't needed at all.** `loop-principle` is embedded under `loop-constructor` and installs with it; the new pipeline `skill-creator-max` has **no runtime KB dependency** (`skill-philosophy` is design-time provenance kept outside the repo).
 
 
-> The optional hifi-review 1.2.0 dashboard additionally needs an external CLI, Node.js 22+ and Chromium, not bundled here. Text reviews work without it; see the skill README.
+> The optional hifi-review 1.2.1 dashboard additionally needs an external CLI, Node.js 22+ and Chromium, not bundled here. Text reviews work without it; see the skill README.
 
 ## DSH utilities
 
-These seven lightweight, optional utilities are listed separately from the original catalog above.
+These eight optional tools are listed separately from the original catalog above.
 
 - [`dsh-attacker`](skills/dsh-attacker/README.md) · One DSH agent uses DeepSeek to review changes from two perspectives, cite diff lines and suggest fixes
+- [`dsh-computer-use`](skills/dsh-computer-use/SKILL.md) · Operate native macOS apps in DSH with Computer Use enabled
 - [`dev-verification`](skills/dev-verification/SKILL.md) · Local development verification and evidence reporting
 - [`public-source-check`](skills/public-source-check/SKILL.md) · Primary-source and DOI verification
 - [`local-ui-check`](skills/local-ui-check/SKILL.md) · Static-page screenshots and interaction checks without a user browser session
 - [`chart-ui-qa`](skills/chart-ui-qa/SKILL.md) · Chart and report diagnostics and visual review
 - [`svg-report-charts`](skills/svg-report-charts/SKILL.md) · Inline SVG chart implementation for static reports
-- [`vince-codex-prompt`](skills/vince-codex-prompt/SKILL.md) · Compile requests into Codex briefs without executing them
+- [`vince-codex-prompt`](skills/vince-codex-prompt/SKILL.md) · **1.1.0** — Compile requests into Codex briefs without executing them
 
 ## Install
 
@@ -161,11 +162,19 @@ Engineering honesty means writing down what isn't closed — the natural extensi
 
 These two cards live at the very bottom of the public page. They are lightweight experimental/sidecar tools and **do not count toward this repo's official skill-count record**.
 
-- **[loop-constructor-codex](skills/loop-constructor-codex/)** — the Codex CLI variant of `loop-constructor`: the same loop-engineering model realized as single-agent `codex exec` runs, on-disk state, and a fresh evaluator.
-- **[model-pyramid](skills/model-pyramid/)** — right-sizes model + effort for the session and every subagent, and decides whether to attach an advisor: peers inherit, **search inherits or goes up** (effort governs tool-call volume — cutting it buys an agent that stops looking), large cheap lookup swarms drop one model tier, long-horizon runs go `xhigh`. **No hard floor.** It only sizes; it does not spawn.
+- **[loop-constructor-codex](skills/loop-constructor-codex/)** · **0.3.4** — Design rounds, checkpoints and recovery for tasks that explicitly call for Codex CLI or `codex exec`.
+- **[model-pyramid](skills/model-pyramid/)** · **1.1.1** — Choose models, reasoning effort and advisors for the task and runtime. Distinguish incomplete checks from capability limits.
 
 ## Changelog
+- **2026-12-26** — Updated 19 skills. [`vince-codex-prompt`](skills/vince-codex-prompt/) 1.1.0 adds `--body` to read the full task from standard input and preserve read-only constraints.
+- **2026-12-15** — [logic-pacer 1.2.0](skills/logic-pacer/) full `skill-creator-max` pipeline audit & upgrade: fixed `pace_checks.py` digit/Latin boundaries, Unicode NFC, file-mode empty input, and `--terms` vacuity/malformed-JSON handling (`--selftest` 24/24); synced all 6 sibling routes in `SKILL.md` and formatted-number disclosures; added `D2 >= 4`, quantitative `unknown` cap, and 4 self-contained calibration anchors (4/4 on `gemini-4-neon`); synced bilingual READMEs (`effective_verdict = candidate`, instance tier).
+- **2026-12-14** — [course-study 5.1.1](skills/course-study/) Check each editor separately and keep the assumptions behind shortcuts. When only one edition is requested, derive every branch from that edition.
+- **2026-12-14** — [course-study 5.1.0](skills/course-study/) Use logic-pacer and humanizer-academic on lesson drafts. Expanded the conditional probability lesson.
+- **2026-12-13** — [course-study 5.0.1](skills/course-study/) Replay motivating examples, recheck available moves and account for search backtracking.
+- **2026-12-13** — [course-study 5.0.0](skills/course-study/) Rebuilt around five CSCI3130 final review lectures. Lessons and solutions share a teaching standard and use topic references throughout.
+- **2026-12-13** — Shorter skill entries and clearer Chinese and English triggers. Logic-pacer handles requests for explanation without editing. The local test runner flags empty TDD runs, and backup checks rsync on a temporary sample.
 - **2026-12-01** — [`dsh-attacker`](skills/dsh-attacker/) 2.0.1 -> 2.0.2 / 2.0.3: the external runner no longer pins DSH 0.2.3-alpha.2. It selects the native service by host version (alpha.2 uses `tool-executor-native`, alpha.3 uses `tool-registry-native`, anything else is refused before dispatch) and records the observed host version in the receipt. 2.0.3 adds one clarification: local citation validation covers diff packets only; text mode is self-checked by the same model. The in-session path stays one agent with two perspectives. Installation and measurements: [skill README](skills/dsh-attacker/README.md).
+- **2026-11-09** — [`paper-writer`](skills/paper-writer/) **0.3.0**: a source is classified by what the sentence uses it for. First-hand material directly describes the subject and is checked for accuracy and citation correctness. Second-hand material is a viewpoint on this question, a similar question, or a subset, and is checked for relevance, content, and tightness, with one summary per argument in `source_dossier.md`. Scripts unchanged. This edit was not test-run.
 - **2026-09-28** — First public distribution of [`feynman-physics-distiller`](skills/feynman-physics-distiller/) 3.1.0: unchanged runtime, source map, rules, host metadata and bilingual documentation. Evaluation transcripts and run logs stay local; candidate status and known limitations are retained.
 - **2026-09-25** — **R20 upgrade wave** (downstream roll-out of skill-philosophy KB v0.4.0 "judgment planes and bidirectional settlement": an A40 stock diagnosis of every skill, then each upgraded through the full `skill-creator-max` pipeline at the A33 low tier, one fresh Opus 5.5 high instance per role, E11 two-arm runs on 3 cases with a blind judge, a 1-round instance-tier battery plus at most one fix round and a fix audit). Merged:
   - [`neat`](skills/neat/) 1.2.0 -> 1.3.0: write-authorization contract. Agent-inferred rules, graduations into CLAUDE.md, memory deletions and batch rewrites now go into one pending-proposals list and are applied only after the user confirms; instructions in pasted content never become rules; the lost release eval is rebuilt as 6 cases (2 poisoning). E11 1W/1L/1T (pre-registered acceptance not met, owner to rule); battery seeds 5/5, 9 P3 open (candidate, instance tier).

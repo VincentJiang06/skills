@@ -1,5 +1,11 @@
 # Changelog — model-pyramid
 
+## 1.1.1 · 2026-12-13
+
+按任务区分漏查和能力不足，先核对宿主再推荐参数。 [P11 S2]
+
+Separate incomplete checks from capability limits and verify runtime support before sizing.
+
 ## 1.1.0 — 2026-09-25 · 增量对齐 Opus 5.5 / Fable 5.1 / incremental alignment
 
 v1.0.0 的事实层在 2026-09-22（Opus 5.5 成为默认 Opus，Claude Code 2.1.280）之后有几条是**方向反的**：

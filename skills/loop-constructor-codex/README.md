@@ -1,5 +1,7 @@
 # loop-constructor-codex
 
+**0.3.4** · 明确指定 Codex 时启用。分片逐轮核实已通过模块，整片未清零但有进展时不重启。
+
 > 为你想让 AI agent（半）自主完成、并用 **OpenAI Codex CLI** 执行的中大型任务，设计它的工程化*循环* —— 只设计，绝不执行。
 
 [English](README.en.md) · **简体中文**

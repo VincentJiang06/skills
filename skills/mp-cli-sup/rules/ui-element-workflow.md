@@ -5,15 +5,15 @@ element, or debugging layout through runtime evidence.
 
 ## Principle
 
-`query`/`snapshot` first to mint a `uid`, then act by that uid. `tap`/`input` are shorthands;
-**long-press, `elementTrigger`, and `elementScreenshot` have no shorthand — invoke them via**
-`vince-mp step '{"type":"longpress","uid":"view_0"}'`. **In a session, a uid stays valid across
-separate CLI calls** — you can `vince-mp query .btn` in one call and `vince-mp tap button_0` in the
-next. A uid goes stale after navigation (`nav`/`reLaunch`/`switchTab`) or a node-replacing mutation,
-AND **`snapshot` resets the element map**: it re-numbers uids from `_0` and invalidates ALL
-previously-minted uids even with no navigation, whereas `query`/`query --all` APPEND (preserving
-earlier uids). So mint the uids you will act on with `query`, or run `snapshot` before minting
-action uids; re-query after a `snapshot`. Also: `tap`/`input`/`step` actions resolve when DevTools
+Read `query --all` in a persistent session. Match one target by selector, route,
+text and position. Never infer its uid from order or reuse a sample value.
+`query` appends. `snapshot` renumbers the map. After snapshot, reconnect, navigation
+or node replacement, re-query before acting. If identity is uncertain, stop.
+Use `tap` or `input` with the returned uid. Long presses, `elementTrigger` and
+`elementScreenshot` require `step`. Replace `<returned-uid>` in JSON with that
+exact value. Never send placeholders.
+
+Also: `tap`/`input`/`step` actions resolve when DevTools
 DISPATCHES the event, NOT when the page's async handler (`wx.request`→`setData`) finishes — settle
 with `vince-mp step '{"type":"wait","ms":300}'` (or wait on the expected post-state) before
 re-reading `data` to assert the effect; re-poll once if it still looks unchanged. (Without a session — `--no-session` / a one-shot `run` — a uid
@@ -24,22 +24,20 @@ lives only inside that single process, the old model.)
 ```bash
 vince-mp session start
 vince-mp data                                   # read route/pageData when state is unknown
-vince-mp query .target --position               # mint a uid (e.g. view_0)
-vince-mp tap view_0                             # act by uid (separate call — still valid)
-vince-mp data                                   # confirm the mutation
-# after navigation OR node-replacing mutation, re-query before the next uid action:
-vince-mp nav ../detail/detail
-vince-mp query .target                          # fresh uid for the new page
+vince-mp query .target --all --position
 ```
 
-Single-element image:
+Read the result before the next call. For a tap, pass the selected uid as
+the argument to `vince-mp tap`. Wait for the expected effect and verify
+`vince-mp data`. For a screenshot, use the same lookup in the live session
+and send this JSON to `vince-mp step` after substitution.
 
-```bash
-vince-mp query .target --position               # fresh uid + geometry
-vince-mp step '{"type":"elementScreenshot","uid":"view_0","output":"captures/target.png","padding":4}'
+```json
+{"type":"elementScreenshot","uid":"<returned-uid>","output":"captures/target.png","padding":4}
 ```
 
-`elementScreenshot` writes only to the explicit `output` under `--workspace-root`; it needs a fresh
+Use an existing parent directory under `--workspace-root` for `output` (here `captures/`).
+`elementScreenshot` needs a fresh
 uid, then takes a full screenshot and crops by `offset()`/`size()`. On Skyline pages where
 enumeration or geometry hangs, report the bounded error instead of guessing a rectangle.
 

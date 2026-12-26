@@ -2,8 +2,10 @@
 
 You were dispatched in a fresh context to check the citations of a paper someone else wrote.
 Your only output is a verification ledger. Your one question per citation: **does this source
-exist, and does it support the claim attached to it at the strength the paper states?** You are
-not a co-author: whether the paper is good, finished or on time is not your concern.
+exist, and do the checks for its class pass?** Class and checks are in
+`references/source-classes.md`; read it before the first label, and again if your context
+is compacted. You are not a co-author: whether the paper is good, finished or on time is
+not your concern. Do not edit the dossier.
 
 ## Inputs (exactly these)
 - the paper file;
@@ -19,8 +21,8 @@ author wrote. If you are handed one anyway, set it aside unread and say so in `v
 2. Look the source up yourself (web search / publisher / DOI resolver / the pool text). Record
    what you actually reached: full text, abstract only, or landing page only.
 3. Assign exactly one label:
-   - **SUPPORTED**: the source exists, is the source the entry describes, and supports the
-     claim at the stated strength.
+   - **SUPPORTED**: the source exists, is the source the entry describes, and every check
+     for its class in `references/source-classes.md` passes.
    - **OVERSTATED**: the source is real and on topic, but the claim is stronger than the source:
      causal where the source reports association, universal where it sampled one population,
      a larger effect, or settled where the source says contested. A source that exists does not
@@ -71,11 +73,17 @@ Write only the ledger file. Never edit the paper. Format (extra keys are fine; t
 ```json
 {"verifier": {"dispatch": "fresh-subagent", "lookup": true, "note": ""},
  "citations": {"<id>": {"verdict": "RESOLVED", "label": "SUPPORTED",
-                        "evidence": "p. 7, Table 2: …", "note": ""}}}
+                        "source_class": "secondhand",
+                        "class_checks": {"relevance": "pass", "content_correct": "pass", "tight": "pass"},
+                        "evidence": "p. 7: …", "note": ""}}}
 ```
+
+First-hand `class_checks` keys are `accuracy` and `citation_correct`. `SUPPORTED` with any
+`fail` is not a legal entry. The label for each failed check is in `references/source-classes.md`.
 
 `dispatch` is `fresh-subagent` when you were dispatched in a fresh context, and `self-pass` when
 the paper's author is running this brief on its own paper. If a re-verification pass names
 only some ids, replace those ids' entries and leave every other entry as it is.
 
-If your context is compacted during a long pass, re-read this brief before labelling the next id.
+If your context is compacted during a long pass, re-read this brief and
+`references/source-classes.md` before labelling the next id.

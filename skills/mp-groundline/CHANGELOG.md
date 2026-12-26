@@ -1,5 +1,11 @@
 # Changelog — mp-groundline
 
+## 0.2.4 · 2026-12-13
+
+覆盖单独出迁移对照表和局部迁移，前置逐页基线，保留最小修复和未验证分支。 [C6 S1 S6 S13 Z2 Z7]
+
+Route map-only and page-level migrations, capture baselines before the flip, and preserve minimal fixes and unverified outcomes.
+
 ## 0.2.3 — 2026-09-25 (R20 wave, round-3 release record; no behavior change)
 
 Patch bump: this entry records the independent audit and the release check of the

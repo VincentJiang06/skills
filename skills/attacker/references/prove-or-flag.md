@@ -1,4 +1,4 @@
-# PROVE-OR-FLAG rubric (the evaluator — itself calibrated)
+# PROVE-OR-FLAG rubric (judge calibration pending)
 
 The single discipline that keeps the attacker honest: a finding is a *proven* breakage; everything
 else is a flag. This rubric is an evaluator, so per P5 it carries golden samples and is itself
@@ -112,16 +112,20 @@ batching is an explicit, recorded downgrade, not the silent default.
 the thing being scored lifts its score a lot (0.47→0.85) — legitimate as an *improvement* tool,
 illegitimate as *acceptance*. Acceptance scores come from a fresh judge that never fed back (A31).
 
+## Review scope
+
+Use a budget floor documented by the owner or the target's acceptance contract.
+Record who set it and compare required coverage and spend with actuals. Without
+a supplied grade rule, or below its floor, report smoke-only. Reviewer independence
+is a separate requirement. The caps below apply to prompt size only.
+
 ## Rubric budgets (anti-bloat, A41 reflexive)
 
-Each lens prompt ≤ ~850 tokens (tiktoken cl100k), hard ceiling 1000 — restated in 0.8.0 from a
-stated "~600" that all five lenses already exceeded (637–753 measured); 850–1000 is logged in the
-CHANGELOG add-ledger, and the authority sentence is never traded away for budget. This rubric's
-body (outside the golden samples) was stated "≤ ~900" but measured 1,304 at 0.7.0 and 1,511 at
-0.8.0; golden samples measure 855 (16 samples at 0.8.2; 825 at 0.8.0; 527 for 14 at 0.7.0). Measured, not estimated —
-the figures are the cap now, and any growth is logged in the CHANGELOG add-ledger. If a lens
-needs more, fold, don't grow. Total attacker apparatus target: < 1/3 of the previous attacker's
-weight.
+Measure with cl100k_base. Target ≤850 tokens per lens, hard limit 1,000.
+Preserve its authority sentence. Cap this body at 1,511 tokens and the
+Golden samples section at 855 (heading included, up to Rubric acceptance).
+Log growth in the CHANGELOG add-ledger. Compress before adding.
+Keep the apparatus below one third of its predecessor.
 
 ## The rubric audits itself
 

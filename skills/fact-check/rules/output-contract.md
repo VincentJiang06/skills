@@ -9,6 +9,10 @@ guess meaning from words; fix the answer, or emit it with a stated reason (see b
 
 ## Format (fill `assets/answer-template.md`)
 
+For uncertain/Low, a statement of inability to verify needs no citation.
+Cite only supported facts. There is no minimum evidence count. Omit empty
+evidence and source sections and state what blocked confirmation in Caveats.
+
 ```
 **Tier:** simple | complex | uncertain
 **Confidence:** High | Medium | Low
@@ -32,7 +36,7 @@ guess meaning from words; fix the answer, or emit it with a stated reason (see b
 - **Confidence** declared and one of `High | Medium | Low`.
 - **Answer** present with **real content** — a bare citation marker like `[1]` is not
   a bottom line. The template places the Answer first.
-- **Citations resolve** — every inline `[n]` in the body matches a numbered source; no
+- **Citations resolve** — each inline `[n]` matches a visible URL-bearing item in Sources. No
   dangling markers.
 - **Per-tier source bar** — simple ≥ 1, complex ≥ 2 **distinct URL-bearing** sources
   (two entries that share a URL count once — same origin, not independent).

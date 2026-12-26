@@ -1,5 +1,70 @@
 # Changelog — logic-pacer
 
+## 1.2.0 · 2026-12-15
+
+Full v1.2.0 contract & hygiene upgrade (model baseline updated to `gemini-4-neon`, 2026-12-15):
+
+- **`scripts/pace_checks.py` edge-bug & Repair Round 1 fixes (stdlib-only, read-only)**:
+  - Normalized `source`, `rewrite`, and `--terms` strings to Unicode NFC (`unicodedata.normalize("NFC", ...)`) so NFD-decomposed macOS/PDF diacritics (`Gödel`, `Émile`, `Poincaré`) never split tokens or cause false flags (U-04 resolved).
+  - `--terms` validation rejects empty/whitespace-only strings in `protected_terms` and `downgrade_pairs`, invalid JSON, non-dict root, invalid pair arity, and missing/unreadable files cleanly via `parser.error` with zero Python traceback.
+  - `register_check()` tracks `protected_checked` and `downgrade_checked` independently (requiring a nonempty list with >=1 term matching `source`); empty, one-sided, or zero-coverage `--terms` report `not checked` per unchecked dimension (never `none`).
+  - ASCII digit-run matching enforces digit boundaries `(?<!\d)...(?!\d)` (catching `20% -> 200%`, `15 -> 150`), and Latin token matching enforces Latin word boundaries (catching `Go`/`Li`/`AI` even inside `Good`/`Linear`/`FAIR`).
+  - File mode (`--source`/`--rewrite`) now rejects empty/whitespace inputs symmetrically with `--stdin`.
+  - `RULE_CJK` and `RULE_LATIN` symmetrically disclose that single digits and formatted numbers (`1,000`, `0.05`, `-20`) are not script-checked; `RULE_LATIN` also discloses sentence-initial names and names after abbreviation periods (`Dr. Smith`, D-02 Candidate B).
+  - Replaced the tautological `"stance" not in` selftest assertion with a behavioral boundary-honesty check and expanded `--selftest` to 24 checks (adding empty-string `--terms`, one-sided/zero-coverage `--terms`, Latin word boundary, and NFC/NFD diacritics).
+- **`references/step-followability-probe.md` calibration upgrade**:
+  - Fixed tell #2 grammar (`in the sentence it is introduced`), required `D2 >= 4` in Pass condition, and added quantitative `unknown` caps (`0` on calibration anchors, `<= 15%` across eval batches).
+  - Embedded 4 self-contained raw Source/Rewrite calibration anchor pairs (`A-POS-1`, `A-NEG-1`, `A-NEG-2`, `A-NEG-3`) free of builder annotations (removed pointer to `worked-example-quetelet.md`), with a maintainer-only strip note, recorded 4/4 `gemini-4-neon` alignment (`unknown_rate 0.0`, instance-tier), and an 8-pair anchor cap.
+- **`references/mechanisms.md` hygiene**:
+  - Removed build-time `(U1)` tag and restored verbatim Pinker quote (`"The single best explanation I know of why good people write bad prose."`).
+- **`SKILL.md`, `README.md`, `README.en.md` contract sync**:
+  - Bumped `metadata.version` to `1.2.0` and `metadata.model_baseline` to `gemini-4-neon` (`2026-12-15`).
+  - Synced `triage-abstain-gate` step 1 with all 6 sibling routes from frontmatter and synced verify step 3 to include formatted numbers (`1,000`, `0.05`, `-20`) alongside single digits, Chinese numerals, sentence-initial names, and abbreviation-followed names.
+  - Replaced stale 1.1.0 acceptance sections in `README.md` and `README.en.md` with honest 1.2.0 acceptance status, fixed punctuation typo in `README.en.md`, and synced dual-mode triggers, `--stdin`, J1–J13 ledger, and script boundaries.
+  - Owner ruling (2026-12-15): `D-01` resolved to stay strictly conservative (never auto-swap adjacent sentences; flag premise-before-introduction leaps loudly for the author).
+
+## 1.1.7 · 2026-12-13
+
+优先识别只追问一句推理的请求，只有明确要改才动原文。
+
+Recognize questions about a single inference even when the user wants no edits.
+
+## 1.1.6 · 2026-12-13
+
+只补缺失的关系。删掉重复前提，按最终交稿测量，改动后重测。
+
+Add only the missing relation. Measure the final text again after any edit.
+
+## 1.1.5 · 2026-12-13
+
+聊天改稿可从标准输入实测两段长度，无法测量时标为未测。
+
+Measure chat rewrites via JSON on stdin and flag unavailable counts.
+
+## 1.1.4 · 2026-12-13
+
+节选只核实可见术语。聊天内改稿也须报告长度和盲审状态。
+
+Limit excerpt claims to visible terms. Include length and blind-review status for inline edits.
+
+## 1.1.3 · 2026-12-13
+
+定位原文或上条回复中的单步推理，区分追问、改稿和整篇反方审查。
+
+Use the passage or previous answer for single-step inference questions. Distinguish explanation, editing and a full adversarial review.
+
+## 1.1.2 · 2026-12-13
+
+保留追问与改稿分流，改用可复算的完整示例。历史节选只说明局部推理。
+
+Keep diagnosis separate from rewriting. Use a complete measurable example for calibration and historical excerpts only for individual moves.
+
+## 1.1.1 · 2026-12-13
+
+“中间是不是少了一步？”可以指上一条回复。只问原因时解释断点，明确要改稿时才补足原文支持的推理。 [C6 Z7 S6 P13 J1 J12]
+
+“How did we get from A to B?” can refer to the previous reply. Explain the gap on request. Edit only when asked and use supported premises.
+
 All notable changes to this skill. Versioning is semantic; the version of record lives in
 `SKILL.md` frontmatter `metadata.version`.
 

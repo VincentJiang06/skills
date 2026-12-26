@@ -127,14 +127,17 @@ any operation:
 
 - **Compressible:** raw tool output (after decisions extracted), old dialogue turns,
   exploration process (summary-only return) [ANT-压缩][WEB-ContextEdit].
-- **NEVER compress:** reasoning traces (dropping think content cost -40.1% on BrowseComp
-  [CN-think不可压]); file/artifact-state info (the shared weak spot of all compression —
-  needs an explicit manifest + runtime verification, not a summary [LAB-Factory探针]);
-  INVARIANT rules and their example pairs.
-- [ ] Governance/safety constraints need **structural Constraint Pinning** — isolated in a
-      region the compressor cannot touch. "Tell the summarizer to keep them" is proven
-      unreliable: ConstraintRot shows 0% violation with constraints present, 30% (up to 59%)
-      after compaction, back to 0% with Pinning [WEB-GovDecay][WEB-CompactInvariant].
+- **NEVER compress:** reasoning traces incl. ciphertext blocks (`encrypted_content`/`signature`
+  — dropping or summarizing silently degrades multi-turn tool use [CN-think不可压][CN-VolcBailianSkills]);
+  file/artifact-state info (needs an explicit manifest + runtime verification, not a summary
+  [LAB-Factory探针]); INVARIANT rules and their example pairs; and A42(iv) trust/safety obligations.
+- [ ] Governance/safety constraints need **structural Constraint Pinning**, isolated where the
+      compressor cannot rewrite them [WEB-GovDecay][WEB-CompactInvariant] — **but R21 (`[WEB-ARCBench]`)
+      narrows Pinning to NECESSARY, NOT SUFFICIENT:** >2× post-compaction violations occur even when
+      the rule remains intact in context, so Pinning NEVER substitutes for `S13` enforcement-layer
+      locks. Never flatten typed message roles into plain `[User]:` strings before compaction
+      (87–100% Compaction-Laundering hijack vs 0% with typed roles [WEB-CompactLaunder]), and
+      isolating a poisoned multimodal input must invalidate tainted KV cache state (A27).
 - [ ] Shadow: adversarial text in processed content can EVICT legitimate constraints from a
       summary (Compaction-Eviction, broke every tested model [WEB-GovDecay]) — which is why
       the defense must be structural, not a blacklist label. Second shadow: the lists drift
@@ -150,7 +153,10 @@ stamp in the head breaks the cache of every session [CN-缓存前缀].
 
 - [ ] Head zero-dynamic: no date, version stamp, or random ID in the file head (machine-
       checkable: scan for date/version/random patterns). Metadata goes in the tail.
-- [ ] Static-first load order: tool definitions → skill body → dynamic input last.
+- [ ] Static-first load order: tool definitions → skill body → dynamic input last. On 2026Q4
+      frontier APIs (Claude 5.2 prefix check 400, GPT-6.2 reasoning-item drop, Ark Seed 2.1
+      ciphertext), mid-session prefix/tool edits break reasoning state as well as billing — use
+      append-only or structured mid-turn primitives (`additional_tools` / `system_input`) [ANT-Fable52][OAI-GPT62][GDM-GeminiAPI].
 - [ ] Shadow: freezing content that SHOULD update, just to keep the prefix stable, is a
       reverse accident. Stability governs structural POSITION (dynamic → tail), never update
       freedom — cache rebuild on a real change is a normal cost.

@@ -328,7 +328,7 @@ which is why D7 runs after them):
 
 - **Assign the three roles (§II).** Fill `roles.{planner,generator,evaluator}` —
   three separate contexts. The **evaluator** is a fresh, adversarial context
-  (`separate_context: true`, `adversarial: true`): it never saw the impl and is told
+  (`separate_context: true`, `adversarial: true`): it sees the diff only after criteria freeze and is told
   to prove the artifact is broken. It IS the expanded `maker_checker`; a single
   agent that grades its own work turns sycophantic.
 - **Negotiate the contract (§III).** *Before* filling stage DoDs, have the generator

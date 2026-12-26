@@ -1,5 +1,7 @@
 # album-review
 
+**0.3.1** · Recognize conversational album and classical review requests, align evidence IDs with the schema and separate length checks from editorial review.
+
 > One full-dimension long-form Chinese 乐评 from a primary credit + album name — every fact-labelled claim tied to a source, obscure albums degrade honestly, never fabricated.
 
 **English** · [简体中文](README.md)
@@ -18,7 +20,7 @@
 
 **Install** — `npx skills add VincentJiang06/skills` (or `cp -R skills/album-review ~/.claude/skills/`).
 
-**Version** — 0.3.0 (2026-09-25). Changes and verification record: [CHANGELOG.md](CHANGELOG.md).
+**Version** — 0.3.1 (2026-12-13). Changes and verification record: [CHANGELOG.md](CHANGELOG.md).
 
 **Known limitations (open in 0.3.0; see CHANGELOG "Open findings")** —
 - "Classical requires reference-recording comparison" above over-claims: `--class` is the writer's choice and generic words (版本, 曲式) satisfy the keyword groups, so the classical work/performance split is **not** script-enforced.

@@ -58,12 +58,9 @@ A complete, check-first design → all `PASS`, exit 0. See
 
 ## Staged shape (medium/large — what the skill emits)
 
-Entering a loop means the task is big enough to decompose, so the skill emits a
-**staged** design: every task is a tree/sequence of gated sub-loops. The flat
-shape above is **not deprecated** — it is the atomic unit (one stage *is* a flat
-loop), and the linter still accepts a lone flat object for back-compat. But the
-selection procedure (SELECT → NEGOTIATE → FILL → VERIFY, D0–D7) produces the staged
-shape below.
+Apply D1 in `loop-selection.md` first. Zero stage boundaries → use the
+standalone flat object above. One or more → use the staged design below.
+Each stage has its own flat loop. Never add a stage to satisfy the example.
 
 ```json
 {
@@ -124,7 +121,7 @@ shape below.
   "roles": {
     "planner":   { "mandate": "<turns the goal into the spec+contract; never touches code>" },
     "generator": { "mandate": "<writes everything; may NOT grade its own work or weaken a check>" },
-    "evaluator": { "separate_context": true, "adversarial": true, "mandate": "<fresh context that never saw the impl; told the artifact is broken, proves it>" }
+    "evaluator": { "separate_context": true, "adversarial": true, "mandate": "<fresh context that sees the diff only after criteria freeze; told the artifact is broken, proves it>" }
   },
   "contract": {
     "negotiated_by": ["generator", "evaluator"],

@@ -67,7 +67,7 @@ reader. A separate context that never saw the drafting is the fresh reader.
 - [ ] **Maker/checker concrete.** `maker_checker.scope` names a specific
       adversarial target (the diff + the per-stage checks), not "review quality".
 - [ ] **Roles genuinely separate (§II).** `roles.evaluator` is a *fresh* context
-      that never saw the impl or the generator's reasoning, and is adversarial (told
+      that sees the diff only after criteria freeze and never sees generator reasoning, and is adversarial (told
       to prove the artifact broken) — not the generator wearing a reviewer hat. A
       loop where the builder grades itself converges on slop. **Read the mandate
       prose against the attested booleans**: `separate_context:true` above a mandate

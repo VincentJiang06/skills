@@ -37,9 +37,9 @@ explicit path boundaries, narrow commands. The exact command/step/error schema i
    - opening/focusing a project → allowed only as the connect-time side effect of `session start`
      ensuring the port, or an explicit, user-authorized `--connect '{"mode":"launch",...}'`.
 4. **UI work:** `query`/`snapshot` to mint a uid, then `tap`/`input` by that uid (long-press,
-   `elementTrigger`, and `elementScreenshot` have no shorthand — use `step '{"type":...,"uid":...}'`). In a session a uid stays valid across separate CLI calls — refresh only after
-   navigation or page mutation. For one element's image use `shot`/`elementScreenshot` with an
-   explicit output path under `--workspace-root`.
+   `elementTrigger`, and `elementScreenshot` have no shorthand — use `step '{"type":...,"uid":...}'`). Use the actual response uid. Re-query after
+   snapshot, reconnect, navigation or node replacement. Use `shot` for full pages only. For one element use
+   `step` with `elementScreenshot` and an explicit output under `--workspace-root`.
 5. **Diagnostics:** read route/pageStack/pageData before snapshot. Treat a Skyline snapshot
    timeout as a partial-evidence blocker, not a full failure. If reads hang, expect a fast
    `APP_NOT_RUNNING` — check the simulator for a build/startup error.

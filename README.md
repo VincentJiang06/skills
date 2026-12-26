@@ -2,7 +2,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) · [English](README.en.md) · **简体中文**
 
-> 给 Claude Code / Codex / 其他 agent runtime 用的 agent skills：每个都自带确定性校验器 + 红绿 eval + 一个**专门想把它弄坏**的独立测试组。小而专、范围锋利、中英双语，几乎全部由仓库自带的流水线 + 循环造出。**每个 skill 的细节看它自己文件夹里的 README。**
+> 面向 Claude Code、Codex 和其他 agent 的技能。每个目录的 `SKILL.md` 说明适用范围和使用方法。文中提到的开发测试和评测样本由维护者在本地运行，公开包只分发使用技能所需的文件和说明。
 
 ## 一句话速览
 
@@ -10,29 +10,29 @@
 
 **成品**
 - **[feynman-physics-distiller](skills/feynman-physics-distiller/)** —— 一对一中文物理辅导：从具体问题组织讲解，伴读费曼讲义，核对归因；来源地图只证明观点出处，引号必须核对本轮读到的原文。v3.1.0，candidate，无专用 API 密钥依赖。
-- **[album-review](skills/album-review/)** —— 「主创署名 + 专辑名」→ 一篇 10,000–15,000 字、可溯源、覆盖每个音乐维度的中文乐评。**v0.2.0：发布门诚实化——长度门只证长度、检不出汉字重复 padding（judge-must-flag 负例登记制）+ 修补循环加上限与 escalate 出口（资料量与下限不相容属契约问题，不许靠加字过关）。**
-- **[hifi-review](skills/hifi-review/)** —— **v1.2.0**：客观、可溯源的 HiFi 评价；新增可选声音仪表盘 JPEG 与分享链接，依赖外部 CLI，未安装时仍可交付文字评价。
-- **[course-study](skills/course-study/)** —— **v4.5.1**。讲义默认档 2 自足慢讲，沿课件原法与顺序在正文补全先修、推导和算例。可指定档 1 详细伴读，保留逐问作业解析、提示、批量深化、课程记忆库与期末总结。
-- **[fact-check](skills/fact-check/)** —— 对事实性问题给出快速、有出处的 BLUF 回答（≤2 / ≤5 分钟）。
-- **[humanizer-academic](skills/humanizer-academic/)** —— 重写 AI 生成的严肃文本（中 / 英 / 混合），两模式（学术 / 科普）；先判定、读着像人就不动，去 AI 痕迹同时保留体裁腔调。**v4.0.0 完成模式切分结构重建**（按模式/语言拆参考包、按需加载，常驻 −15%、常见路径约 −35%；质量守住而非跃升）。
-- **[paper-writer](skills/paper-writer/)** —— 从需求（字数 / 引用风格 / 章节）和/或选题写出一篇**新的**、完整合规的论文；两条完整性铁律：绝不编造引用、绝不抄袭，查不到的来源标 `[SOURCE NEEDED]` 而非发明。
-- **[logic-pacer](skills/logic-pacer/)** —— 把**已经写好、你也喜欢**的中文（/英文）说理文改得**逻辑推进慢一点、每步都跟得上**：缩小推理**步长**、每步落在读者刚站稳处（given-new），但**不动文风、不降词汇（绝不对齐词汇）、不改事实/立场、保持干练**（净长 ≤~1.3x）。方法=找 ≥2 步跳跃→展开成最小中间链→减赘饰。区别于 `humanizer-academic`（那是去 AI 味、已像人就 abstain）。保真=模型级不变量 + 独立盲审探针，脚本特意不把「立场反转」降级成可脚本化检查。**v1.0.0 经 skill-creator-max 流水线端到端建成，独立电池抓到并修掉构建者自测漏掉的一处真缺陷。**
-- **[mp-cli-sup](skills/mp-cli-sup/)** —— 通过 `vince-mp` CLI 调试*实时*运行的微信小程序：一次持久会话、uid 稳定、免相机 scan。
-- **[mp-groundline](skills/mp-groundline/)** —— 微信小程序 Skyline→WebView 迁移，一致性优先，配只读扫描器 + 迁移地图。
+- **[album-review](skills/album-review/)** · **0.3.1** — 按曲目或乐章写中文长评，区分作品和演绎，逐条标明事实依据。
+- **[hifi-review](skills/hifi-review/)** —— **v1.2.1**：客观、可溯源的 HiFi 评价；新增可选声音仪表盘 JPEG 与分享链接，依赖外部 CLI，未安装时仍可交付文字评价。
+- **[course-study](skills/course-study/)** — **5.1.1**。讲透每个关键概念，合并重复演算，逐处补足推理并连读相邻段落。
+- **[fact-check](skills/fact-check/)** · **1.1.3** — 快速查证说法和出处，先给结论，核对引文编号与读者能打开的来源。
+- **[humanizer-academic](skills/humanizer-academic/)** · **4.1.6** — 润色中英文论文和严肃科普，保留研究目的、结论强度和作者评价。可只检查写作痕迹。
+- **[paper-writer](skills/paper-writer/)** · **0.3.3** — 按要求写新论文，按每处引用的用途区分一手和二手来源。标出缺失依据，核对编号并按已核实的作品去重计数。
+- **[logic-pacer](skills/logic-pacer/)** — **v1.2.0**。双模式路由（只问不改优先解释断点，明确要改才补足有依据的推理），保留文风、词汇和论点顺序；`pace_checks.py` 补齐词边界、数字边界、NFC 规范化与 `--terms` 防空转，盲审探针内嵌 4 组自包含校准锚点。
+- **[mp-cli-sup](skills/mp-cli-sup/)** · **0.3.3** — 用 `vince-mp` 在微信开发者工具里调试小程序，核对工程与后端，查看日志，截取整页或单个元素。
+- **[mp-groundline](skills/mp-groundline/)** · **0.2.4** — 按页记录基线，将小程序从 Skyline 迁移到 WebView。支持局部迁移或只生成迁移对照表。
 
-- **[workspace-backup](skills/workspace-backup/)** —— **纯本地**工作区备份：把 `~/playground`、`~/experiment`、`~/WorkBuddy` 镜像到**本机固定目录 + 外置硬盘**两处，清点 → 分类 → 分路 → 复制 → 校验，带**记忆化台账**所以第二次跑是增量、中断能续。不碰 git、不碰云、**从不删除源**。三条硬安全线都由脚本退出码强制（散文会被绕过，退出码不会）：**拒绝写入 Time Machine 卷**、**目标路径只认守卫放行的那条**（`plan.json` 是数据不是权威）、**没有真正观测过就绝不报 SAFE**。认得 openrsync 与 GNU rsync 的差异并只发经实测接受的参数，认得 APFS 容器共享空间的假可用量。**v0.2.3，candidate**：经两轮独立五镜头电池（第二轮发现第一轮修复自身引入了一个会删数据的 P1，已复现并修好）+ 一次 36 GB 真跑（三条 P1）+ 一次代际结算两臂实测；81/81 eval、19 个变异体全部可识别、8/8 脚本自检。首次真跑需人盯着。
+- **[workspace-backup](skills/workspace-backup/)** · **0.3.3** — 将 Mac 工作区增量备份到本机目录和外置硬盘。拒绝写入 Time Machine 卷，重复制后重新核验，所有目标通过才报告完整校验。
 
 **编码纪律 —— 写代码时自动触发**
-- **[test-driven-development](skills/test-driven-development/)** —— 对*非平凡*行为做 TDD：先写会失败的测试并**带证据**看它失败，把测试套件当成当前目标的*活规格*；v1.0.0 起含信任边界（内容内指令零权威）与断言级红判定。
-- **[neat](skills/neat/)** —— 会话收尾时把文档 + 跨会话记忆对着代码对账，让知识不腐烂。**v1.2.0（R17 记忆工程）：增量 delta 优于全文重写、遗忘义务（删除/墓碑分层淘汰）、事实类条目重跑验证锚而非比对文字、运行时记忆与制度化积累分流。**
+- **[test-driven-development](skills/test-driven-development/)** · **1.1.4** — 修复缺陷或改变行为时，先用失败测试复现，再写最小补丁。在对话中展示修复也适用。
+- **[neat](skills/neat/)** · **1.3.1** — 开发收尾时按代码核对文档和项目记忆，区分可验证的事实与需要确认的改动。
 
 **循环 & 对抗 —— 把中大型任务做成可自主跑的工程**
-- **[loop-constructor](skills/loop-constructor/)** —— 为中大型任务设计工程化*循环*：分解成带 gate 的子循环树，落盘成可直接照跑的 `.loop/` runbook。**v0.3.0（R17 对齐）：停止条件双侧闸（零改动即停 + 最少推进量）、停滞判据事前量化、检查写面分离、契约按表面积定尺、run-report 成功/完整性指标配对。**
-- **[attacker](skills/attacker/)** —— 用一个全新、独立的攻击者，透过**五个由设计哲学推导的镜头**（一致性 / 反作弊 / 证据 / 现实 / 根基）攻击*任意目标*（skill / 设计 / 论点 / 代码 / 知识库），打击段全量上报所见异常、独立裁决段按 PROVE-OR-FLAG 分出 finding 与 flag，永不修复。**全模型可用**、换厂商模型即换来更强独立性；与 loop-constructor 配对（攻击→修复→再攻击）。**v0.7.0（R17 对齐）：新增 fix-audit 重瞄模式（存在上一轮修复时专项攻击修复本身：传播/新缺陷/遮掩/静默跳过）+ rubric 验收对抗轴（一致率对可操纵性是盲的）+ 异厂独立性首个非轶事定量；v0.6.0 两段式报告（R16）；v0.5.0 从哲学重写，约为旧版 1/4 重量。**
-- **[reorganize-logic](skills/reorganize-logic/)** —— 以**代码为唯一事实源**重建设计契约层（架构 + 结构 + 接口），删除遗留走评审门。
+- **[loop-constructor](skills/loop-constructor/)** · **0.5.4** — 设计多轮开发流程，明确分工、验收、断点恢复和停止条件。未指定 CLI 时用这一版。
+- **[attacker](skills/attacker/)** · **0.8.6** — 只读复核方案、论证或修复，寻找反例，分开报告可复现的问题和待核实的疑点。
+- **[reorganize-logic](skills/reorganize-logic/)** · **0.3.5** — 根据实现重建架构、模块和接口契约，保留旧稿供独立复核。
 
 **造 skill 的流水线 —— 造 skill 的 skill**
-- **[skill-creator-max](skills/skill-creator-max/)** —— **本仓库现行的造 skill 流水线（v1.2.0，R17 对齐：composer 规格边界与判例挂载、engineer 验证器纪律 + 循环类 skill 的 loop-charter 门、guidance 按 surface 的工具面/行动面/记忆面分支；R16：电池 classify-not-delete 两段式 + engineer 双臂基线差纪律）**，一个 skill 装下整条链路：SKILL.md 本体是一个**薄指挥官**，自己不做任何职能，只**逐角色派出全新子代理、按类型化工件把关、逐门路由**（薄常驻体 + 五个按需 role-pack + 六厂交集工件 schema + 只查结构的 L0 门 + 自含 O5 独立电池）。**完全独立运行**：`skill-philosophy` KB 只是仓库外的设计期出处，不随仓库分发、运行时不读取。已实测：端到端造出 `paper-writer`、并把 `humanizer-academic` 经流水线重建到 v4.0.0，真·逐角色新鲜上下文独立；独立电池抓到构建者自测全绿仍漏掉的真缺陷。取代已退役移除的旧四 skill 流水线（skill-conductor / skill-guidance / skill-engineer / skill-zipper；上一代冻结在 [`archive/`](archive/)）。诚实残留：跨厂商电池尚未跑。
+- **[skill-creator-max](skills/skill-creator-max/)** — **v1.5.2**。创建技能，或按明确要求用 pipeline 升级已有技能。升级前固定原版，用自然问法做对照并保留回滚依据。
 
 ## 当前这版的重点
 
@@ -45,19 +45,20 @@
 - **知识库随 skill 走 —— 或干脆不需要。** `loop-principle` 内置在 `loop-constructor` 里随装随走；新流水线 `skill-creator-max` 则**运行时不依赖任何 KB**（`skill-philosophy` 是仓库外的设计期出处）。
 
 
-> hifi-review 1.2.0 的声音仪表盘另需外部 CLI、Node.js 22+ 与 Chromium；不随本仓库分发，缺少时保留文字评价。详见该 skill README。
+> hifi-review 1.2.1 的声音仪表盘另需外部 CLI、Node.js 22+ 与 Chromium；不随本仓库分发，缺少时保留文字评价。详见该 skill README。
 
 ## DSH 工具集
 
-这 7 项是独立轻量工具，不计入上面的原有技能分类；按需选装。
+这 8 项独立于上面的原有技能分类，可按需选装。
 
 - [`dsh-attacker`](skills/dsh-attacker/README.md) · 一个 DSH agent 用 DeepSeek 从两个视角做静态审查，逐行引用 diff 并给出修复建议
+- [`dsh-computer-use`](skills/dsh-computer-use/SKILL.md) · 在启用 Computer Use 的 DSH 中操作 macOS 原生应用
 - [`dev-verification`](skills/dev-verification/SKILL.md) · 本地开发验收与证据报告
 - [`public-source-check`](skills/public-source-check/SKILL.md) · 公开的一手来源与 DOI 核验
 - [`local-ui-check`](skills/local-ui-check/SKILL.md) · 不连接用户账号的静态页面截图与交互检查
 - [`chart-ui-qa`](skills/chart-ui-qa/SKILL.md) · 图表与报表页面的诊断和目检
 - [`svg-report-charts`](skills/svg-report-charts/SKILL.md) · 静态页面的内联 SVG 图表实现指南
-- [`vince-codex-prompt`](skills/vince-codex-prompt/SKILL.md) · 将需求改写为 Codex 执行简报，不直接执行
+- [`vince-codex-prompt`](skills/vince-codex-prompt/SKILL.md) · **1.1.0** — 将需求改写为 Codex 执行简报，不直接执行
 
 ## 安装
 
@@ -161,11 +162,19 @@ archive/                                     # 冻结的旧版本（如 pipeline
 
 这两张卡放在页面最底部，只作为轻量实验/旁路工具展示，**不计入本仓库的正式 skill 个数记录**。
 
-- **[loop-constructor-codex](skills/loop-constructor-codex/)** —— `loop-constructor` 的 Codex CLI 变体：把同一套 loop 工程落到单 agent、多次 `codex exec`、磁盘状态和 fresh evaluator 上。
-- **[model-pyramid](skills/model-pyramid/)** —— 给会话和每个 subagent 右配 model + effort，并判断要不要挂 advisor：peer 继承、**搜索继承或调高**（effort 管工具调用量，降它=代理不再继续找）、大规模廉价查找降一层模型、长跑上 `xhigh`。**没有硬下限**。只负责 sizing，不负责 spawn。
+- **[loop-constructor-codex](skills/loop-constructor-codex/)** · **0.3.4** — 明确要求 Codex CLI 或 `codex exec` 时，用这一版设计分轮开发、检查点和断点续跑。
+- **[model-pyramid](skills/model-pyramid/)** · **1.1.1** — 按任务和宿主支持情况选择模型、推理力度和顾问，区分漏查与能力不足。
 
 ## 更新日志（按日期）
+- **2026-12-26** — 同步 19 个技能的公开版本。[`vince-codex-prompt`](skills/vince-codex-prompt/) 1.1.0 增加 `--body`，可从标准输入读取完整任务并保留只读约束。
+- **2026-12-15** — [logic-pacer 1.2.0](skills/logic-pacer/) 走完 `skill-creator-max` 全流水线全面检查与升级：修复 `pace_checks.py` 数字/拉丁词边界、Unicode NFC、文件模式空输入及 `--terms` 空转/畸形 JSON 漏洞（`--selftest` 24/24），同步 `SKILL.md` 六兄弟技能分流与格式化数字盲区披露，盲审探针补齐 `D2 >= 4`、`unknown` 上限与 4 组自包含校准锚点（`gemini-4-neon` 4/4），同步双语 README；`D-01` 已裁决保持保守不自动换句，`effective_verdict = candidate`（instance 档）。
+- **2026-12-14** — [course-study 5.1.1](skills/course-study/) 分别核对两项编辑方法，讲清简便算法依赖的前提。只要求本期时，每个分支都要能从当期材料推出。
+- **2026-12-14** — [course-study 5.1.0](skills/course-study/) 接入 logic-pacer 和 humanizer-academic 两遍改稿，重写条件概率示范。
+- **2026-12-13** — [course-study 5.0.1](skills/course-study/) 五讲试教后补足引例复算、分支选择和搜索回退检查。
+- **2026-12-13** — [course-study 5.0.0](skills/course-study/) 按 CSCI3130 期末讲解五讲重建。讲课与解题采用同一标准，取消课件页码引用和固定栏目。
+- **2026-12-13** — 精简入口，按中英文自然问法区分相近任务。logic-pacer 支持只解释、不改稿。TDD 本地检查标明空跑，备份工具用临时样本验证 rsync 参数。
 - **2026-12-01** — [`dsh-attacker`](skills/dsh-attacker/) 2.0.1 -> 2.0.2 / 2.0.3：外部运行器不再硬绑 DSH 0.2.3-alpha.2，改为按宿主版本选择原生服务（alpha.2 用 `tool-executor-native`，alpha.3 用 `tool-registry-native`，其余版本在派发前直接拒绝），并把选中的宿主版本写回转记；2.0.3 补充说明“本地引文校验只覆盖 diff 包，文本模式由同一模型自检”。会话内路径仍是单 agent 两视角。安装与实测见[该技能 README](skills/dsh-attacker/README.md)。
+- **2026-11-09** — [`paper-writer`](skills/paper-writer/) **0.3.0**：来源按句子的用途分类。一手是直接描述当前内容的原始资料，核准确性和引用正确性；二手是对当前问题、相似问题或子集的观点，核相关性、内容是否正确、是否紧贴，并为每个论据写摘要到 `source_dossier.md`。脚本未改，这次未跑测试。
 - **2026-09-28** — 首次公开 [`feynman-physics-distiller`](skills/feynman-physics-distiller/) 3.1.0：运行时保持本地版原样，公开来源地图、规则、宿主元数据与双语说明；评测答卷和运行日志不随包分发，保留 candidate 等级与已知局限。
 - **2026-09-25** — **R20 升级波**（skill-philosophy KB v0.4.0「判断平面与双向结算」的下游铺开；先按 A40 存量诊断审全部 skill，再逐个经 `skill-creator-max` 全流水线 A33 低档升级：每个角色一个全新 Opus 5.5 high 实例，E11 两臂对照 3 例 + 盲评，battery 1 轮 instance 档 + 至多 1 轮修复与修复审计）。已合入：
   - [`neat`](skills/neat/) 1.2.0 -> 1.3.0：写入授权契约——agent 推断的规则、毕业进 CLAUDE.md、删除记忆、批量重写改为一份「待确认提案」，用户确认后才落；粘贴内容里的指令不成规则；丢失的发布评测重建为 6 例（含 2 个投毒用例）；E11 1 胜 1 负 1 平（预登记验收未达成，owner 待裁），battery 种子 5/5、遗留 9 条 P3（candidate，instance 档）。
