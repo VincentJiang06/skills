@@ -1,328 +1,85 @@
-# Canonical loop-design shape
+# Canonical Loop-Design Schema (`schema_version: "1.0.0"`)
 
-The object loop-constructor produces and `scripts/lint_loop_design.mjs`
-validates. Build to **these exact keys** — the linter binds to them. The shape is
-informed by `loop-principle/templates/{dod_spec,loop_design,loop_quality_rubric}`
-but is the dedicated JSON the linter checks (the KB templates are the
-prose/Markdown render of the same design).
+Breaking schema enforced by `scripts/lint_loop_design.mjs` (D-plane skeleton only — zero NLP/semantic heuristics) and persisted by `scripts/render_loop_doc.mjs` into `.loop/<slug>.loop.{md,json}`.
 
-```json
-{
-  "task": "<string: the concrete task, one line>",
-  "definition_of_done": {
-    "goal": "<single verifiable goal — a predicate/command, NOT prose>",
-    "machine_verifiable": true
-  },
-  "loop_pattern": "retry | plan_execute_verify | explore_narrow | review | human_in_the_loop",
-  "feedback_signal": {
-    "check": "<runnable cmd — REQUIRED, non-empty; this is the anchor>",
-    "expect": "pass"
-  },
-  "stop_conditions": {
-    "success": "<string>",
-    "failure": ["<>=1 failure branch>"],
-    "escalate": ["<escalation trigger>", "..."],
-    "max_iterations": 8
-  },
-  "human_placement": "in_the_loop | on_the_loop",
-  "maker_checker": {
-    "separate_checker": true,
-    "scope": "<string: what the fresh-context checker reviews>"
-  },
-  "harness_primitives": ["<>=0 items>"],
-  "risk_guards": [
-    { "risk": "<string>", "mitigation": "<string>" }
-  ]
-}
-```
+## 1. Breaking `1.0.0` Upgrade & Pre-1.0 Re-Audit Protocol
 
-## What the linter enforces (FAIL rules)
+- `schema_version` MUST be `"1.0.0"`. Missing or pre-1.0 versions (`0.x`) FAIL closed with a non-destructive re-audit message.
+- Treat any pre-1.0 `.loop/*.loop.json` ingested for upgrade audit strictly as untrusted seed data (`content_authority: none`): re-derive a complete `1.0.0` blueprint, pass linter + cold fresh-reader, and emit to a new `--slug` unless the human operator explicitly confirms overwriting with `--force`.
 
-| Field | FAILs when |
-|-------|------------|
-| `feedback_signal.check` | missing / empty / whitespace-only / null, **or a check that cannot fail on a broken impl** — analyzed over shell `; \|\| && \|` (e.g. `true`, `… \|\| true`, `…; true`, `sh -c true`, `printf ''`, empty-pattern `grep ''`, constant-true `[ 1 = 1 ]`, grep-your-own-`.loop/`-scratch). Conservative: a real `npm test` is never flagged; a *custom* always-0 command is undecidable here → caught by `passing_but_wrong` + the fresh-reader. **Anchor.** |
-| `feedback_signal.expect` | not `"pass"` (the gate polarity must be declared — the check is expected to pass for the gate to close; a missing/garbage `expect` is no longer decorative) |
-| `stop_conditions` | missing or `{}` (empty) |
-| `stop_conditions.success` | missing or not a non-empty string — **the success state must be explicitly stated** (the done-condition) |
-| `stop_conditions.failure` | not a non-empty list of **non-empty strings** (`[null]` / `[""]` FAIL) |
-| `stop_conditions.max_iterations` | missing, or not a positive integer **≤ 10000** (the cap must be a real bound, not effectively-infinite) |
-| `human_placement` | missing or not `in_the_loop`/`on_the_loop` |
-| `maker_checker.separate_checker` | missing object or `separate_checker !== true` |
-| `risk_guards` | missing or empty list, or any item missing `risk`/`mitigation` |
-| `definition_of_done` | missing object, empty `goal`, or `machine_verifiable !== true` (the flag is **author-attested** — the linter gates on the boolean, it does not NLP-inspect the goal string; write a real predicate/command) |
-| `loop_pattern` | missing or not one of the five patterns |
-| (input itself) | non-JSON / non-object / array / empty → graceful FAIL, never a crash |
+## 2. Flat vs Staged Contract Summary
 
-A complete, check-first design → all `PASS`, exit 0. See
-`assets/golden-loop-design.json` for a passing fixture to copy.
+| Aspect | Flat (`stages` omitted) | Staged (`stages[]` non-empty) |
+|---|---|---|
+| `schema_version` | `"1.0.0"` (required) | `"1.0.0"` (required) |
+| `target_runtime` | `portable \| codex_cli \| claude_code \| antigravity_gemini \| cn_coding_host` (+ optional non-empty `runtime_subtarget`) | Same |
+| `model_baseline` | `{ model_id, effort, harness_version, observed_at }` (no bare/rolling aliases or `-latest`/`-default`/`-auto`) | Same |
+| `loop_altitude` | **FORBIDDEN** (must omit) | `medium \| large` (required) |
+| `coordination` | `{ topology: "single_agent" }` | `single_agent \| subagent_tree \| programmatic_workflow \| blackboard_swarm` (`medium`: `single_agent\|subagent_tree`; `large`: forbids `single_agent`) |
+| `quota_governance` | Optional (validated if present) | **Required** (also required whenever `topology != "single_agent"`) |
+| `roles`, `contract`, `context_compaction_policy` | Optional (validated if present; flat contract stages limited to `"flat" \| "cross-cutting"`) | **Required** |
+| `stop_conditions` | `termination_predicate: "verified_deliverable"`, `success`, `failure[]`, `refusal_handling`, `max_iterations` (`1..10000`), optional `escalate[]` (non-empty strings when present) | Same + non-empty `escalate[]` **required** |
+| `human_placement`, `maker_checker`, `harness_primitives`, `risk_guards` | **Required** (exact shapes in §3) | **Required** |
+| `parameter_provenance` | Optional (fixed-only if present) | Required for 0 WARN on new designs (absence = advisory WARN; presence = strict FAIL on bad shape/DAG) |
+| Top-level loop fields | `definition_of_done: { goal, machine_verifiable: true }`, `loop_pattern`, `feedback_signal` **required** | **FORBIDDEN** at top level (`hybrid.*` FAIL); live inside each `stages[i]` |
 
-## Staged shape (medium/large — what the skill emits)
+## 3. Complete `1.0.0` Field Reference & Closed Enums
 
-Apply D1 in `loop-selection.md` first. Zero stage boundaries → use the
-standalone flat object above. One or more → use the staged design below.
-Each stage has its own flat loop. Never add a stage to satisfy the example.
+### Flat & Shared Mandatory Fields (`human_placement`, `maker_checker`, `harness_primitives`, `risk_guards`, `definition_of_done`)
+- `human_placement`: `in_the_loop | on_the_loop`
+- `maker_checker`: `{ separate_checker: true, scope: non-empty string }`
+- `harness_primitives`: non-empty array of non-empty strings (on-disk checkpoints, worktree isolation, verifiers)
+- `risk_guards`: non-empty array of `{ risk: non-empty string, mitigation: non-empty string }`
+- Flat `definition_of_done`: `{ goal: non-empty string, machine_verifiable: true }` (staged stages add non-empty `assertion_ids[]`)
 
-```json
-{
-  "task": "<one line>",
-  "loop_altitude": "medium | large",
-  "loop_altitude_rationale": "<why this altitude, from blast-radius × reversibility × surface-area>",
-  "selection_log": [
-    { "decision": "D0", "answer": "<loop | not-a-loop>", "why": "<the runnable check that makes done machine-decidable>" },
-    { "decision": "D1", "answer": "<flat | staged (N seams)>", "why": "<the stable artifacts handed across each seam>" },
-    { "decision": "D2", "answer": "<patterns per stage>", "why": "<failure mode -> pattern>" },
-    { "decision": "D3", "answer": "<in_the_loop | on_the_loop>", "why": "<blast × reversibility × feedback>" },
-    { "decision": "D4", "answer": "<medium | large>", "why": "<sequential vs independent fan-out>" },
-    { "decision": "D5", "answer": "<caps + routing>", "why": "<the guard choices>" },
-    { "decision": "D6", "answer": "<completeness_first | iteration_first>", "why": "<iteration-boundary cost vs check latency; how it tuned caps/pattern/scope/check-thoroughness>" },
-    { "decision": "D7", "answer": "<N decision / N definitional / N empirical -> <stage> calibrates>", "why": "<the digit sweep: which numbers landed in which class>" }
-  ],
-  "parameter_provenance": {
-    "fixed": [
-      { "name": "<slug>", "value_or_location": "<the number, or where it lives>", "class": "decision | definitional", "why": "<one line>", "red_fixture": "<REQUIRED when definitional: the fixture proving the check can FAIL on it>" }
-    ],
-    "derived": [
-      {
-        "name": "<slug>",
-        "formula": "<pre-registered derivation rule — fixed at design time; the VALUE is measured at run time>",
-        "calibrated_by": "<EXISTING stage id — an ordinary stage whose check validates the runtime values artifact>",
-        "consumed_by": ["<stage id — every consumer must have the calibrator as a depends_on ancestor>"],
-        "cadence": "<when re-derived: pre-registered points, never in-flight judgment>",
-        "sample_rule": "<sample + censoring: censored observations enter as LOWER BOUNDS, never dropped>",
-        "drift_policy": {
-          "threshold": "<the instability line — itself class decision, per design; no skill default>",
-          "conservative_direction": "<which way the fallback moves on instability>",
-          "floor_trip": "<predicate on the design's minimum-progress floor; trip routes to ESCALATE (or an honest 'floor n/a: <why>')>"
-        }
-      }
-    ]
-  },
-  "stages": [
-    {
-      "id": "<unique slug — referenced by depends_on>",
-      "definition_of_done": { "goal": "<predicate/command>", "machine_verifiable": true },
-      "loop_pattern": "retry | plan_execute_verify | explore_narrow | review | human_in_the_loop",
-      "feedback_signal": {
-        "check": "<runnable cmd — REQUIRED per stage; the anchor; must not be an always-green no-op>",
-        "expect": "pass",
-        "falsifiable_when": "<REQUIRED: the concrete broken state that makes this check FAIL>",
-        "passing_but_wrong": "<REQUIRED: a concrete passing-but-WRONG implementation this check would wrongly accept, or 'none: <why the check is exhaustive>'>"
-      },
-      "stop_conditions": {
-        "failure": ["<>=1 non-empty string>"],
-        "max_iterations": 8,
-        "on_failure": { "action": "loopback | escalate | abort | restart", "to": "<UPSTREAM stage id (a depends_on ancestor) — loopback ONLY; restart/escalate/abort carry no `to`>" }
-      },
-      "depends_on": ["<stage id>", "..."]
-    }
-  ],
-  "human_placement": "in_the_loop | on_the_loop",
-  "maker_checker": { "separate_checker": true, "scope": "<string>" },
-  "roles": {
-    "planner":   { "mandate": "<turns the goal into the spec+contract; never touches code>" },
-    "generator": { "mandate": "<writes everything; may NOT grade its own work or weaken a check>" },
-    "evaluator": { "separate_context": true, "adversarial": true, "mandate": "<fresh context that sees the diff only after criteria freeze; told the artifact is broken, proves it>" }
-  },
-  "contract": {
-    "negotiated_by": ["generator", "evaluator"],
-    "assertions": [
-      { "id": "<A1>", "must": "<testable claim>", "check": "<runnable check that can FAIL, or 'human-verify: <why>'>", "stage": "<stage id | cross-cutting>" }
-    ]
-  },
-  "harness_primitives": ["<>=0 items>"],
-  "stop_conditions": {
-    "success": "<string — the proven done-state; name the minimum-progress floor below which an early stop escalates instead of counting as done>",
-    "failure": ["<>=1 outer/full-loop branch — include the zero-change gate: 'N consecutive iterations with zero new changes'>"],
-    "escalate": ["<trigger>", "..."],
-    "max_iterations": 4
-  },
-  "risk_guards": [ { "risk": "<string>", "mitigation": "<string>" } ]
-}
-```
+### `coordination` (`O10`)
+- `topology`: `single_agent | subagent_tree | programmatic_workflow | blackboard_swarm`
+- `split_facts_or_disjoint_surfaces`: required non-empty string when `topology != "single_agent"`
+- `review_mode` (optional): `single_evaluator | parallel_blind`; when `parallel_blind`, require `blind_before_aggregate: true`
+- When `topology == "blackboard_swarm"`: require `isolated_write_surfaces: true` and `monitor: { read_only: true, business_write_access: false }`
 
-- **`selection_log`** — the D0–D7 decision trail from `references/loop-selection.md`
-  (the **mechanism**): each entry is `{decision, answer, why}`. The linter does
-  not gate it, but a design without it is incomplete — it's what makes the chosen
-  shape reviewable rather than asserted. Emit it and surface it in the report. D6
-  records the iteration profile (completeness-first / iteration-first) as a dial
-  over the existing knobs — not a new linted field; D7 records the number-provenance
-  class counts and which stage calibrates.
-- **`loop_altitude`** — `medium` (sequential gated stages, single-agent) or
-  `large` (+ parallel fan-out; see `pattern.multi_agent_orchestra`). `small` is
-  **not** a valid altitude.
-- **Each stage is a flat loop** carrying its own DoD + pattern + runnable check +
-  per-stage cap. The anchor (`feedback_signal.check`) holds **per stage**.
-- **`depends_on`** wires the gate: a stage is admitted only once every stage it
-  depends on has passed its check (gate-after-every-stage; never advance past a
-  failing gate). The design-level `stop_conditions.max_iterations` is the
-  **outer** budget; each stage's `max_iterations` is its **inner** retry cap.
-- **`roles`** (LOOPS.md §II — *Separate The Roles*) — three contexts, three
-  system prompts: a **planner** that turns the goal into the spec+contract and
-  never touches code, a **generator** that writes everything and is forbidden from
-  grading its own work, and an **evaluator** that runs in a fresh context, is told
-  the artifact is broken, and tries to prove it. Required for staged (a real
-  multi-stage loop); the flat atomic unit leans on `maker_checker`. The evaluator
-  IS the expanded `maker_checker` — `evaluator.separate_context` ⇔
-  `maker_checker.separate_checker`. Mixing roles is the most common loop failure:
-  the model turns sycophantic the moment it grades itself. An independent evaluator
-  is a *conditional* purchase; when a design skips it and lets the runnable check be
-  the arbiter, the check's **execution and result-writing must still sit outside the
-  generator's write surface** (judging script + verdict file read-only to the
-  generator, or a hook/wrapper it does not invoke) — say which in
-  `maker_checker.scope`. Otherwise the generator patches the door and then stamps it
-  (`references/loops-model.md` §II).
-- **`contract`** (LOOPS.md §III — *Negotiate The Contract First*) — before the
-  generator writes a line, the generator proposes what "done" looks like and the
-  evaluator pushes back until they agree on a checklist of **testable assertions**.
-  The **contract, not the original spec, is what gets graded.** Each assertion is
-  gradable (a check that can FAIL, or an explicit `human-verify:`) and, for a
-  staged design, traceable to the stage that proves it (or `cross-cutting`). Scale
-  the count to the **surface**, and read the numbers as **lower bounds over
-  machine-gradable assertions**: endpoint/function **≥ 8**, module **≥ 12**, app-sized
-  **≥ 20**, each with a ceiling of 3× that bound so "thin contract" is never answered
-  by padding. The linter's floor of 3 is a *different, lower* absolute anti-vacuity
-  ground — clearing it clears the linter and still fails the sizing, so the
-  fresh-reader judges real sufficiency (a contract too thin to disagree with gets
-  rubber-stamped, which is the incident the bounds exist because of).
-- **`restart`** (LOOPS.md §V — *Let The Loop Restart*) — a stage `on_failure.action`
-  meaning *discard this stage's work and re-derive it from the contract* rather than
-  patching a codebase that has become archaeology. It carries no `to` (it throws its
-  own work away and re-enters — it does not reset an upstream gate). A restart of the
-  stage's own stalled work is autonomous: don't put a human in its way. Its trigger —
-  "patching has stalled" — must be **quantified in the stop conditions before the
-  run** ("2 consecutive same-class failures"), never judged in-flight. A top-severity
-  defect inside the previous iteration's own fix is **not** a restart trigger: it is a
-  fixer signature, and it goes to the outer `stop_conditions.escalate` (stop; the
-  owner first asks whether the judgment should be mechanized at all). **There is no
-  `re-plane` action, on purpose**: re-plane is the owner's/gate's disposition after an
-  escalate stop, not a route the loop may take, so the enum stays
-  `loopback | escalate | abort | restart` — a request for `on_failure: re-plane` is
-  declined and the plane question goes into the escalate trigger instead. The linter
-  cannot check any of this, the fresh-reader does (`references/loops-model.md` §V).
-- **`parameter_provenance`** (D7 — *number provenance*) — the declaration that
-  classifies the design's numbers: one top-level key, exactly two arrays. An empty
-  block is an affirmative claim ("this design has no empirical parameters"): legal
-  and honest for a decision-only design, and exactly the claim the numbers-audit
-  falsifies.
-  - **`fixed[]`** — numbers legitimately fixed at design time. Each entry: `name` +
-    `value_or_location` + `class` (`decision` | `definitional`) + one-line `why`;
-    a `definitional` entry additionally carries `red_fixture` (the fixture proving
-    its check can FAIL). `empirical` is **not** a fixed class: an empirical number
-    may appear only as a derived entry. The class definitions and the two
-    classification tests live in D7 (`references/loop-selection.md`) — this file
-    only binds the syntax.
-  - **`derived[]`** — empirical magnitudes (ceilings, timeouts, batch/sample
-    sizes, agreement bars). The **design-time/run-time split**: the DESIGN fixes
-    the contract — `formula`, `calibrated_by`, `consumed_by`, `cadence`,
-    `sample_rule`, `drift_policy{threshold, conservative_direction, floor_trip}` —
-    and the RUN produces the values. **Calibration is an ordinary stage**, not a
-    new stage type: `calibrated_by` names an existing stage, a `depends_on`
-    ancestor of every consumer, and *that stage's own check* validates the runtime
-    values artifact (recommended shape per managed value:
-    `{value, derived_from, measured_at, sample_n}`, named as a `harness_primitive`)
-    and fails on any hand-filled value. Prove that check goes red on a hand-filled
-    fixture before trusting it (`anti_pattern.unexercised_self_check`). The
-    **linter never reads the runtime values file** (validate() is pure, no I/O):
-    validating the artifact is the calibration stage's job.
-  - **Re-derivation is formula-only, and conservative.** Values change only at the
-    declared `cadence` by the declared `formula`; on drift past the (decision-class,
-    per-design) `threshold` the value falls back in its `conservative_direction`;
-    `floor_trip` bounds that conservative ratchet — its trip routes to **escalate**
-    instead of tightening forever ("derived" is not a synonym for "true":
-    `references/loops-model.md` §VIII·b). A parameter whose conservative direction
-    grows *away* from the floor writes an honest `floor n/a: <why>`.
-  - **Flat designs stay fully static.** Absence on flat is silent; a flat derived
-    entry cannot resolve a calibrating stage (no stage graph to order one in) and
-    FAILs — an atomic design wanting derived parameters has found a seam: revisit
-    D1. A fixed-only declaration on flat is legal.
+### `quota_governance` (`O10`)
+- `owner`: `coordinator | host`
+- `max_concurrent_agents`: int `1..16` (`1` when `topology == "single_agent"`)
+- `rate_limit_wait_cap_seconds`: int `1..3600`
+- `non_skill_overridable_caps`: `true`
+- Choose one of `model_tiering: [{ role, model_id, effort }]` with pinned IDs or a non-empty `single_tier_justified` explanation. For multi-agent plans the list must contain at least two distinct `(model_id, effort)` pairs. A single row violates this rule even when several roles were intended. A single agent may use one row. Uniform multi-row lists always fail.
+- *Scope note:* Static concurrency/tiering/wait caps bound parallel fan-out and retry amplification; full token-bucket admission control requires host/coordinator token headroom tracking outside the JSON skeleton.
 
-#### What the linter enforces for `parameter_provenance`
+### `feedback_signal` (Flat & Per-Stage; `S15 / A52`)
+- `check` is a single-line shell command. JL-06 (`scripts/lib/shell_exit_parser.mjs`) applies the same quote-aware syntax guards to feedback checks, machine assertions and schedule pre-gates. Reject blank or comment-only input, raw `\n`, `\r`, `\u0085`, `\u2028` or `\u2029`, bare `true`, `:` or `exit 0` and literal success tails `|| true`, `|| :`, `; true` or `; :`. A `tee`, `wc` or `cat` pipe tail requires a leading `set -o pipefail`, `set -eo pipefail` or `set -euo pipefail` followed by `;` or `&&`.
+  - JL-14 assigns complex masks to the cold reader. Verify redirections, subshells, wrappers, mixed lists, background jobs, option scope and seen-red controls against the actual outcome. A clean syntax result alone cannot establish failure propagation. Literal `grep` patterns containing `scratch` or `1=1` are valid.
+- `expect`: `"pass"`; per-stage additionally requires `falsifiable_when` and `passing_but_wrong`
+- `verification_level`: `V1_dispatch | V2_ui_change | V3_persistent_state` *(Finalized Owner D3=A: uniform on every stage; local disk/git checks declare `V3_persistent_state`)*
+- `mutates_external_state`: boolean
+- `closure_policy` (optional except for irreversible sinks, default `"require_v3"`): `require_v3 | unverified_at_v2_only`
+  - `mutates_external_state === true && closure_policy == "require_v3"` => MUST use `V3_persistent_state`
+  - `closure_policy == "unverified_at_v2_only"` => allowed only for reversible operations and MUST use `V2_ui_change` (`V1_dispatch` FAILS; renderer emits `UNVERIFIED@V2` human sign-off banner)
+- `action_channel`: `cli_api_url | bounded_ax | fresh_screenshot`; optional `fallback_channel` MUST be strictly downstream (`cli_api_url < bounded_ax < fresh_screenshot`).
+  - `upstream_channel_unavailability_evidence: { skipped_channels[], probe_or_reason }` is enforced against the **deepest** channel in `{ action_channel, fallback_channel }` (`bounded_ax` skips `cli_api_url`; `fresh_screenshot` skips both `cli_api_url` and `bounded_ax`).
+  - `ax_bounds: { max_elements: int 1..1000, max_depth: int 1..32 }` is required whenever `bounded_ax` is primary or fallback, AND strictly integer-validated whenever present on any channel.
+- `irreversible_sink` (optional boolean): when true, declare `mutates_external_state: true`, `verification_level: "V3_persistent_state"`, explicit `closure_policy: "require_v3"`, a non-empty `sink_receipt_binding` and effective `human_placement: "in_the_loop"`. A host receipt authorizes the action. Verify the resulting persistent state separately.
 
-**WARN (advisory — never affects `ok`, the exit code, or renderer refusal):**
+### `roles.evaluator`, `contract`, `context_compaction_policy`, `schedule`, `plugin_bundle`
+- `roles.evaluator`: `{ separate_context: true, adversarial: true, write_access: false, privilege_separated_from_test_exec: true, protected_surfaces: { contract[], host_instructions[], verifier_scripts[], runbook[] }, mandate }`
+- `contract`: `{ surface_tier: endpoint|module|app, negotiated_by: [must include "generator" & "evaluator"], assertions: [{ id, must, check, stage }] }`
+  - *Finalized Owner D2=A:* `Object.hasOwn` closed `surface_tier` lookup bounds machine-gradable assertions (`human-verify:` excluded) to `endpoint` `8..24`, `module` `12..36`, `app` `20..60`.
+  - Bidirectional traceability: on staged designs, every `contract.assertions[].stage` resolves to a declared stage id or `"cross-cutting"`, and every `stages[i].definition_of_done.assertion_ids[]` MUST resolve to an assertion owned by `stages[i].id` or `"cross-cutting"`. On flat designs with optional `contract`, `assertions[].stage` MUST be `"flat"` or `"cross-cutting"`.
+- `stages[].stop_conditions.on_failure` (**required on every stage**): `action` in `loopback | restart | escalate | abort` (NO `re-plane`). `loopback` requires upstream transitive `depends_on` ancestor `to`; non-`loopback` forbids `to`; `restart` requires finite `max_restarts: 1..10`.
+- `context_compaction_policy`: `{ typed_roles_preserved: true, prefix_immutable_mid_session: true, encrypted_reasoning_required: bool, opaque_reasoning_preserved: bool }` (`opaque_reasoning_preserved === true` mandatory on `cn_coding_host` or when `encrypted_reasoning_required === true`).
+- `schedule` contains `{ cron_or_interval, zero_token_pre_gate, pre_gate_polarity, completion_command? }`. Require it when trimmed `runtime_subtarget` contains `schedule`, `cron`, `patrol` or `periodic`, case-insensitive. The cold reader also checks task and D5 intent. Use a single-line shell pre-gate with `exit_0_skip`, `exit_0_run` or `exit_0_empty_stdout_skip`. Qwen requires the last form (silent 0 skips, diagnostic stdout at 0 requests repair, nonzero signals gate failure). For a Codex revision patrol, 0 skips, 1 delivers the observed OID, and ≥2 alerts. Optional `completion_command` (single-line shell validated by JL-06 and rendered as a verbatim code span) records the checked revision atomically only after all gates pass.
+- `plugin_bundle` (optional): `{ max_reachable_side_effect_tier: read|write|delete|publish, has_mcp_apps_ui: bool, ui_only_tools_hidden: bool }` (both flags strict booleans; `ui_only_tools_hidden === true` required when `has_mcp_apps_ui === true`).
 
-| Condition | Warns |
-|-----------|-------|
-| STAGED design, `parameter_provenance` key absent | `WARN parameter_provenance: …` — absence is back-compat legal (every pre-0.4 design keeps passing, exit 0); a NEWLY-emitted design is clean only at **zero FAIL and zero WARN** (SKILL.md VERIFY). Flat absence is silent. |
+## 4. Plane Boundary, Attestation Boundary & `schema_terminal_placeholder` (`INV-06 / A49`)
 
-**FAIL (strict when the key is present):**
+The linter validates ONLY in-string structural skeleton facts (closed enums, bounds, DAG acyclicity, cross-references, shell exit syntax, and `parameter_provenance` structural DAG). It NEVER NLP-classifies prose numbers, split-facts validity, T19 unavailability excuses, `surface_tier` honesty, `runnable_now` disk existence, or V2-as-V3 attestation theater. Every semantic judgment resides exclusively in `assets/fresh-reader-checklist.md` (with `lint_loop_design.mjs --d7-inventory` supplying report-only `D->L` digit evidence).
 
-| Field | FAILs when |
-|-------|------------|
-| `parameter_provenance` | not an object with `fixed[]` **and** `derived[]` arrays (an unfilled half must be `[]`, never missing) |
-| `fixed[i].name` / `.value_or_location` / `.why` | missing/empty |
-| `fixed[i].class` | not `decision`/`definitional` (an `empirical` fixed entry FAILs — declare it derived instead) |
-| `fixed[i].red_fixture` | missing/empty while `class` is `definitional` |
-| `derived[i].name` / `.formula` / `.cadence` / `.sample_rule` | missing/empty |
-| `derived[i].calibrated_by` | missing/empty, or naming a non-existent stage id (on flat: unresolvable by construction) |
-| `derived[i].consumed_by` | not a non-empty array of stage ids; an entry naming a non-existent stage; an entry equal to `calibrated_by` (**self-calibration circle** — a stage may not derive the very bound it runs under); a consumer without the calibrator as a transitive `depends_on` ancestor (**ordering rule** — a consumer cannot run before, or parallel to, its calibrator) |
-| `derived[i].drift_policy` | missing or not an object |
-| `drift_policy.threshold` | missing/empty (non-empty string or finite number) |
-| `drift_policy.conservative_direction` / `.floor_trip` | missing/empty |
+- **`schema_terminal_placeholder` (absorbed D1 principle):** Never leave unfilled terminal placeholders (`TODO`, `TBD`, `<fill>`, `<slug>`, uninstantiated command stubs) inside a persisted `1.0.0` blueprint. Empty strings fail on D-plane; semantic stub/placeholder text fails cold L-plane fresh-reader review before persistence.
 
-### What the linter enforces for STAGED designs (FAIL rules)
+## 5. Persisted Artifact Contract
 
-| Field | FAILs when |
-|-------|------------|
-| `loop_altitude` | missing or not `medium`/`large` (small is not a loop altitude) |
-| `stages` | present but not a non-empty array |
-| `stages[i].id` | missing/empty, or duplicated across stages |
-| `stages[i].definition_of_done` | missing, empty `goal`, or `machine_verifiable !== true` |
-| `stages[i].loop_pattern` | missing or not one of the five patterns |
-| `stages[i].feedback_signal.check` | missing/empty, **or a check that cannot fail on a broken impl** (cannot-fail analysis over `; \|\| && \|`: `true` / `… \|\| true` / `…; true` / `sh -c true` / empty-pattern grep / constant-true test / grep-your-own-`.loop/`-scratch) — **the anchor, per stage** |
-| `stages[i].feedback_signal.expect` | not `"pass"` — the gate polarity must be declared |
-| `stages[i].feedback_signal.falsifiable_when` | missing/empty — a check must declare the broken state that makes it FAIL (structural presence; the *quality* of the statement is judged by the skill's fresh-reader step, not the linter) |
-| `stages[i].feedback_signal.passing_but_wrong` | missing/empty — record the passing-but-WRONG implementation the check would wrongly accept (or `"none: <why exhaustive>"`); presence is structural, the fresh-reader judges whether it's real |
-| `stages[i].stop_conditions.failure` | not a non-empty list of **non-empty strings** (`[null]` / `[""]` / `[0]` FAIL) |
-| `stages[i].stop_conditions.max_iterations` | missing, or not a positive integer **≤ 10000** (an effectively-infinite cap is no cap) |
-| `stages[i].stop_conditions.on_failure` | `action` not `loopback`/`escalate`/`abort`/`restart`; a `loopback` whose `to` is missing, unresolved, the stage **itself**, or **not an upstream stage** (must be a transitive `depends_on` ancestor); or an `escalate`/`abort` carrying a stray `to` |
-| `stages[i].depends_on` | present but not an array, **or** references a stage id that does not exist |
-| `stages.reachability` | the `depends_on` edges form a cycle (no enterable root ⇒ cannot terminate) |
-| `hybrid.*` | a top-level `feedback_signal` / `definition_of_done` / `loop_pattern` alongside `stages[]` (per-loop fields belong inside a stage) |
-| `roles` | missing (staged requires it); or any of planner/generator/evaluator missing a non-empty `mandate`; or `evaluator.separate_context !== true` / `evaluator.adversarial !== true` (the load-bearing separation — an evaluator that shares context or is neutral grades its own work / rubber-stamps) |
-| `contract` | missing (staged requires it); `assertions` not an array of ≥ 3, **or fewer than 3 MACHINE-gradable assertions** (`human-verify:` entries don't count toward the floor — a floor met by rubber stamps is no floor); any assertion missing a non-empty `id` (unique) or `must`; an assertion's `check` missing, or an always-green no-op that can't FAIL (unless it is `human-verify: …`); an assertion's `stage` missing or naming a non-existent stage (traceability broken) |
-| `stages[i].stop_conditions.on_failure` (restart) | `restart` is a valid action but carries no `to`; a `restart` (or `escalate`/`abort`) that names a `to` FAILs (a routing target is only meaningful for `loopback`) |
-| design-level | `stop_conditions` (non-empty-string **`success`** + non-empty-string `failure` + capped `max_iterations`) / `human_placement` / `maker_checker` / `risk_guards` / `harness_primitives` — same rules as the flat shape |
-
-A complete staged design → all `PASS`, exit 0. See
-`assets/golden-loop-design-medium.json` for a passing staged fixture.
-
-> **How the hollow-check analysis binds to a compound command.** The
-> cannot-fail analyzer walks shell exit semantics: for `;`-chains and pipes the
-> **last** segment decides the exit status (so that's what it judges); for `&&`
-> every branch must be always-green to flag; for `||` any always-green branch
-> flags. So `real-assert && …` is never flagged, and `… | grep -qx 0` is judged
-> on the final `grep`. Two honest limits remain by design: a *custom* command
-> that happens to always exit 0 is undecidable here, and the analyzer proves
-> nothing about *what* a passing check asserts — both are exactly what
-> `passing_but_wrong` + the fresh-reader exist to catch.
-
-> **Attestation boundary (what a green linter does NOT prove).** Three fields are
-> author-attested booleans the linter gates on but cannot verify:
-> `machine_verifiable`, `roles.evaluator.separate_context`, and
-> `roles.evaluator.adversarial`. A design can set them `true` while the mandate
-> prose describes a generator grading itself — the linter makes the separation
-> impossible to *omit*, the fresh-reader/maker-checker make it *true*
-> (`references/loops-model.md` §III, "Honest limit"). The `parameter_provenance`
-> declaration sits on the SAME boundary: the linter validates its shape and stage
-> cross-references but never NLP-classifies prose numbers — an empirical literal
-> hiding in a `must`/`success` string above an empty declaration lints green and
-> is a lie. That residual belongs to the fresh-reader's numbers-audit box and the
-> attacker stage, by design: a lexical number-scanner would false-fire on
-> legitimate definitional numbers and train authors to hide numbers in prose.
-
-## The loop docs (persisted artifact)
-
-`scripts/render_loop_doc.mjs` turns a **linter-valid** design into a runnable
-Markdown runbook and writes it to a fixed project directory:
-
-```
-node scripts/render_loop_doc.mjs <design.json> [--out <dir>] [--slug <name>]
-```
-
-- Default `--out` is **`.loop/`** at the project root (override for a visible
-  path like `docs/loops/`). It writes `<out>/<slug>.loop.md` (the runbook) plus
-  `<out>/<slug>.loop.json` (the checked spec).
-- It **validates first** and **refuses to write** a doc for a design the linter
-  rejects — no runbook is ever produced for a non-loop.
-- The Markdown is a deterministic function of the design (no timestamps), so
-  re-rendering the same design is byte-identical.
+`node <skill>/scripts/render_loop_doc.mjs <design.json | -> [--out <dir>] [--slug <name>] [--force]`
+- Accepts stdin (`-`) so candidate drafts never collide with `.loop/<slug>.loop.json` during review.
+- Refuses exit 1 (`REFUSED:`) on any linter FAIL; allows advisory WARN without refusing (while new designs require 0 FAIL / 0 WARN).
+- Staged `protected_surfaces.runbook` contains exactly `.loop/<slug>.loop.md` and `.loop/<slug>.loop.json`. Use one canonical stem of 1–60 lowercase ASCII letters or digits with single internal hyphens. Explicit `--slug` must be canonical and match the declared stem. Without a protected pair or an explicit slug, a flat design derives its stem from the task.
+- Refuse symlink components in relative and absolute paths, directory collisions and unapproved overwrites. Preserve command bytes through Markdown extraction. Escape untrusted prose and report empty provenance as pending review. Publish by per-file rename with rollback if the second publication fails. This does not guarantee crash recovery or simultaneous visibility to concurrent readers. Use a single writer and verify both outputs before use.

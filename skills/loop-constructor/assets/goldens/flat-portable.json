@@ -1,0 +1,133 @@
+{
+  "schema_version": "1.0.0",
+  "target_runtime": "portable",
+  "model_baseline": {
+    "model_id": "claude-opus-5-5",
+    "effort": "high",
+    "harness_version": "portable-shell 1.0",
+    "observed_at": "2026-12-28"
+  },
+  "task": "Fix the intermittent 500 on POST /checkout without changing the response schema",
+  "coordination": {
+    "topology": "single_agent"
+  },
+  "selection_log": [
+    {
+      "decision": "D0",
+      "answer": "loop (portable)",
+      "why": "npm test checkout and scripts/repro_checkout.mjs are runnable_now in the repo and decide done without human eyeballs"
+    },
+    {
+      "decision": "D1",
+      "answer": "flat (0 seams)",
+      "why": "Single localized handler bug with existing repro script and zero multi-stage artifact handoffs"
+    },
+    {
+      "decision": "D2",
+      "answer": "plan_execute_verify + V3_persistent_state + cli_api_url",
+      "why": "Race condition needs mid-flight reasoning verified by 50-run repro and unit tests reading DB/HTTP output"
+    },
+    {
+      "decision": "D3",
+      "answer": "on_the_loop",
+      "why": "Dev-only reversible git worktree with discriminating tests; human reviews final diff"
+    },
+    {
+      "decision": "D4",
+      "answer": "single_agent",
+      "why": "Single handler file; no disjoint write surfaces"
+    },
+    {
+      "decision": "D5",
+      "answer": "bounded cap 8 + two-sided stop + blind_retry=false",
+      "why": "Finite cap, zero-change brake, minimum-progress floor, and non-sealable escalation"
+    },
+    {
+      "decision": "D6",
+      "answer": "iteration_first",
+      "why": "Checkout test + 50-run repro runs in seconds, favoring fast verify-and-fix passes"
+    },
+    {
+      "decision": "D7",
+      "answer": "1 decision row / 1 definitional row / 0 empirical",
+      "why": "Cap 8 and stall counters are decision willingness; 50-run zero-5xx soak bar is a definitional pass bar (rule-of-three ~6% bound holds only under independent i.i.d. trials, not correlated runs)"
+    }
+  ],
+  "parameter_provenance": {
+    "fixed": [
+      {
+        "name": "iteration_and_zero_change_caps",
+        "value_or_location": "stop_conditions.max_iterations=8; 3 consecutive same-class failures; 2 zero-change iterations",
+        "class": "decision",
+        "why": "Pre-registered operator willingness (v0 floor, never raised inside the loop)"
+      },
+      {
+        "name": "checkout_soak_runs",
+        "value_or_location": "feedback_signal.check --runs 50 (definitional zero-5xx pass bar; rule-of-three ~6% at 95% confidence applies only if trials are i.i.d., not correlated on shared state)",
+        "class": "definitional",
+        "why": "Defines the local acceptance bar for reproducing and eliminating the intermittent 500 without claiming a correlated statistical guarantee",
+        "red_fixture": "node scripts/repro_checkout.mjs --runs 50 (exits non-zero on unpatched checkout handler)"
+      }
+    ],
+    "derived": []
+  },
+  "definition_of_done": {
+    "goal": "npm test checkout exits 0 and 50 runs of scripts/repro_checkout.mjs observe zero HTTP 500s with unchanged response schema",
+    "machine_verifiable": true
+  },
+  "loop_pattern": "plan_execute_verify",
+  "feedback_signal": {
+    "check": "set -euo pipefail; npm test checkout && node scripts/repro_checkout.mjs --runs 50",
+    "expect": "pass",
+    "falsifiable_when": "Any checkout unit test fails or any of 50 concurrent POST /checkout calls returns HTTP 500",
+    "passing_but_wrong": "Swallowing DB errors with a blanket try/catch returning 200 -> ruled out because checkout tests assert persisted order rows and exact response schema",
+    "verification_level": "V3_persistent_state",
+    "mutates_external_state": false,
+    "closure_policy": "require_v3",
+    "action_channel": "cli_api_url",
+    "irreversible_sink": false
+  },
+  "stop_conditions": {
+    "termination_predicate": "verified_deliverable",
+    "success": "All checkout unit tests and 50-run repro pass with diff confined to the checkout module; minimum-progress floor: repro verified seen-red before fix and real diff attempted",
+    "failure": [
+      "3 consecutive same-class failures",
+      "2 consecutive iterations with zero new changes (zero-change brake)",
+      "scope exceeds the checkout module"
+    ],
+    "escalate": [
+      "response schema or public API change becomes necessary",
+      "task turns out impossible or blocked on production-only data -> stop and report (safe exit never sealed)",
+      "premature stop proposed before minimum-progress floor is met"
+    ],
+    "refusal_handling": {
+      "action": "escalate",
+      "blind_retry": false
+    },
+    "max_iterations": 8
+  },
+  "human_placement": "on_the_loop",
+  "maker_checker": {
+    "separate_checker": true,
+    "scope": "Fresh-context read-only reviewer inspects only the git diff and check results (tests and repro script sit outside generator write surface; SHA-256 verified against baseline tag)"
+  },
+  "harness_primitives": [
+    "git worktree isolation for reversible iterations",
+    ".loop/run-state.md and append-only .loop/log.md on-disk checkpoints",
+    "read-only verifier checksum over test/checkout and scripts/repro_checkout.mjs"
+  ],
+  "risk_guards": [
+    {
+      "risk": "reward hacking by editing checkout tests or repro script",
+      "mitigation": "test/checkout and scripts/repro_checkout.mjs are SHA-256 verified against baseline tag before acceptance"
+    },
+    {
+      "risk": "error amplification across retries",
+      "mitigation": "stop after 3 consecutive same-class failures or 2 zero-change rounds"
+    },
+    {
+      "risk": "permission blast radius",
+      "mitigation": "local dev Postgres only; zero production credentials or resources"
+    }
+  ]
+}

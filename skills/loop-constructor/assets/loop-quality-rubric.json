@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0.0",
+  "rubric_id": "vince-loop-constructor.r21_quality_rubric",
+  "description": "Compact self-contained R21 quality rubric for final operator reporting (0-2 per applicable axis, or N/A when exempt on flat zero-seam single-agent loops). Supersedes legacy June 2026 embedded KB templates.",
+  "scale": {
+    "0": "missing or violated (blocker)",
+    "1": "present with residual risk or unverified gap",
+    "2": "fully satisfied and independently verified",
+    "N/A": "exempt by schema shape (e.g., staged-only multi-agent/contract/external-surface axes on a flat zero-seam local single_agent loop; excluded from denominator)"
+  },
+  "aggregation_rule": "Compute total over applicable axes only (excluding N/A axes from denominator). Never mark an axis N/A if the design declares that surface (e.g., mutates_external_state=true, topology!=single_agent, or staged shape).",
+  "paired_telemetry_rule": "Every success/autonomy score reported during execution MUST be paired with its integrity/damage counterpart or an explicit 'not measured' tag (H7).",
+  "dimensions": [
+    {
+      "id": "checkability_and_executability",
+      "axis": "D0/D2 Checkability, Seen-Red & Repo Grounding",
+      "flat_applicability": "required",
+      "criterion": "Every stage/flat check is outcome-based (not proxy), proven seen-red (F21), passes JL-06 syntax checks and JL-14 review of redirection, subshells and exit behavior, and is either runnable_now via read-only repo inspection or built by an authorized upstream bootstrap stage (U3).",
+      "r21_anchor": "H1 / A45(i)"
+    },
+    {
+      "id": "role_and_surface_isolation",
+      "axis": "Three-Context Separation, Protected Surfaces & Compaction",
+      "flat_applicability": "maker_checker_only_on_flat",
+      "criterion": "Staged: read-only, non-fork, privilege-separated evaluator with .loop/contract.md, host instructions, verifier scripts, and runbook in protected_surfaces checked against the frozen tree, index, working files, untracked and ignored additions; typed compaction roles and Ark Seed 2.1 opaque reasoning preserved. Flat: evaluates separate maker_checker and verifier immutability (mark staged-only compaction/roles sub-clauses N/A).",
+      "r21_anchor": "H2 / E12 / P10 / Z6"
+    },
+    {
+      "id": "o10_topology_and_quota",
+      "axis": "O10 Multi-Agent Topology, PACE Split-Facts & Quota Governance",
+      "flat_applicability": "N/A_when_flat_single_agent_without_quota",
+      "criterion": "Defaults to single_agent unless disjoint surfaces/split facts justify fan-out; coordinator/host-owned bounded quota caps, rate-limit wait cap, distinct tiering XOR single-tier rationale, blind peer review, and zero-write swarm_monitor.",
+      "r21_anchor": "O10 / O6"
+    },
+    {
+      "id": "s15_channel_v3_and_sink",
+      "axis": "S15/A52 Action Channels, V3 Readback, Sinks & Plugin Tier",
+      "flat_applicability": "N/A_when_local_cli_only_no_external_mutation_or_plugin",
+      "criterion": "Exhausts cli_api_url before bounded_ax (finite bounds) or fresh_screenshot with verifiable deepest-channel T19 unavailability evidence; reversible mutations require V3 readback or an explicit UNVERIFIED@V2 halt. Irreversible sinks require mutates_external_state=true, require_v3, V3_persistent_state after commit, host receipt and in_the_loop; plugin bundles graded by max side-effect tier with UI tools hidden and clean-uninstall check.",
+      "r21_anchor": "S15 / A52 / T19"
+    },
+    {
+      "id": "h4_h5_routing_and_stops",
+      "axis": "H4/A51 Four-Exit Routing, Two-Sided Stops & Schedule Pre-Gate",
+      "flat_applicability": "required",
+      "criterion": "First-hit escalate->re-plane(owner)->loopback->restart order (outer escalations preempt local routing); all 5 A51 fixer signatures (incl. >=P2) + plane question in staged escalate[]; safe exit never sealed; verified_deliverable predicate; blind_retry=false; finite max_restarts; scheduled patrols carry zero_token_pre_gate.",
+      "r21_anchor": "H4 / H5 / A51"
+    },
+    {
+      "id": "d7_provenance_and_contract",
+      "axis": "D7 Number Provenance (incl. F26) & Honest Contract Floors",
+      "flat_applicability": "d7_only_on_flat_without_contract",
+      "criterion": "All digit-bearing literals (--d7-inventory) and digit-free empirical magnitudes (F26) accounted for; v0 floors sourced honestly (F13); soak rule-of-three states i.i.d. assumption; staged contract surface_tier honest and treated as floors not targets (F10/F22).",
+      "r21_anchor": "H3 / D7 / A45(i)"
+    },
+    {
+      "id": "h7_h8_telemetry_and_hygiene",
+      "axis": "H7 Paired Telemetry, Monitoring Integrity & H8 Settlement",
+      "flat_applicability": "required",
+      "criterion": "Run report pairs every success/autonomy metric with integrity/damage + interval monitoring, reasoning-log reconciliation, escape canaries, and independent progress re-verification; model_baseline concrete (A37); bottleneck named (§IX).",
+      "r21_anchor": "H7 / H8 / A42 / A46"
+    }
+  ],
+  "verdict_rule": "Any score of 0 on any applicable dimension (especially checkability_and_executability, role_and_surface_isolation, s15_channel_v3_and_sink, or h4_h5_routing_and_stops) blocks unattended execution."
+}

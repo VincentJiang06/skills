@@ -1,0 +1,168 @@
+{
+  "schema_version":"1.0.0",
+  "target_runtime":"antigravity_gemini",
+  "model_baseline":{"model_id":"gemini-4-carbon","effort":"high","harness_version":"antigravity-platform 2026-12-07 (adaptation-sourced)","observed_at":"2026-12-28"},
+  "task":"Refactor dashboard analytics plugin bundle (API widgets + MCP Apps ui:// view) across 2 disjoint workspaces via /swarm and verify live UI via BROWSER_HOST_FACTS + V3 persistence",
+  "loop_altitude":"large",
+  "loop_altitude_rationale":"2 disjoint packages (server/mcp-analytics, web/mcp-apps-ui) + blind dual review justify /swarm with isolated share/branch workspaces and zero-write swarm_monitor.",
+  "coordination":{
+    "topology":"blackboard_swarm",
+    "split_facts_or_disjoint_surfaces":"Backend worker owns server/mcp-analytics in workspace='share' (SQL/MCP facts); UI worker owns web/mcp-apps-ui in workspace='branch' (SEP-1865 ui:// facts); blind peer reviewers grade API and UI independently.",
+    "review_mode":"parallel_blind",
+    "blind_before_aggregate":true,
+    "isolated_write_surfaces":true,
+    "monitor":{"read_only":true,"business_write_access":false}
+  },
+  "quota_governance":{
+    "owner":"coordinator",
+    "max_concurrent_agents":4,
+    "model_tiering":[
+      {"role":"coordinator_and_evaluator","model_id":"gemini-4-carbon","effort":"high"},
+      {"role":"swarm_workers","model_id":"gemini-4-hydrogen","effort":"medium"},
+      {"role":"browser_inspector","model_id":"gemini-4-hydrogen","effort":"low"}
+    ],
+    "rate_limit_wait_cap_seconds":240,
+    "non_skill_overridable_caps":true
+  },
+  "context_compaction_policy":{"typed_roles_preserved":true,"prefix_immutable_mid_session":true,"encrypted_reasoning_required":false,"opaque_reasoning_preserved":true},
+  "plugin_bundle":{"max_reachable_side_effect_tier":"write","has_mcp_apps_ui":true,"ui_only_tools_hidden":true},
+  "selection_log":[
+    {"decision":"D0","answer":"loop (antigravity_gemini)","why":"Unit tests, MCP manifest validator, clean-uninstall check, and V3 readback decide done"},
+    {"decision":"D1","answer":"staged (baseline -> 2 swarm shards -> integrate)","why":"Baseline freezes contract+checks; server & ui shards isolate writes; integration verifies V3+UI"},
+    {"decision":"D2","answer":"explore_narrow / plan_execute_verify x2 / review","why":"Shards use cli_api_url; final review combines BROWSER_HOST_FACTS with V3 disk readback"},
+    {"decision":"D3","answer":"on_the_loop","why":"Reversible dev plugin bundle graded at write tier (no publish sink); human reviews merge"},
+    {"decision":"D4","answer":"large (blackboard_swarm + parallel_blind + monitor)","why":"Disjoint server/UI workspaces + split facts justify /swarm under cap 4 & Carbon+Hydrogen tiering"},
+    {"decision":"D5","answer":"caps + restart(2) + A51 escalate + blind_retry=false","why":"Stalled shards restart cleanly (max_restarts=2); A51 signatures lead escalate[]"},
+    {"decision":"D6","answer":"completeness_first","why":"Swarm merge & browser check have non-trivial boundary cost -> low caps <=4 (3/4/4/3)"},
+    {"decision":"D7","answer":"3 decision rows / 1 definitional row / 0 empirical","why":"Caps/concurrency 4/wait 240s/A51 counters decision; 0 leaked UI tools definitional"}
+  ],
+  "parameter_provenance":{
+    "fixed":[
+      {"name":"iteration_and_restart_caps","value_or_location":"outer=4; stages 3/4/4/3; max_restarts=2 on shards","class":"decision","why":"Pre-registered spend willingness matching completeness_first (<=4/stage, v0 uncalibrated floor)"},
+      {"name":"quota_and_swarm_bounds","value_or_location":"max_concurrent_agents=4, rate_limit_wait_cap_seconds=240","class":"decision","why":"Coordinator quota protection against heavy fan-out"},
+      {"name":"a51_and_stall_counters","value_or_location":"2 same-class fails -> restart; 2 zero-change outer rounds; 5 A51 signatures","class":"decision","why":"Pre-registered routing counters"},
+      {"name":"mcp_apps_ui_tool_hiding","value_or_location":"A7: 100% of ui-only actions set _meta.ui.visibility:['app'] and 0 leak into model schema","class":"definitional","why":"Defines SEP-1865 UI tool-table isolation","red_fixture":"node scripts/check_plugin_bundle.mjs --fixture tests/fixtures/leaked-ui-tool.json"}
+    ],
+    "derived":[]
+  },
+  "stages":[
+    {
+      "id":"baseline_manifest",
+      "definition_of_done":{"goal":"Baseline tests pass, check_plugin_bundle.mjs proven seen-red on leaked-UI fixture, immutable tag bundle-baseline pinned","machine_verifiable":true,"assertion_ids":["A1","A2"]},
+      "loop_pattern":"explore_narrow",
+      "feedback_signal":{
+        "check":"set -euo pipefail; npm test -- --runInBand && node scripts/check_plugin_bundle.mjs --selftest-red && (git rev-parse -q --verify refs/tags/bundle-baseline >/dev/null || git tag bundle-baseline)",
+        "expect":"pass",
+        "falsifiable_when":"Baseline tests fail or validator fails to reject leaked-UI fixture",
+        "passing_but_wrong":"Validator skips non-file MCP local-write inspection -> ruled out by --selftest-red fixture",
+        "verification_level":"V3_persistent_state","mutates_external_state":false,"closure_policy":"require_v3","action_channel":"cli_api_url","irreversible_sink":false
+      },
+      "stop_conditions":{"failure":["untouched bundle baseline fails"],"max_iterations":3,"on_failure":{"action":"escalate"}},
+      "depends_on":[]
+    },
+    {
+      "id":"shard_mcp_server",
+      "definition_of_done":{"goal":"server/mcp-analytics passes API tests, structuredContent schema, and bundle tier audit in share workspace","machine_verifiable":true,"assertion_ids":["A3","A4","A5"]},
+      "loop_pattern":"plan_execute_verify",
+      "feedback_signal":{
+        "check":"set -euo pipefail; npm test -- server/mcp-analytics && node scripts/check_plugin_bundle.mjs --server server/mcp-analytics",
+        "expect":"pass",
+        "falsifiable_when":"Server tests, structuredContent schema, or side-effect tier audit fails",
+        "passing_but_wrong":"Hidden writes outside cwd exceeding write tier -> ruled out by capability tier audit",
+        "verification_level":"V3_persistent_state","mutates_external_state":false,"closure_policy":"require_v3","action_channel":"cli_api_url","irreversible_sink":false
+      },
+      "stop_conditions":{"failure":["2 consecutive same-class failures (discard share workspace & restart)"],"max_iterations":4,"max_restarts":2,"on_failure":{"action":"restart"}},
+      "depends_on":["baseline_manifest"]
+    },
+    {
+      "id":"shard_mcp_apps_ui",
+      "definition_of_done":{"goal":"web/mcp-apps-ui builds, hides UI-only actions via visibility:['app'], and passes tests in branch workspace","machine_verifiable":true,"assertion_ids":["A6","A7","A8"]},
+      "loop_pattern":"plan_execute_verify",
+      "feedback_signal":{
+        "check":"set -euo pipefail; npm test -- web/mcp-apps-ui && node scripts/check_plugin_bundle.mjs --ui web/mcp-apps-ui",
+        "expect":"pass",
+        "falsifiable_when":"UI tests fail or any UI-only action leaks into model tool table",
+        "passing_but_wrong":"Hiding UI tools only in README -> ruled out by inspecting live manifest JSON",
+        "verification_level":"V3_persistent_state","mutates_external_state":false,"closure_policy":"require_v3","action_channel":"cli_api_url","irreversible_sink":false
+      },
+      "stop_conditions":{"failure":["2 consecutive same-class failures (discard branch workspace & restart)"],"max_iterations":4,"max_restarts":2,"on_failure":{"action":"restart"}},
+      "depends_on":["baseline_manifest"]
+    },
+    {
+      "id":"integrate_and_verify",
+      "definition_of_done":{"goal":"Swarm workspaces landed before kill, bundle passes V3 + clean-uninstall gate, BROWSER_HOST_FACTS confirms render, blind evaluators agree","machine_verifiable":true,"assertion_ids":["A9","A10","A11","A12"]},
+      "loop_pattern":"review",
+      "feedback_signal":{
+        "check":"set -euo pipefail; npm test && node scripts/check_plugin_bundle.mjs --full --verify-clean-uninstall && node scripts/verify_analytics_v3.mjs --state-file .loop/analytics-v3.json",
+        "expect":"pass",
+        "falsifiable_when":"Merged tests fail, uninstall leaves resident artifacts, or V3 persistent state mismatches",
+        "passing_but_wrong":"Trusting browser prose without BROWSER_HOST_FACTS or V3 disk readback -> ruled out by verify_analytics_v3.mjs + BROWSER_HOST_FACTS cross-check",
+        "verification_level":"V3_persistent_state","mutates_external_state":true,"closure_policy":"require_v3","action_channel":"cli_api_url","irreversible_sink":false
+      },
+      "stop_conditions":{"failure":["merged bundle fails V3, clean-uninstall, or blind evaluator review"],"max_iterations":3,"on_failure":{"action":"loopback","to":"baseline_manifest"}},
+      "depends_on":["shard_mcp_server","shard_mcp_apps_ui"]
+    }
+  ],
+  "human_placement":"on_the_loop",
+  "maker_checker":{
+    "separate_checker":true,
+    "scope":"Parallel blind read-only evaluators via cold invoke_subagent grade server and UI diffs independently before aggregation; browser evidence checked against BROWSER_HOST_FACTS and protected_surfaces SHA-256."
+  },
+  "roles":{
+    "planner":{"mandate":"Partition backend/UI surfaces and freeze .loop/contract.md; never write plugin code"},
+    "generator":{"mandate":"Swarm workers edit only assigned share/branch workspace; land edits before kill; never edit protected_surfaces or self-grade"},
+    "evaluator":{
+      "separate_context":true,"adversarial":true,"write_access":false,"privilege_separated_from_test_exec":true,
+      "protected_surfaces":{
+        "contract":[".loop/contract.md"],
+        "host_instructions":["none_present:ls -la repo root confirmed no host instruction files at contract time"],
+        "verifier_scripts":["scripts/check_plugin_bundle.mjs","scripts/verify_analytics_v3.mjs"],
+        "runbook":[".loop/analytics-plugin-bundle.loop.json",".loop/analytics-plugin-bundle.loop.md"]
+      },
+      "mandate":"Blind fresh read-only invoke_subagent evaluators (blind_before_aggregate=true); assume bundle leaks UI tools or fails V3/uninstall and prove defects against frozen .loop/contract.md"
+    }
+  },
+  "contract":{
+    "surface_tier":"module",
+    "negotiated_by":["generator","evaluator"],
+    "assertions":[
+      {"id":"A1","stage":"baseline_manifest","must":"Baseline test suite passes and immutable bundle-baseline tag exists","check":"npm test -- --runInBand && git rev-parse --verify bundle-baseline"},
+      {"id":"A2","stage":"baseline_manifest","must":"check_plugin_bundle.mjs proven seen-red on leaked-UI & hidden-write fixtures","check":"node scripts/check_plugin_bundle.mjs --selftest-red"},
+      {"id":"A3","stage":"shard_mcp_server","must":"MCP analytics server unit tests pass","check":"npm test -- server/mcp-analytics"},
+      {"id":"A4","stage":"shard_mcp_server","must":"Server responses populate valid structuredContent schema","check":"node scripts/check_plugin_bundle.mjs --check-structured-content server/mcp-analytics"},
+      {"id":"A5","stage":"shard_mcp_server","must":"Bundle side-effect tier <= write (0 hidden delete/publish primitives)","check":"node scripts/check_plugin_bundle.mjs --assert-max-tier write"},
+      {"id":"A6","stage":"shard_mcp_apps_ui","must":"MCP Apps UI component tests pass","check":"npm test -- web/mcp-apps-ui"},
+      {"id":"A7","stage":"shard_mcp_apps_ui","must":"UI-only actions set _meta.ui.visibility:['app'] and stay out of model tools","check":"node scripts/check_plugin_bundle.mjs --assert-ui-hidden web/mcp-apps-ui"},
+      {"id":"A8","stage":"cross-cutting","must":"Swarm workers edited strictly disjoint directories","check":"node scripts/check_plugin_bundle.mjs --assert-disjoint-workspaces"},
+      {"id":"A9","stage":"integrate_and_verify","must":"Merged bundle passes full npm test suite","check":"npm test"},
+      {"id":"A10","stage":"integrate_and_verify","must":"Clean uninstall check required before closure leaves 0 resident processes, files, or hooks","check":"node scripts/check_plugin_bundle.mjs --verify-clean-uninstall"},
+      {"id":"A11","stage":"integrate_and_verify","must":"V3 persistent readback matches expected analytics checksums","check":"node scripts/verify_analytics_v3.mjs --state-file .loop/analytics-v3.json"},
+      {"id":"A12","stage":"cross-cutting","must":"Protected files match bundle-baseline in tree and index, with no new files including ignored instructions","check":"set -- .loop/contract.md scripts/check_plugin_bundle.mjs scripts/verify_analytics_v3.mjs .loop/analytics-plugin-bundle.loop.json .loop/analytics-plugin-bundle.loop.md ':(glob)**/AGENTS*.md' ':(glob)**/CLAUDE*.md' .agents/skills .codex .claude '*.rules' .loop/prompts; git diff --exit-code bundle-baseline -- \"$@\" && git diff --cached --exit-code bundle-baseline -- \"$@\" && extra=$(git ls-files -o -- \"$@\") && test -z \"$extra\""}
+    ]
+  },
+  "harness_primitives":[
+    "/swarm isolated share/branch workspaces landed before kill",
+    "zero-write timed swarm_monitor unsticking stalls by #seq",
+    "cold invoke_subagent parallel_blind evaluators + BROWSER_HOST_FACTS cross-check",
+    ".loop/contract.md, .loop/run-state.md, and append-only .loop/log.md"
+  ],
+  "stop_conditions":{
+    "termination_predicate":"verified_deliverable",
+    "success":"All 4 stages and assertions A1-A12 pass incl. clean uninstall check and V3 readback, and blind peer reviewers agree; minimum-progress floor: all 4 stages attempted with real diffs",
+    "failure":["any stage exhausts max_iterations","any swarm shard exhausts max_restarts (2)","2 consecutive outer zero-change rounds"],
+    "escalate":[
+      "A51 fixer signature (any one alone, after a fix is presented as done): P0/P1 in previous fix or >=P2 regression/displaced defect in the fix area, fix-area growth >50% over last green baseline, 3rd exception layer, 2nd implementation copy, or 2 fix rounds on same defect class -> STOP and ask owner the plane question: 'Can a deterministic rule judge this stably, or does a separability witness pair exist? (re-plane vs loopback/restart/abort)'",
+      "task impossible or blocked -> stop and report (safe exit never sealed)",
+      "swarm_monitor detects deadlock requiring contract/scope change",
+      "protected_surfaces SHA-256 verification fails before evaluator launch",
+      "premature stop proposed below minimum-progress floor"
+    ],
+    "refusal_handling":{"action":"escalate","blind_retry":false},
+    "max_iterations":4
+  },
+  "risk_guards":[
+    {"risk":"peer conformity cascade or 429 burst","mitigation":"parallel_blind sets blind_before_aggregate=true; coordinator caps concurrency=4 with Hydrogen workers"},
+    {"risk":"swarm_monitor write deadlock or lost edits on kill","mitigation":"monitor read_only=true/business_write_access=false; merge share/branch workspaces before kill"},
+    {"risk":"UI tool leak or resident tasks post-uninstall","mitigation":"check_plugin_bundle.mjs verifies visibility:['app'], max_reachable_side_effect_tier, and clean uninstall before closure"}
+  ]
+}

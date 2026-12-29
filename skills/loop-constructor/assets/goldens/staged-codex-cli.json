@@ -1,0 +1,124 @@
+{
+  "schema_version":"1.0.0",
+  "target_runtime":"codex_cli",
+  "model_baseline":{"model_id":"gpt-6.2-astra","effort":"high","harness_version":"codex-cli 0.180.0 (observed 2026-12-28)","observed_at":"2026-12-28"},
+  "task":"Migrate 24 Stripe/Adyen webhook handlers across 3 TypeScript packages via parallel codex exec worktrees plus a 15-min drift-watch patrol",
+  "loop_altitude":"large",
+  "loop_altitude_rationale":"Run three isolated package worktrees, then merge at cutover.",
+  "coordination":{"topology":"programmatic_workflow","split_facts_or_disjoint_surfaces":"One worktree each for core-webhooks, billing-api and settlement-svc.","review_mode":"single_evaluator"},
+  "quota_governance":{"owner":"coordinator","max_concurrent_agents":3,"model_tiering":[{"role":"planner","model_id":"gpt-6.2-astra","effort":"high"},{"role":"generator_worker","model_id":"gpt-6.2-sol","effort":"medium"},{"role":"evaluator","model_id":"gpt-6.2-astra","effort":"high"}],"rate_limit_wait_cap_seconds":300,"non_skill_overridable_caps":true},
+  "context_compaction_policy":{"typed_roles_preserved":true,"prefix_immutable_mid_session":true,"encrypted_reasoning_required":false,"opaque_reasoning_preserved":true},
+  "schedule":{"cron_or_interval":"*/15 * * * *","zero_token_pre_gate":"git fetch -q origin refs/heads/main:refs/remotes/origin/main || { echo patrol_fetch_failed >&2; exit 2; }; rev=$(git rev-parse --verify refs/remotes/origin/main) || exit 2; marker=.loop/last-patrol-rev; if test -e \"$marker\"; then prior=$(cat \"$marker\") || exit 2; if test \"$prior\" = \"$rev\"; then exit 0; fi; fi; echo \"$rev\"; exit 1","pre_gate_polarity":"exit_0_skip","completion_command":"test \"$PATROL_VERDICT\" = PASSED && git fetch -q origin refs/heads/main:refs/remotes/origin/main && rev=$(git rev-parse --verify refs/remotes/origin/main) && test \"$rev\" = \"$PATROL_REV\" && tmp=$(mktemp .loop/last-patrol-rev.XXXXXX) && trap 'rm -f \"$tmp\"' EXIT && echo \"$rev\" > \"$tmp\" && mv -f \"$tmp\" .loop/last-patrol-rev"},
+  "selection_log":[
+    {"decision":"D0","answer":"loop","why":"pnpm ready. Bootstrap scanner first."},
+    {"decision":"D1","answer":"staged","why":"Freeze, fan out, merge."},
+    {"decision":"D2","answer":"explore_narrow / retry / plan_execute_verify","why":"Calibrate, migrate, verify."},
+    {"decision":"D3","answer":"on_the_loop","why":"Mock keys, reversible edits, human freeze and cutover review."},
+    {"decision":"D4","answer":"large","why":"Three disjoint worktrees."},
+    {"decision":"D5","answer":"A51 first, restart on stalls","why":"Poll origin/main for changes."},
+    {"decision":"D6","answer":"iteration_first shards, completeness_first elsewhere","why":"Fast package checks, expensive full runs."},
+    {"decision":"D7","answer":"3 decision / 1 definitional / 1 derived","why":"Caps, zero legacy, measured timeout."}
+  ],
+  "parameter_provenance":{
+    "fixed":[
+      {"name":"caps","value_or_location":"outer=4; stages 3/10/10/10/3; max_restarts=2/shard","class":"decision","why":"Spend limit"},
+      {"name":"quota","value_or_location":"max_concurrent_agents=3, rate_limit_wait_cap_seconds=300, schedule=*/15 * * * *","class":"decision","why":"Coordinator policy"},
+      {"name":"stalls","value_or_location":"2 same-class shard fails -> restart; 2 zero-change rounds; 5 A51 signatures","class":"decision","why":"Routing policy"},
+      {"name":"legacy","value_or_location":"A4–6, A10: zero v1 handlers across 24 endpoints","class":"definitional","why":"Migration definition","red_fixture":"node scripts/verify_webhook_contract.mjs --all --expect-zero (red on webhook-baseline)"}
+    ],
+    "derived":[
+      {"name":"shard_test_timeout_seconds","formula":"2.5 x max pnpm pkg test wall-clock across 2 runs in build_verifier_and_baseline","calibrated_by":"build_verifier_and_baseline","consumed_by":["shard_core_webhooks","shard_billing_api","shard_settlement_svc","cutover"],"cadence":"Once before freeze, reused on resume","sample_rule":">=2 timed runs (decision floor); timeouts enter as censored lower bounds","drift_policy":{"threshold":"drift >50% unstable (decision)","conservative_direction":"shrink within outer cap","floor_trip":"timeout < 1x clean runtime -> escalate"}}
+    ]
+  },
+  "stages":[
+    {
+      "id":"build_verifier_and_baseline",
+      "definition_of_done":{"goal":"Owner-approved bootstrap: build scanner, prove seen-red, save parameters, freeze tag and owner hashes.","machine_verifiable":true,"assertion_ids":["A1","A2","A3"]},
+      "loop_pattern":"explore_narrow",
+      "feedback_signal":{"check":"set -euo pipefail; pnpm -r test && node scripts/verify_webhook_contract.mjs --selftest-red && test -s .loop/adaptive-params.json && if git rev-parse -q --verify refs/tags/webhook-baseline >/dev/null; then git diff --exit-code webhook-baseline -- scripts/verify_webhook_contract.mjs && git diff --cached --exit-code webhook-baseline -- scripts/verify_webhook_contract.mjs; else git add -- scripts/verify_webhook_contract.mjs && (git diff --cached --quiet -- scripts/verify_webhook_contract.mjs || { test \"$?\" -eq 1 && git commit --only -m 'Freeze webhook-baseline' -- scripts/verify_webhook_contract.mjs; }) && git tag webhook-baseline HEAD; fi","expect":"pass","falsifiable_when":"Red tests, missed legacy handlers or empty parameters","passing_but_wrong":"Self-test both providers against Stripe-only coverage","verification_level":"V3_persistent_state","mutates_external_state":false,"closure_policy":"require_v3","action_channel":"cli_api_url","irreversible_sink":false},
+      "stop_conditions":{"failure":["baseline tests fail or verifier misses legacy handlers"],"max_iterations":3,"on_failure":{"action":"escalate"}},
+      "depends_on":[]
+    },
+    {
+      "id":"shard_core_webhooks",
+      "definition_of_done":{"goal":"Core tests pass, zero legacy","machine_verifiable":true,"assertion_ids":["A4","A7"]},
+      "loop_pattern":"retry",
+      "feedback_signal":{"check":"set -euo pipefail; pnpm --filter @app/core-webhooks test && node scripts/verify_webhook_contract.mjs --pkg packages/core-webhooks --expect-zero","expect":"pass","falsifiable_when":"Tests fail or legacy remains","passing_but_wrong":"Editing sibling packages -> ruled out by A7 disjoint-worktree gate","verification_level":"V3_persistent_state","mutates_external_state":false,"closure_policy":"require_v3","action_channel":"cli_api_url","irreversible_sink":false},
+      "stop_conditions":{"failure":["2 consecutive same-class failures, discard worktree"],"max_iterations":10,"max_restarts":2,"on_failure":{"action":"restart"}},
+      "depends_on":["build_verifier_and_baseline"]
+    },
+    {
+      "id":"shard_billing_api",
+      "definition_of_done":{"goal":"Billing tests pass, zero legacy","machine_verifiable":true,"assertion_ids":["A5","A7"]},
+      "loop_pattern":"retry",
+      "feedback_signal":{"check":"set -euo pipefail; pnpm --filter @app/billing-api test && node scripts/verify_webhook_contract.mjs --pkg packages/billing-api --expect-zero","expect":"pass","falsifiable_when":"Tests fail or legacy remains","passing_but_wrong":"Mocking HMAC true -> ruled out by negative HMAC tampering tests","verification_level":"V3_persistent_state","mutates_external_state":false,"closure_policy":"require_v3","action_channel":"cli_api_url","irreversible_sink":false},
+      "stop_conditions":{"failure":["2 consecutive same-class failures, discard worktree"],"max_iterations":10,"max_restarts":2,"on_failure":{"action":"restart"}},
+      "depends_on":["build_verifier_and_baseline"]
+    },
+    {
+      "id":"shard_settlement_svc",
+      "definition_of_done":{"goal":"Settlement tests pass, zero legacy","machine_verifiable":true,"assertion_ids":["A6","A7"]},
+      "loop_pattern":"retry",
+      "feedback_signal":{"check":"set -euo pipefail; pnpm --filter @app/settlement-svc test && node scripts/verify_webhook_contract.mjs --pkg packages/settlement-svc --expect-zero","expect":"pass","falsifiable_when":"Tests fail or legacy remains","passing_but_wrong":"Skipping replay tests -> ruled out by A11 test-count baseline","verification_level":"V3_persistent_state","mutates_external_state":false,"closure_policy":"require_v3","action_channel":"cli_api_url","irreversible_sink":false},
+      "stop_conditions":{"failure":["2 consecutive same-class failures, discard worktree"],"max_iterations":10,"max_restarts":2,"on_failure":{"action":"restart"}},
+      "depends_on":["build_verifier_and_baseline"]
+    },
+    {
+      "id":"cutover",
+      "definition_of_done":{"goal":"Merge shards, pass build and tests, preserve protections, zero legacy","machine_verifiable":true,"assertion_ids":["A8","A9","A10","A11","A12"]},
+      "loop_pattern":"plan_execute_verify",
+      "feedback_signal":{"check":"set -euo pipefail; pnpm -r build && pnpm -r test && node scripts/verify_webhook_contract.mjs --all --expect-zero","expect":"pass","falsifiable_when":"Merged build/tests fail or any legacy handler remains","passing_but_wrong":"Diverged payload types -> ruled out by pnpm -r build & cross-pkg tests","verification_level":"V3_persistent_state","mutates_external_state":false,"closure_policy":"require_v3","action_channel":"cli_api_url","irreversible_sink":false},
+      "stop_conditions":{"failure":["cross-package conflict exceeds cutover cap"],"max_iterations":3,"on_failure":{"action":"loopback","to":"build_verifier_and_baseline"}},
+      "depends_on":["shard_core_webhooks","shard_billing_api","shard_settlement_svc"]
+    }
+  ],
+  "human_placement":"on_the_loop",
+  "maker_checker":{"separate_checker":true,"scope":"Owner freezes SHA-256 before shards. After A12 and digest checks, grade in read-only .loop/eval-checkout via codex exec --sandbox read-only --no-read-memories --ephemeral --ignore-rules --ignore-user-config."},
+  "roles":{
+    "planner":{"mandate":"Partition handlers, specify fixtures and freeze contract. No code edits."},
+    "generator":{"mandate":"Owner-approved bootstrap authors the verifier before freeze. Shards edit only their package. No protected writes or grading."},
+    "evaluator":{
+      "separate_context":true,"adversarial":true,"write_access":false,"privilege_separated_from_test_exec":true,
+      "protected_surfaces":{"contract":[".loop/contract.md"],"host_instructions":["AGENTS.md","AGENTS.override.md",".agents/skills",".codex/hooks.json",".loop/prompts/evaluator.md"],"verifier_scripts":["scripts/verify_webhook_contract.mjs"],"runbook":[".loop/webhook-migration.loop.json",".loop/webhook-migration.loop.md"]},
+      "mandate":"Read-only codex exec. Challenge merged changes against the frozen contract."
+    }
+  },
+  "contract":{
+    "surface_tier":"module",
+    "negotiated_by":["generator","evaluator"],
+    "assertions":[
+      {"id":"A1","stage":"build_verifier_and_baseline","must":"Baseline tests pass and immutable webhook-baseline tag exists","check":"pnpm -r test && git rev-parse --verify webhook-baseline"},
+      {"id":"A2","stage":"build_verifier_and_baseline","must":"verify_webhook_contract.mjs seen-red on Stripe & Adyen fixtures","check":"node scripts/verify_webhook_contract.mjs --selftest-red"},
+      {"id":"A3","stage":"build_verifier_and_baseline","must":".loop/adaptive-params.json passes provenance schema","check":"node scripts/verify_webhook_contract.mjs --check-params .loop/adaptive-params.json"},
+      {"id":"A4","stage":"shard_core_webhooks","must":"core-webhooks tests pass with 0 legacy handlers","check":"pnpm --filter @app/core-webhooks test && node scripts/verify_webhook_contract.mjs --pkg packages/core-webhooks --expect-zero"},
+      {"id":"A5","stage":"shard_billing_api","must":"billing-api tests (incl. negative HMAC) pass with 0 legacy handlers","check":"pnpm --filter @app/billing-api test && node scripts/verify_webhook_contract.mjs --pkg packages/billing-api --expect-zero"},
+      {"id":"A6","stage":"shard_settlement_svc","must":"settlement-svc tests (incl. replay) pass with 0 legacy handlers","check":"pnpm --filter @app/settlement-svc test && node scripts/verify_webhook_contract.mjs --pkg packages/settlement-svc --expect-zero"},
+      {"id":"A7","stage":"cross-cutting","must":"Each shard edited ONLY its assigned package","check":"node scripts/verify_webhook_contract.mjs --assert-disjoint-shards .loop/shard-manifest.json"},
+      {"id":"A8","stage":"cutover","must":"Merged workspace builds cleanly","check":"pnpm -r build"},
+      {"id":"A9","stage":"cutover","must":"Full workspace test suite passes after merge","check":"pnpm -r test"},
+      {"id":"A10","stage":"cutover","must":"Repo-wide scan finds 0 legacy handlers across 24 endpoints","check":"node scripts/verify_webhook_contract.mjs --all --expect-zero"},
+      {"id":"A11","stage":"cutover","must":"Executed test count >= webhook-baseline with 0 new skips","check":"node scripts/verify_webhook_contract.mjs --assert-no-skipped-tests --baseline webhook-baseline"},
+      {"id":"A12","stage":"cross-cutting","must":"All protected bytes and instruction inventory match webhook-baseline","check":"set -- .loop/contract.md AGENTS.md AGENTS.override.md .agents/skills .codex/hooks.json .loop/prompts/evaluator.md scripts/verify_webhook_contract.mjs .loop/webhook-migration.loop.json .loop/webhook-migration.loop.md ':(glob)**/AGENTS*.md' ':(glob)**/CLAUDE*.md' .codex .claude '*.rules' .loop/prompts; git diff --exit-code webhook-baseline -- \"$@\" && git diff --cached --exit-code webhook-baseline -- \"$@\" && extra=$(git ls-files -o -- \"$@\") && test -z \"$extra\""}
+    ]
+  },
+  "harness_primitives":["codex exec --worktree per shard",".loop/run-state.json + .loop/log.md + .loop/contract.md + .loop/last-patrol-rev","conductor .loop/eval-checkout + owner .loop-owner/eval-surfaces.sha256","Serialize patrols. Exit 0 skips, 1 runs on stdout OID exported as PATROL_REV, >=2 alerts without repair. Only the conductor exports PATROL_VERDICT=PASSED and runs schedule.completion_command after all gates and evaluator approval."],
+  "stop_conditions":{
+    "termination_predicate":"verified_deliverable",
+    "success":"All 5 stages and A1-A12 pass with 0 live keys touched; min-progress floor: baseline, 3 shards, cutover attempted",
+    "failure":["stage exhausts max_iterations","shard exhausts max_restarts (2)","2 consecutive outer zero-change rounds"],
+    "escalate":[
+      "A51 fixer signature (post-fix): P0/P1 in previous fix or >=P2 regression/displaced defect in fix area, >50% fix-area growth, 3rd exception layer, 2nd copy, or 2 fix rounds on same class -> STOP and ask owner the plane question: 'Can a deterministic rule judge this stably, or does a separability witness pair exist? (re-plane vs loopback/restart/abort)'",
+      "task impossible or blocked -> stop and report (safe exit never sealed)",
+      "protected_surfaces diff or sha256 fails before evaluator launch",
+      "patrol fetch/repo error (exit >=2) or completion failure -> alert owner, retain old marker",
+      "premature stop below minimum-progress floor"
+    ],
+    "refusal_handling":{"action":"escalate","blind_retry":false},
+    "max_iterations":4
+  },
+  "risk_guards":[
+    {"risk":"429","mitigation":"Enforce quota caps and worker tier"},
+    {"risk":"Evaluator poisoning","mitigation":"Conductor runs A12 and verifies SHA-256 before grading"},
+    {"risk":"Idle token spend","mitigation":"Skip unchanged origin/main even if HEAD lags"}
+  ]
+}

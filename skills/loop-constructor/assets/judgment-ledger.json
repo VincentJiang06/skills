@@ -1,0 +1,151 @@
+{
+  "schema_version": "1.0.0",
+  "skill": "vince-loop-constructor",
+  "description": "A49 judgment ledger: 18 rows synced 1:1 with Structure Contract (single final verdict plane D|L|H|D->L|L->D, disk executors, fallbacks). Verified mechanically by evals/run_all.mjs.",
+  "entries": [
+    {
+      "id": "JL-01-schema-version-shape-and-runtime",
+      "judgment": "Declares schema_version=='1.0.0', valid target_runtime, non-empty runtime_subtarget when set, legal flat-vs-staged required fields (flat: model_baseline, single_agent, feedback_signal, stop_conditions[max_iterations 1..10000, verified_deliverable, refusal_handling, string escalate[]], human_placement, maker_checker, harness_primitives (non-empty list of non-empty strings), risk_guards, no stages[]/loop_altitude; staged: stages[], medium|large, quota_governance, roles, contract, compaction, non-empty escalate[]), forbidding single_agent on large.",
+      "plane": "D",
+      "executor": "scripts/lint_loop_design.mjs",
+      "executor_artifacts": ["scripts/lint_loop_design.mjs"],
+      "fallback": "Exact-key cases cover version, subtarget, iteration bounds, flat/staged fields, harness elements, topology and termination. Run evals/run_all.mjs."
+    },
+    {
+      "id": "JL-02-model-baseline-bare-alias-ban",
+      "judgment": "model_baseline {model_id, effort, harness_version, observed_at} and every model_tiering[].model_id are non-empty strings free of banned bare/rolling aliases (latest/default/auto/opus/sonnet/haiku/fable/mythos/gpt/codex/gemini/seed/doubao/qwen/kimi/glm/deepseek/deepseek-flash/deepseek-chat/deepseek-reasoner/qwen-max/qwen-plus/qwen-turbo/glm-plus/kimi-latest) and /[-_/:](latest|default|auto)$/i.",
+      "plane": "D",
+      "executor": "scripts/lint_loop_design.mjs",
+      "executor_artifacts": ["scripts/lint_loop_design.mjs"],
+      "fallback": "Reject bare and rolling aliases in baseline and tiers, including deepseek-reasoner. Run evals/run_all.mjs."
+    },
+    {
+      "id": "JL-03-o10-coordination-and-quota-skeleton",
+      "judgment": "coordination.topology enum, split_facts_or_disjoint_surfaces when topology!='single_agent', blind_before_aggregate===true on parallel_blind, read-only monitor + isolated_write_surfaces===true on blackboard_swarm, and quota_governance (staged or non-single_agent: owner, max_concurrent_agents 1..16 / 1 for single_agent, model_tiering (>=2 distinct model/effort tiers for multi-agent, single row allowed for single_agent) XOR single_tier_justified, rate_limit_wait_cap_seconds 1..3600, non_skill_overridable_caps===true).",
+      "plane": "D",
+      "executor": "scripts/lint_loop_design.mjs",
+      "executor_artifacts": ["scripts/lint_loop_design.mjs"],
+      "fallback": "Reject absent quota or rationale, singleton multi-agent tiering, missing split facts, writable monitor and invalid caps. Run evals/run_all.mjs."
+    },
+    {
+      "id": "JL-04-s15-verification-channel-sink-and-plugin-skeleton",
+      "judgment": "Uniform verification_level (Owner D3=A), mutates_external_state/closure_policy consistency (require_v3=>V3; unverified_at_v2_only=>V2, V1 rejected), action_channel + strictly downstream fallback_channel with T19 unavailability evidence & finite ax_bounds (1..1000, 1..32) enforced on deepest channel (ax_bounds always typechecked when present), irreversible_sink requires mutates_external_state=true, explicit closure_policy=require_v3, verification_level=V3_persistent_state, non-empty sink_receipt_binding and human_placement=in_the_loop, and plugin_bundle (tier enum, strict boolean has_mcp_apps_ui & ui_only_tools_hidden, hidden when UI true).",
+      "plane": "D",
+      "executor": "scripts/lint_loop_design.mjs",
+      "executor_artifacts": ["scripts/lint_loop_design.mjs"],
+      "fallback": "Reject sink V2/missing receipt/wrong placement, V1 under V2-only, bad fallback rank/evidence, malformed bounds and string plugin flags. Run evals/run_all.mjs."
+    },
+    {
+      "id": "JL-05-h4-h5-z6-routing-surfaces-and-compaction-skeleton",
+      "judgment": "Staged non-empty escalate[], mandatory stages[].stop_conditions.on_failure in {loopback, restart, escalate, abort} (no re-plane), upstream-only loopback with no stray 'to', finite max_restarts 1..10 on restart, blind_retry===false, evaluator flags + non-empty protected_surfaces.{contract, host_instructions, verifier_scripts, runbook}, compaction policy (typed_roles, prefix_immutable, opaque_reasoning on cn/encrypted), and schedule.{cron_or_interval, zero_token_pre_gate, pre_gate_polarity in exit_0_skip|exit_0_run|exit_0_empty_stdout_skip}. Require a canonical runbook pair with one lowercase alphanumeric slug of 1..60 characters, hyphens between groups only. Trim runtime_subtarget and require schedule if it contains schedule, cron, patrol or periodic (case-insensitive). Qwen schedules require exit_0_empty_stdout_skip.",
+      "plane": "D",
+      "executor": "scripts/lint_loop_design.mjs",
+      "executor_artifacts": ["scripts/lint_loop_design.mjs"],
+      "fallback": "Reject missing or invalid routes, retries, surfaces, compaction, subtarget schedules and Qwen polarity. Run evals/run_all.mjs."
+    },
+    {
+      "id": "JL-06-shell-exit-semantics-parser",
+      "judgment": "JL-06 checks feedback_signal.check, machine contract.assertions[].check and schedule.zero_token_pre_gate as data. Reject blank, raw CR/LF/NEL/LS/PS, comment-only, bare true/:/exit 0, unquoted trailing || true, || :, ; true or ; :, and tee/wc/cat pipe tails without leading set -o pipefail, set -eo pipefail or set -euo pipefail followed by ; or &&. No prose filters. JL-14 handles redirection, subshells, compound control flow and seen-red evidence.",
+      "plane": "D",
+      "executor": "scripts/lib/shell_exit_parser.mjs",
+      "executor_artifacts": ["scripts/lib/shell_exit_parser.mjs"],
+      "fallback": "Trap empty checks, line breaks, quoted # before || true, bare masks and late pipefail. Accept leading pipefail, grep scratch and 1=1, errexit and mixed lists. Run evals/run_all.mjs."
+    },
+    {
+      "id": "JL-07-dag-surface-tier-bounds-and-provenance-structure",
+      "judgment": "Acyclic depends_on DAG, contract.negotiated_by includes generator & evaluator, stage-to-contract assertion ownership (staged: stage.id or cross-cutting; flat: flat or cross-cutting), Object.hasOwn surface_tier bounds (Owner D2=A: 8..24 / 12..36 / 20..60, rejecting constructor/__proto__), and parameter_provenance structural shape & DAG ordering (zero prose regex scanning).",
+      "plane": "D",
+      "executor": "scripts/lint_loop_design.mjs",
+      "executor_artifacts": ["scripts/lint_loop_design.mjs"],
+      "fallback": "Reject cycles, missing joint negotiation, inherited tiers, wrong assertion owners, invalid bounds, absent red fixtures and self-calibration. Run evals/run_all.mjs."
+    },
+    {
+      "id": "JL-08-renderer-fail-gate-overwrite-guard-and-escaping",
+      "judgment": "Lint must pass before persistence. Support stdin '-', canonical protected stem parity and explicit slug matching. Reject symlink components, output collisions and unapproved overwrite. Preserve command bytes, escape Markdown links and HTML in prose, report only supplied evidence, and use per-file rename with rollback on second publication failure. Render deterministic F08/F25 preambles with no cross-host bleed.",
+      "plane": "D",
+      "executor": "scripts/render_loop_doc.mjs",
+      "executor_artifacts": ["scripts/render_loop_doc.mjs"],
+      "fallback": "Check refusal, canonical slug parity, symlinks, rollback, escaping, D7 honesty, command fidelity and runtime isolation. Run evals/run_all.mjs."
+    },
+    {
+      "id": "JL-09-a49-ledger-and-pointer-integrity",
+      "judgment": "Pure Node-stdlib exact checks in evals/run_all.mjs: exact FAIL-key negative traps, substantive non-empty ledger judgment/executor/fallback & 100% disk resolution, SKILL.md <=500L / <=8,192c, checklist <=8,000c, desc <=350c, zero A28 dynamic head markers, zero Philosophy/ links (F14), zero embedded loop-principle/ refs, and 100% L2 pointer + on-disk L3 existence. (cl100k_base <=1,500 verified via measure_tokens.py.) Each D row requires an existing executor script. Check all ten cold-review items, per-item verdict template, named rubric criteria, anchors and score scale.",
+      "plane": "D",
+      "executor": "evals/run_all.mjs",
+      "executor_artifacts": ["evals/run_all.mjs", "assets/judgment-ledger.json", "SKILL.md"],
+      "fallback": "Individual negative self-tests (blank ledger fields, placeholder fallback, sole-ledger D row, missing disk files, A28 dynamic head, F14 leak, D1-B ref) in evals/run_all.mjs + validate_structure.py + measure_tokens.py"
+    },
+    {
+      "id": "JL-10-repo-check-runnability-audit",
+      "judgment": "Are all shell check commands in feedback_signal.check, contract.assertions[].check (excluding human-verify: operator checks), and schedule.zero_token_pre_gate genuinely runnable_now on disk or built by an authorized upstream bootstrap stage?",
+      "plane": "D->L",
+      "executor": "Read-only repo listing (D evidence) -> references/loop-selection.md & assets/fresh-reader-checklist.md (L verdict)",
+      "executor_artifacts": ["references/loop-selection.md", "assets/fresh-reader-checklist.md"],
+      "fallback": "Cold fresh-reader blocks persistence on FAIL/UNSURE; E11 two-arm executability eval catches unbuilt verifier scripts"
+    },
+    {
+      "id": "JL-11-d7-digit-inventory-and-digit-free-provenance-audit",
+      "judgment": "Do all substantive numbers in --d7-inventory (incl. compact flags like -j99, SLA500ms) carry valid D7 provenance (ignoring IDs/dates/HTTP codes/versions), and is the design free of ungrounded digit-free empirical magnitudes (F26) or empirical guesses misclassified as decision / uncalibrated derived?",
+      "plane": "D->L",
+      "executor": "scripts/lint_loop_design.mjs --d7-inventory (report-only D evidence) -> assets/fresh-reader-checklist.md D7 audit (L verdict)",
+      "executor_artifacts": ["scripts/lint_loop_design.mjs", "assets/fresh-reader-checklist.md"],
+      "fallback": "Calibrated anchor set (>=3 positive / >=2 negative incl. F26 digit-free SLA trap) + blind cross-vendor L-m battery audit"
+    },
+    {
+      "id": "JL-12-o10-topology-and-pace-split-facts-honesty",
+      "judgment": "Is coordination.topology honestly justified by genuinely disjoint write surfaces or split facts under this skill's conservative O10 policy (rejecting write swarms on overlapping files or vague 'different review lenses')?",
+      "plane": "L",
+      "executor": "assets/fresh-reader-checklist.md (cold subagent calibrated against references/orchestration-o10.md)",
+      "executor_artifacts": ["assets/fresh-reader-checklist.md", "references/orchestration-o10.md"],
+      "fallback": "Tri-state PASS/FAIL/UNSURE blocking persistence on FAIL or unresolved UNSURE; blind L-m cross-vendor battery audit"
+    },
+    {
+      "id": "JL-13-s15-channel-unavailability-and-v3-semantic-soundness",
+      "judgment": "Does upstream_channel_unavailability_evidence prove genuine structural unavailability across action_channel and fallback_channel (T19), does V3_persistent_state genuinely read back persistent external state (not V2 toast screenshots), and does plugin_bundle include a real clean-uninstall check? For irreversible sinks verify the host receipt and the committed result independently. A V2-only halt is forbidden for sinks.",
+      "plane": "L",
+      "executor": "assets/fresh-reader-checklist.md (cold subagent calibrated against references/external-surfaces-s15.md)",
+      "executor_artifacts": ["assets/fresh-reader-checklist.md", "references/external-surfaces-s15.md"],
+      "fallback": "Tri-state PASS/FAIL/UNSURE blocking persistence; blind L-m cross-vendor battery audit"
+    },
+    {
+      "id": "JL-14-contract-sufficiency-surface-tier-honesty-and-seen-red",
+      "judgment": "Do contract.assertions[] entail genuine task success without hollow proxies or unfilled schema_terminal_placeholder stubs, is surface_tier honest (floors not targets per F10/F22), are passing_but_wrong traps concrete, and is per-stage seen-red verified (F21)? Inspect shell failure propagation including redirection, subshell scope, set +e, mixed lists and hidden wrappers. Require seen-red and passing controls, with the expected status and stdout for scheduled pre-gates.",
+      "plane": "L",
+      "executor": "assets/fresh-reader-checklist.md (cold subagent evaluator)",
+      "executor_artifacts": ["assets/fresh-reader-checklist.md"],
+      "fallback": "Tri-state PASS/FAIL/UNSURE (escalate unresolved UNSURE to owner or stronger model); blind L-m cross-vendor battery audit"
+    },
+    {
+      "id": "JL-15-evaluator-trust-boundary-and-a51-routing-semantics",
+      "judgment": "Does prose genuinely isolate evaluator context and protected_surfaces (incl. .loop/contract.md, .agents/skills, all verifiers, matching default slug), downgrade external specs/notes, lead escalate[] with all 5 A51 signatures (incl. >=P2) + owner plane question preempting local routing, enforce scheduled patrol schedule completeness, and avoid countdown/stuffing/ownership anti-patterns? Confirm all protected paths, including both runbooks, against the frozen commit, working tree, index, untracked and ignored files. Confirm schedule intent from task, D5 or runtime_subtarget.",
+      "plane": "L",
+      "executor": "assets/fresh-reader-checklist.md (cold subagent calibrated against references/loops-model.md)",
+      "executor_artifacts": ["assets/fresh-reader-checklist.md", "references/loops-model.md"],
+      "fallback": "Tri-state PASS/FAIL/UNSURE; L-i self-review requires disclosure banner in report and maker_checker.scope; blind L-m cross-vendor battery audit"
+    },
+    {
+      "id": "JL-16-design-generation-to-persisted-runbook",
+      "judgment": "Does synthesizing a task + read-only repo facts into .loop/<slug>.loop.{json,md} preserve breaking 1.0.0 contracts without unlinted persistence, command mutation, or fabricated verification claims?",
+      "plane": "L->D",
+      "executor": "SKILL.md D0-D7 synthesis (L proposal) -> scripts/lint_loop_design.mjs + scripts/render_loop_doc.mjs (D enforcement)",
+      "executor_artifacts": ["SKILL.md", "scripts/lint_loop_design.mjs", "scripts/render_loop_doc.mjs"],
+      "fallback": "Renderer exits 1 REFUSED: on FAIL, slug mismatch, symlink, or atomic collision; cold fresh-reader catches attestation theater pre-render"
+    },
+    {
+      "id": "JL-17-owner-replane-and-irreversible-sink-signoff",
+      "judgment": "Should an A51 fixer-signature escalation be re-planed, should UNVERIFIED@V2 be accepted, should an irreversible_sink receive a host single-use receipt, or should an existing .loop/ runbook be overwritten with --force?",
+      "plane": "H",
+      "executor": "Human operator / Owner (via escalate[], UNVERIFIED@V2 banner, or host confirmation receipt)",
+      "executor_artifacts": [],
+      "fallback": "Workflow halts fail-closed at ESCALATED / UNVERIFIED@V2 / REFUSED; no autonomous agent or subagent may self-approve"
+    },
+    {
+      "id": "JL-18-spec-disputes-d1-d4-and-release-tier-ruling",
+      "judgment": "Should finalized Owner rulings (D1=B strip loop-principle/, D2=A D-plane surface_tier bounds, D3=A uniform verification_level, D4=A defense-in-depth Codex isolation) ever be amended, and does release cap at candidate under O-L0 if cross-vendor L-m judge is unavailable (T11)?",
+      "plane": "H",
+      "executor": "Human Owner (recorded in pipeline decision log; informed by Zipper, Engineer, and cross-vendor Battery dossier)",
+      "executor_artifacts": [],
+      "fallback": "Finalized Owner rulings (D1=B, D2=A, D3=A, D4=A) remain locked until an explicit Owner amendment is recorded in the pipeline decision log"
+    }
+  ]
+}

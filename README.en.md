@@ -6,7 +6,7 @@
 
 ## Skills at a glance
 
-This overview counts **17 official skills** (adding `feynman-physics-distiller` on 2026-09-28). The two experimental tools in the `stupidskills` appendix bring that section’s total to 19 (excluding the DSH utilities below); they are not included in the official count.
+This overview counts **17 official skills** (adding `feynman-physics-distiller` on 2026-09-28). One remaining experimental tool in the `stupidskills` appendix (`model-pyramid`, after retiring `loop-constructor-codex`) brings that section’s total to 18 (excluding the DSH utilities below); it is not included in the official count.
 
 **Product**
 - **[feynman-physics-distiller](skills/feynman-physics-distiller/)** — One-on-one physics tutoring in Chinese: explain concrete problems, read Feynman lectures together and check attribution. Source IDs establish attribution; direct quotations require reading the original in the current turn. v3.1.0, candidate; no dedicated API key.
@@ -27,7 +27,7 @@ This overview counts **17 official skills** (adding `feynman-physics-distiller` 
 - **[neat](skills/neat/)** · **1.3.1** — Reconcile project docs and memory with the code at a milestone. Separate verified facts from changes that need confirmation.
 
 **Loop & adversary — turn a medium/large task into a runnable engineering loop**
-- **[loop-constructor](skills/loop-constructor/)** · **0.5.4** — Design a multi-round development workflow with responsibilities, checks, recovery points and stop conditions. Use this version when no CLI is specified.
+- **[loop-constructor](skills/loop-constructor/)** · **1.0.0** — Unified multi-runtime loop and multi-agent orchestration architect covering Portable, Codex CLI, Claude Code, Antigravity, and CN coding hosts (R21 breaking rebuild; retires `loop-constructor-codex` and embedded `loop-principle/`).
 - **[attacker](skills/attacker/)** · **0.8.6** — Review a plan, argument or fix without editing it. Look for counterexamples and separate reproduced failures from open questions.
 - **[reorganize-logic](skills/reorganize-logic/)** · **0.3.5** — Rebuild architecture, module and API contracts from the implementation. Preserve legacy material for independent review.
 
@@ -39,10 +39,10 @@ This overview counts **17 official skills** (adding `feynman-physics-distiller` 
 This is not a pile of prompt templates. It is a skill system with teeth:
 
 - **The build pipeline is now one skill.** `skill-creator-max` v1.0.0 replaces the old four-skill pipeline: a thin conductor dispatches a fresh subagent per role, judges only typed artifacts, and gates with deterministic L0 scripts + an independent battery; specs, trigger holdouts, and red-green harnesses can be re-run instead of trusted by narration.
-- **Loop engineering is split into runtime-neutral and Codex-realized layers.** `loop-constructor` designs the general loop; the bottom `stupidskills` appendix includes `loop-constructor-codex`, which maps role separation, disk state, and fan-out onto `codex exec` without counting as one of the official 14.
+- **Loop engineering is unified into one multi-runtime skill.** `loop-constructor` v1.0.0 consolidates Portable, Codex CLI, Claude Code, Antigravity, and CN coding hosts while retiring the `loop-constructor-codex` sidecar, separating strictly syntactic D-plane linting from cold L-plane semantic verification (A49/P13).
 - **Independence is first-class.** `attacker`, `reorganize-logic`, and `test-driven-development` were all reworked around the rule that the same mental model should not both produce and grade the answer.
 - **Model/effort sizing is explicit.** The bottom `stupidskills` appendix includes `model-pyramid`: not model shopping, not cost rhetoric. It collapses sizing to **two axes** — wrong *with* the context in hand ⇒ capability gap ⇒ change the model; wrong *because it skipped a file or didn't run the tests* ⇒ thoroughness gap ⇒ change the effort — across the session, each subagent, and whether to attach an advisor.
-- **The KBs travel with the skills — or aren't needed at all.** `loop-principle` is embedded under `loop-constructor` and installs with it; the new pipeline `skill-creator-max` has **no runtime KB dependency** (`skill-philosophy` is design-time provenance kept outside the repo).
+- **Zero runtime KB dependency for both the build pipeline and loop engineering.** `skill-creator-max` and `loop-constructor` v1.0.0 are both self-contained (`loop-constructor` removed the embedded June 2026 `loop-principle/` archive after absorbing its 4 unique micro-principles, while still honoring optional external `$LOOP_PRINCIPLE` overrides).
 
 
 > The optional hifi-review 1.2.1 dashboard additionally needs an external CLI, Node.js 22+ and Chromium, not bundled here. Text reviews work without it; see the skill README.
@@ -72,7 +72,7 @@ Manual alternative: `cp -R skills/<name> ~/.claude/skills/`. Public skill names 
 
 **Dependencies & "installing everything":**
 - **Runtime**: `node` (≥18) for the `.mjs` validators, `python3` for the `.py` scripts. Most scripts use the standard library. `local-ui-check` requires local Chrome, Node.js ≥20, and the Playwright Core version pinned in its lockfile.
-- **The `loop-principle` KB installs with its skill**: embedded at [`skills/loop-constructor/loop-principle/`](skills/loop-constructor/loop-principle/), it travels as a subdirectory when you install `loop-constructor`.
+- **Loop engineering has zero embedded KB bloat**: `loop-constructor` v1.0.0 ships self-contained with `references/loop-principle-map.md` and five on-demand runtime adapters (no embedded `loop-principle/` archive; optional external `$LOOP_PRINCIPLE` override supported).
 - **The skill-building pipeline has zero external dependencies**: `skill-creator-max` is self-contained (role-packs / schemas / gate scripts) and **needs no KB present at runtime** (the `skill-philosophy` KB is design-time provenance kept outside the repo, not shipped).
 - **`mp-cli-sup`** also needs [`tools/vince-mp-cli/`](tools/vince-mp-cli/) (a Node CLI).
 - To get everything at once (skills + KB + CLI), just `git clone` the whole repo.
@@ -128,7 +128,7 @@ Hard-won, reusable on your next skill:
 ```
 skills/                                      # install-ready skills (one folder each, with its own README)
 skills/skill-creator-max/                    # the skill-building pipeline (thin conductor + role-packs + schemas + gate scripts, self-contained)
-skills/loop-constructor/loop-principle/      # embedded loop-engineering KB, installed with loop-constructor
+skills/loop-constructor/references/runtimes/   # five on-demand host adapters (embedded loop-principle/ removed)
 tools/vince-mp-cli/                          # Node CLI that mp-cli-sup drives
 tools/deploy_pipeline_skills.mjs             # deploy pipeline or all skills to local installs (vince- prefix, byte-verified)
 .loop/                                       # runnable runbooks produced by loop-constructor
@@ -152,7 +152,7 @@ A few principles, hardened by building these skills one at a time and then polis
 Engineering honesty means writing down what isn't closed — the natural extension of "the closed loop lies":
 
 - **Verification is asymptotic, not a proof.** The independent battery can still surface a green-but-wrong each round; we stop after closing every *proven* hole, not at perfection (e.g. humanizer v3.1's held-out attack "2/2 clean" = no proven break within budget, ≠ proven correct).
-- **The two KBs are larger than ordinary skill support files, but now install with their corresponding skills** (see [Install](#install)). This is deliberate: a slightly larger install gives users full retrieval, templates, checklists, and self-checks immediately.
+- **Lean self-contained packaging**: `loop-constructor` v1.0.0 dropped the embedded `loop-principle/` archive, keeping always-loaded `SKILL.md` at 1,403 tokens with all runtime adapters loaded on demand.
 - **`skill-creator-max`'s cross-vendor (model-tier) battery has not yet been run.** Every battery round to date was instance-tier independence within the same model family — the pipeline's one remaining independence gap, stated honestly alongside its strong-candidate / 1.0 self-rating.
 - **loop-constructor's D6 cadence (completeness-first / iteration-first) is guidance, not linter-enforced.** A design can claim one cadence while carrying the opposite knobs — the linter can't catch it; the fresh-reader cadence box + the maker/checker are the gate.
 - **For performance/quality upgrades, final acceptance may be a stronger held-out attack instead of a full conductor re-audit** (as in humanizer v3.1) — a deliberate engineering trade-off, recorded honestly rather than cut silently.
@@ -160,12 +160,12 @@ Engineering honesty means writing down what isn't closed — the natural extensi
 
 ## stupidskills (not counted in the 17 official skills)
 
-These two cards live at the very bottom of the public page. They are lightweight experimental/sidecar tools and **do not count toward this repo's official skill-count record**.
+This card lives at the very bottom of the public page as a lightweight experimental/sidecar tool and **does not count toward this repo's official skill-count record** (the former `loop-constructor-codex` sidecar was retired on 2026-12-29 after consolidation into `loop-constructor` v1.0.0).
 
-- **[loop-constructor-codex](skills/loop-constructor-codex/)** · **0.3.4** — Design rounds, checkpoints and recovery for tasks that explicitly call for Codex CLI or `codex exec`.
 - **[model-pyramid](skills/model-pyramid/)** · **1.1.1** — Choose models, reasoning effort and advisors for the task and runtime. Distinguish incomplete checks from capability limits.
 
 ## Changelog
+- **2026-12-29** — [`loop-constructor`](skills/loop-constructor/) **v1.0.0** (full `skill-creator-max` pipeline breaking rebuild aligned to Philosophy v0.5.0 / R21; **retires and removes `loop-constructor-codex` and embedded `loop-principle/`**): unifies Portable, Codex CLI, Claude Code, Antigravity, and CN coding hosts; adds `schema_version: "1.0.0"`, O10 multi-agent topologies & coordinator quota governance, S15/A52 three-tier verification (`V1<V2<V3`) forbidding V2-only irreversible sinks (`R2-A2`), 18-row A49 judgment ledger, re-planed `JL-06` shell syntax guard (`R2-A1`), atomic pair-rollback writer, and full working-tree + index + ignored protected-surface checks. Evidence: 8/8 valid cross-vendor `L-m` seeded blind lenses (Codex R1+R2, Antigravity R3) drove P0/P1 to zero; owner-approved surgical final pass resolved R3 residuals, verified at 124/124 evals, 44/44 selftest, 25/25 harness, and 1,403 `SKILL.md` tokens (0 warnings). Honestly rated **`candidate`**.
 - **2026-12-26** — Updated 19 skills. [`vince-codex-prompt`](skills/vince-codex-prompt/) 1.1.0 adds `--body` to read the full task from standard input and preserve read-only constraints.
 - **2026-12-15** — [logic-pacer 1.2.0](skills/logic-pacer/) full `skill-creator-max` pipeline audit & upgrade: fixed `pace_checks.py` digit/Latin boundaries, Unicode NFC, file-mode empty input, and `--terms` vacuity/malformed-JSON handling (`--selftest` 24/24); synced all 6 sibling routes in `SKILL.md` and formatted-number disclosures; added `D2 >= 4`, quantitative `unknown` cap, and 4 self-contained calibration anchors (4/4 on `gemini-4-neon`); synced bilingual READMEs (`effective_verdict = candidate`, instance tier).
 - **2026-12-14** — [course-study 5.1.1](skills/course-study/) Check each editor separately and keep the assumptions behind shortcuts. When only one edition is requested, derive every branch from that edition.

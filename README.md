@@ -6,7 +6,7 @@
 
 ## 一句话速览
 
-这里只统计 **17 个正式 skill**（2026-09-28 新增 `feynman-physics-distiller`；另有 2 个实验/旁路工具，合计 19 个，不含下方新增的 DSH 工具）。文末另有 `stupidskills` 附录，作为实验/旁路工具展示，**不计入 skill 个数记录**。
+这里只统计 **17 个正式 skill**（2026-09-28 新增 `feynman-physics-distiller`；另有 1 个实验/旁路工具 `model-pyramid`，旧 `loop-constructor-codex` 已合并退役，合计 18 个，不含下方新增的 DSH 工具）。文末另有 `stupidskills` 附录，作为实验/旁路工具展示，**不计入 skill 个数记录**。
 
 **成品**
 - **[feynman-physics-distiller](skills/feynman-physics-distiller/)** —— 一对一中文物理辅导：从具体问题组织讲解，伴读费曼讲义，核对归因；来源地图只证明观点出处，引号必须核对本轮读到的原文。v3.1.0，candidate，无专用 API 密钥依赖。
@@ -27,7 +27,7 @@
 - **[neat](skills/neat/)** · **1.3.1** — 开发收尾时按代码核对文档和项目记忆，区分可验证的事实与需要确认的改动。
 
 **循环 & 对抗 —— 把中大型任务做成可自主跑的工程**
-- **[loop-constructor](skills/loop-constructor/)** · **0.5.4** — 设计多轮开发流程，明确分工、验收、断点恢复和停止条件。未指定 CLI 时用这一版。
+- **[loop-constructor](skills/loop-constructor/)** · **1.0.0** — 统一通用与 Codex CLI / Claude Code / Antigravity / 国产宿主五类运行时的工程化循环与多代理编排设计（R21 破坏性重构，退役 `loop-constructor-codex` 与旧内嵌 `loop-principle/`）。
 - **[attacker](skills/attacker/)** · **0.8.6** — 只读复核方案、论证或修复，寻找反例，分开报告可复现的问题和待核实的疑点。
 - **[reorganize-logic](skills/reorganize-logic/)** · **0.3.5** — 根据实现重建架构、模块和接口契约，保留旧稿供独立复核。
 
@@ -39,10 +39,10 @@
 这不是一堆 prompt 模板，而是一套会自己长牙的技能系统：
 
 - **构建链路收进一个 skill。** `skill-creator-max` v1.0.0 取代旧四 skill 流水线：薄指挥官逐角色派全新子代理、只认类型化工件、确定性 L0 门 + 独立电池，spec、trigger holdout、红绿 harness 都能被重跑，不靠口头承诺。
-- **循环工程分成 runtime-neutral 与 Codex-realized 两层。** `loop-constructor` 设计通用 loop；文末的 `stupidskills` 里另放一个 `loop-constructor-codex`，把角色隔离、状态落盘、并发 fan-out 映射到 `codex exec`，但不计入正式 17 个（v0.2.0 与主版同步 R17）。
+- **循环工程收敛为单一多运行时 skill。** `loop-constructor` v1.0.0 统一通用与 Codex CLI / Claude Code / Antigravity / 国产宿主五类运行时，退役旧 `loop-constructor-codex` 变体，分离纯语法 D 面骨架门禁与冷读者 L 面语义审查（A49/P13）。
 - **独立性成为一等公民。** `attacker`、`reorganize-logic`、`test-driven-development` 都围绕“不要让同一个心智模型同时写答案和判答案”重做过。
 - **模型/effort 选择被显式化。** 文末 `stupidskills` 里的 `model-pyramid` 不做模型购物，也不把右配伪装成省钱；它把定档收敛成**两条轴**——拿到上下文还是做错=能力缺口→换 model；跳过文件/没跑测试=彻底度缺口→换 effort——覆盖会话、每个子代理和要不要挂 advisor。
-- **知识库随 skill 走 —— 或干脆不需要。** `loop-principle` 内置在 `loop-constructor` 里随装随走；新流水线 `skill-creator-max` 则**运行时不依赖任何 KB**（`skill-philosophy` 是仓库外的设计期出处）。
+- **核心流水线与循环工程运行时零外部 KB 依赖。** `skill-creator-max` 与 `loop-constructor` v1.0.0 均已自包含运行（`loop-constructor` 移除了旧版内嵌 `loop-principle/` 归档并吸收其 4 条独立微原则，仍兼容外部 `$LOOP_PRINCIPLE` 覆盖）。
 
 
 > hifi-review 1.2.1 的声音仪表盘另需外部 CLI、Node.js 22+ 与 Chromium；不随本仓库分发，缺少时保留文字评价。详见该 skill README。
@@ -72,7 +72,7 @@ npx skills add VincentJiang06/skills      # 交互式勾选要装的 skill
 
 **依赖与「装全」注意事项：**
 - **运行时**：`node`（≥18）跑 `.mjs` 校验器、`python3` 跑 `.py` 脚本。除 `local-ui-check` 等明确声明依赖的工具外，不需要另外安装包；`local-ui-check` 需本机 Chrome、Node.js ≥20 和锁文件指定的 Playwright Core。
-- **`loop-principle` KB 随 skill 一起安装**：内置在 [`skills/loop-constructor/loop-principle/`](skills/loop-constructor/loop-principle/)，选择安装 `loop-constructor` 时作为子目录一起带上。
+- **循环工程零外部 KB 依赖**：`loop-constructor` v1.0.0 自含 `references/loop-principle-map.md` 与五类按需运行时适配器，不再内嵌旧 `loop-principle/` 子目录（可选通过 `$LOOP_PRINCIPLE` 覆盖）。
 - **造 skill 流水线零外部依赖**：`skill-creator-max` 自含 role-pack / schema / 门脚本，**运行时不需要任何 KB 在场**（`skill-philosophy` KB 是仓库外的设计期出处，不随仓库分发）。
 - **`mp-cli-sup`** 还需要 [`tools/vince-mp-cli/`](tools/vince-mp-cli/)（Node CLI）。
 - 想一次拿全（skills + KB + CLI），直接 `git clone` 整个仓库最省事。
@@ -128,7 +128,7 @@ npx skills add VincentJiang06/skills      # 交互式勾选要装的 skill
 ```
 skills/                                      # 开箱即用的 skill（各一个文件夹，含各自 README —— 细节看那里）
 skills/skill-creator-max/                    # 现行造 skill 流水线（薄指挥官 + role-pack + schema + 门脚本，自含）
-skills/loop-constructor/loop-principle/      # 内置 loop engineering KB，随 loop-constructor 一起安装
+skills/loop-constructor/references/runtimes/   # 五类宿主按需适配器（已移除旧内嵌 loop-principle/）
 tools/vince-mp-cli/                          # mp-cli-sup 驱动的 Node CLI
 tools/deploy_pipeline_skills.mjs             # 把 pipeline / 全量 skill 部署到本地安装（vince- 前缀，逐字节校验）
 .loop/                                       # loop-constructor 产出的可照跑 runbook（各任务一份 + 攻击/电池记录）
@@ -152,7 +152,7 @@ archive/                                     # 冻结的旧版本（如 pipeline
 工程化的诚实要求把没堵死的也写出来 —— 这正是「闭环会骗人」的延伸：
 
 - **验证是渐近的，不是证明。** 独立对抗组每轮仍可能再揪出一个「绿但错」；我们在堵死所有「已证实」的漏洞后收手，而非宣称完美（如 humanizer v3.1 的留出集攻击「2 轮全 clean」= 预算内无可证破坏，≠ 证明无误）。
-- **两个知识库体量较大，但会随对应 skill 一起安装**（见[安装](#安装)）。这是有意取舍：牺牲一点安装体积，换取用户一键安装后即可获得完整检索、模板、清单和自校验。
+- **核心体系已瘦身为自包含按需披露**：`loop-constructor` v1.0.0 已剥离旧版内嵌 `loop-principle/` 归档，常驻 `SKILL.md` 压至 1,403 tokens（全部适配器按需加载）。
 - **`skill-creator-max` 的跨厂商（模型级）电池尚未跑过。** 迄今所有电池轮都是同族模型的实例级独立 —— 这是流水线剩下的唯一独立性缺口，自评 strong-candidate / 1.0 时已如实注记。
 - **loop-constructor 的 D6 节奏（完成度优先 / 迭代优先）是「指南」，非 linter 强制。** 设计可声称一种节奏却配反的旋钮 —— linter 抓不到，由 fresh-reader 的 cadence 框 + maker/checker 把关。
 - **流水线对「性能/质量类」升级，最终验收可由更强的留出集攻击代替完整 conductor 复审**（humanizer v3.1 即如此）—— 这是有意的工程取舍，已如实记录，非偷工。
@@ -160,12 +160,12 @@ archive/                                     # 冻结的旧版本（如 pipeline
 
 ## stupidskills（不计入 17 个正式 skill）
 
-这两张卡放在页面最底部，只作为轻量实验/旁路工具展示，**不计入本仓库的正式 skill 个数记录**。
+这张卡放在页面最底部，只作为轻量实验/旁路工具展示，**不计入本仓库的正式 skill 个数记录**（旧 `loop-constructor-codex` 已于 2026-12-29 合并入 `loop-constructor` v1.0.0 并退役）。
 
-- **[loop-constructor-codex](skills/loop-constructor-codex/)** · **0.3.4** — 明确要求 Codex CLI 或 `codex exec` 时，用这一版设计分轮开发、检查点和断点续跑。
 - **[model-pyramid](skills/model-pyramid/)** · **1.1.1** — 按任务和宿主支持情况选择模型、推理力度和顾问，区分漏查与能力不足。
 
 ## 更新日志（按日期）
+- **2026-12-29** — [`loop-constructor`](skills/loop-constructor/) **v1.0.0**（按 Philosophy v0.5.0 / R21 破坏性重构，**退役并移除 `loop-constructor-codex` 及旧版内嵌 `loop-principle/`**）：统一通用 / Codex CLI / Claude Code / Antigravity / 国产宿主五类运行时适配器；落地 `schema_version: "1.0.0"`、O10 多代理编排与配额治理、S15/A52 三层验证（`V1<V2<V3`）与不可逆汇点强 V3 约束（`R2-A2`）、A49 18 行判断台账、`JL-06` 纯语法壳门禁（`R2-A1`）、原子回滚写入与完整受保护面 Git+SHA-256 核验。证据：8/8 跨厂商 `L-m` 埋种子盲审（Codex R1+R2、Antigravity R3）驱动 P0/P1 清零，所有者特批微创收口 R3 残余后全套自检 124/124、selftest 44/44、harness 25/25、`SKILL.md` 1,403 tokens（0 警告），诚实定级 **`candidate`**。
 - **2026-12-26** — 同步 19 个技能的公开版本。[`vince-codex-prompt`](skills/vince-codex-prompt/) 1.1.0 增加 `--body`，可从标准输入读取完整任务并保留只读约束。
 - **2026-12-15** — [logic-pacer 1.2.0](skills/logic-pacer/) 走完 `skill-creator-max` 全流水线全面检查与升级：修复 `pace_checks.py` 数字/拉丁词边界、Unicode NFC、文件模式空输入及 `--terms` 空转/畸形 JSON 漏洞（`--selftest` 24/24），同步 `SKILL.md` 六兄弟技能分流与格式化数字盲区披露，盲审探针补齐 `D2 >= 4`、`unknown` 上限与 4 组自包含校准锚点（`gemini-4-neon` 4/4），同步双语 README；`D-01` 已裁决保持保守不自动换句，`effective_verdict = candidate`（instance 档）。
 - **2026-12-14** — [course-study 5.1.1](skills/course-study/) 分别核对两项编辑方法，讲清简便算法依赖的前提。只要求本期时，每个分支都要能从当期材料推出。

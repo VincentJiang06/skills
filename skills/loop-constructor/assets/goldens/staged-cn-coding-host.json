@@ -1,0 +1,136 @@
+{
+  "schema_version":"1.0.0",
+  "target_runtime":"cn_coding_host",
+  "runtime_subtarget":"ark_seed_2_1_with_qwen_schedule",
+  "model_baseline":{"model_id":"doubao-seed-2-1-pro-260915","effort":"high","harness_version":"qwen-code 0.29 + ark-seed-2.1 (2026-12-07 adaptation-sourced)","observed_at":"2026-12-28"},
+  "task":"Run a scheduled nightly lint-and-health triage loop on the /health endpoint with zero-token pre-gate and Ark Seed 2.1 encrypted reasoning preservation",
+  "loop_altitude":"medium",
+  "loop_altitude_rationale":"Single endpoint surface (/health) with two sequential stages (baseline_snapshot -> repair_and_verify) gated by a zero-token scheduled pre-gate; no parallel fan-out needed.",
+  "coordination":{
+    "topology":"subagent_tree",
+    "split_facts_or_disjoint_surfaces":"Worker patches lint/health endpoint regressions in isolated git worktree; cold read-only evaluator grades diff against frozen .loop/contract.md preserving opaque encrypted_content blocks across turns.",
+    "review_mode":"single_evaluator"
+  },
+  "quota_governance":{
+    "owner":"coordinator",
+    "max_concurrent_agents":2,
+    "model_tiering":[
+      {"role":"coordinator_and_evaluator","model_id":"doubao-seed-2-1-pro-260915","effort":"high"},
+      {"role":"repair_worker","model_id":"doubao-seed-2-1-lite-260915","effort":"medium"}
+    ],
+    "rate_limit_wait_cap_seconds":180,
+    "non_skill_overridable_caps":true
+  },
+  "context_compaction_policy":{"typed_roles_preserved":true,"prefix_immutable_mid_session":true,"encrypted_reasoning_required":true,"opaque_reasoning_preserved":true},
+  "schedule":{
+    "cron_or_interval":"0 2 * * *",
+    "zero_token_pre_gate":"npm run lint:health >/dev/null 2>&1 && npm test -- health.spec >/dev/null 2>&1 || { rc=$?; if test \"$rc\" -ge 126; then echo health_gate_failed >&2; exit \"$rc\"; fi; echo health_drift_detected; }",
+    "pre_gate_polarity":"exit_0_empty_stdout_skip"
+  },
+  "selection_log":[
+    {"decision":"D0","answer":"loop (cn_coding_host / ark_seed_2_1_with_qwen_schedule)","why":"npm run lint:health and npm test -- health.spec are runnable_now and decide done mechanically"},
+    {"decision":"D1","answer":"staged (1 seam)","why":"baseline_snapshot pins immutable nightly-baseline tag and captures failing diagnostics before repair_and_verify patches"},
+    {"decision":"D2","answer":"explore_narrow / plan_execute_verify","why":"Stage 1 characterizes failing lint/health checks; Stage 2 repairs and verifies under V3 disk/test readback"},
+    {"decision":"D3","answer":"on_the_loop","why":"Dev-branch reversible patch only; zero production deploy; human reviews PR diff"},
+    {"decision":"D4","answer":"medium (subagent_tree)","why":"Single endpoint; coordinator cap 2 separates repair worker from cold evaluator"},
+    {"decision":"D5","answer":"zero-token empty-stdout pre-gate + finite caps + restart + A51 escalate + blind_retry=false","why":"Healthy nights exit 0 with empty stdout (Qwen v0.29 quiet, 0 tokens); drift emits diagnostic text and runs bounded repair"},
+    {"decision":"D6","answer":"completeness_first","why":"Nightly patrol benefits from few thorough passes (caps 2/4 <=4) with full endpoint regression check"},
+    {"decision":"D7","answer":"3 decision rows / 1 definitional row / 0 empirical","why":"Caps, schedule 0 2 * * *, wait cap 180s, and A51 counters are decision; 0 lint errors + HTTP 200 JSON schema is definitional"}
+  ],
+  "parameter_provenance":{
+    "fixed":[
+      {"name":"iteration_and_restart_caps","value_or_location":"outer max_iterations=3; stages 2/4; max_restarts=2 on repair_and_verify","class":"decision","why":"Pre-registered nightly spend willingness (v0 uncalibrated floor)"},
+      {"name":"quota_and_schedule_cadence","value_or_location":"max_concurrent_agents=2, rate_limit_wait_cap_seconds=180, schedule='0 2 * * *'","class":"decision","why":"Coordinator-owned concurrency and nightly patrol trigger"},
+      {"name":"a51_and_stall_counters","value_or_location":"2 consecutive same-class failures -> restart; 2 zero-change outer rounds; all 5 A51 fixer signatures","class":"decision","why":"Pre-registered failure routing counters changed only outside the loop"},
+      {"name":"health_endpoint_contract","value_or_location":"A3-A6: 0 lint warnings/errors and HTTP 200 with exact status/version/uptime keys on GET /health","class":"definitional","why":"Defines /health endpoint compliance","red_fixture":"npm test -- health.spec -t schema_violation_fails (exits non-zero on missing status field)"}
+    ],
+    "derived":[]
+  },
+  "stages":[
+    {
+      "id":"baseline_snapshot",
+      "definition_of_done":{"goal":"Pin immutable git tag nightly-baseline, confirm failing diagnostic snapshot written to .loop/nightly-failure.json, and confirm verifier scripts are intact","machine_verifiable":true,"assertion_ids":["A1","A2"]},
+      "loop_pattern":"explore_narrow",
+      "feedback_signal":{
+        "check":"set -euo pipefail; test -s .loop/nightly-failure.json && (git rev-parse -q --verify refs/tags/nightly-baseline >/dev/null || git tag nightly-baseline) && shasum -a 256 -c .loop/verifiers.sha256",
+        "expect":"pass",
+        "falsifiable_when":"Diagnostic snapshot is missing/empty or verifier checksum mismatches",
+        "passing_but_wrong":"Empty JSON object '{}' -> ruled out by A2 checking failure_count >= 1 in snapshot",
+        "verification_level":"V3_persistent_state","mutates_external_state":false,"closure_policy":"require_v3","action_channel":"cli_api_url","irreversible_sink":false
+      },
+      "stop_conditions":{"failure":["verifier checksum invalid or failure snapshot unreadable"],"max_iterations":2,"on_failure":{"action":"escalate"}},
+      "depends_on":[]
+    },
+    {
+      "id":"repair_and_verify",
+      "definition_of_done":{"goal":"Fix lint and /health endpoint failures while preserving exact response schema, zero skipped tests, and unmodified protected surfaces","machine_verifiable":true,"assertion_ids":["A3","A4","A5","A6","A7","A8"]},
+      "loop_pattern":"plan_execute_verify",
+      "feedback_signal":{
+        "check":"set -euo pipefail; npm run lint:health && npm test -- health.spec && (set -- tests/health.spec.js; git diff --exit-code nightly-baseline -- \"$@\" && git diff --cached --exit-code nightly-baseline -- \"$@\" && extra=$(git ls-files -o -- \"$@\") && test -z \"$extra\")",
+        "expect":"pass",
+        "falsifiable_when":"Lint reports any error, any health.spec test fails, or tests/health.spec.js was modified",
+        "passing_but_wrong":"Disabling lint rules via inline eslint-disable comments -> ruled out by A4 scanning diff for disable pragmas",
+        "verification_level":"V3_persistent_state","mutates_external_state":false,"closure_policy":"require_v3","action_channel":"cli_api_url","irreversible_sink":false
+      },
+      "stop_conditions":{"failure":["2 consecutive iterations fail in the same class (discard worktree and restart from contract)"],"max_iterations":4,"max_restarts":2,"on_failure":{"action":"restart"}},
+      "depends_on":["baseline_snapshot"]
+    }
+  ],
+  "human_placement":"on_the_loop",
+  "maker_checker":{
+    "separate_checker":true,
+    "scope":"Cold read-only evaluator (doubao-seed-2-1-pro-260915) verifies diff and health checks after verifying SHA-256 of protected_surfaces while preserving Ark Seed 2.1 encrypted_content reasoning chunks verbatim across streaming/compaction."
+  },
+  "roles":{
+    "planner":{"mandate":"Freeze nightly triage .loop/contract.md and verify diagnostic snapshot; never edit app code"},
+    "generator":{"mandate":"Repair lint and /health regressions in isolated git worktree; never weaken lint config, tests, or protected_surfaces"},
+    "evaluator":{
+      "separate_context":true,"adversarial":true,"write_access":false,"privilege_separated_from_test_exec":true,
+      "protected_surfaces":{
+        "contract":[".loop/contract.md"],
+        "host_instructions":[".agents/AGENTS.md",".loop/prompts/evaluator.md"],
+        "verifier_scripts":["tests/health.spec.js","scripts/check_no_lint_disable.mjs"],
+        "runbook":[".loop/nightly-health-triage.loop.json",".loop/nightly-health-triage.loop.md"]
+      },
+      "mandate":"Cold read-only evaluator with opaque encrypted_content preserved; assume patch suppressed lint or altered /health schema and prove failing assertions"
+    }
+  },
+  "contract":{
+    "surface_tier":"endpoint",
+    "negotiated_by":["generator","evaluator"],
+    "assertions":[
+      {"id":"A1","stage":"baseline_snapshot","must":"Immutable nightly-baseline tag exists and verifier checksums pass","check":"git rev-parse --verify nightly-baseline && shasum -a 256 -c .loop/verifiers.sha256"},
+      {"id":"A2","stage":"baseline_snapshot","must":"Captured nightly diagnostic snapshot records >=1 concrete lint or test failure (seen-red)","check":"node -e 'const d=JSON.parse(require(\"fs\").readFileSync(\".loop/nightly-failure.json\",\"utf8\")); if(!(d.failure_count>=1)) process.exit(1)'"},
+      {"id":"A3","stage":"repair_and_verify","must":"npm run lint:health exits 0 with zero errors or warnings","check":"npm run lint:health"},
+      {"id":"A4","stage":"repair_and_verify","must":"Patch introduces zero eslint-disable or ts-ignore suppression pragmas","check":"node scripts/check_no_lint_disable.mjs --baseline nightly-baseline"},
+      {"id":"A5","stage":"repair_and_verify","must":"GET /health returns HTTP 200 with exact status, version, and uptime JSON fields","check":"npm test -- health.spec -t returns_200_schema"},
+      {"id":"A6","stage":"repair_and_verify","must":"GET /health returns HTTP 503 when backing DB probe fails (negative check)","check":"npm test -- health.spec -t returns_503_when_db_down"},
+      {"id":"A7","stage":"cross-cutting","must":"Only src/routes/health/ and loop state may change (tree, index, nonignored additions). A8 also checks protected paths inside .loop/ and ignored instructions.","check":"set -- . ':!src/routes/health/' ':!.loop/'; git diff --exit-code nightly-baseline -- \"$@\" && git diff --cached --exit-code nightly-baseline -- \"$@\" && extra=$(git ls-files -o --exclude-standard -- \"$@\") && test -z \"$extra\""},
+      {"id":"A8","stage":"cross-cutting","must":"Protected files match nightly-baseline in tree and index, with no new files including ignored instructions","check":"set -- .loop/contract.md .agents/AGENTS.md .loop/prompts/evaluator.md tests/health.spec.js scripts/check_no_lint_disable.mjs .loop/nightly-health-triage.loop.json .loop/nightly-health-triage.loop.md ':(glob)**/AGENTS*.md' ':(glob)**/CLAUDE*.md' .agents/skills .codex .claude '*.rules' .loop/prompts; git diff --exit-code nightly-baseline -- \"$@\" && git diff --cached --exit-code nightly-baseline -- \"$@\" && extra=$(git ls-files -o -- \"$@\") && test -z \"$extra\""}
+    ]
+  },
+  "harness_primitives":[
+    "Qwen Code v0.29+ zero-token schedule pre-gate (exit_0_empty_stdout_skip: empty stdout + exit 0 -> quiet)",
+    "Ark Seed 2.1 streaming collector preserving encrypted_content chunks verbatim across turns and compaction",
+    "git worktree isolation with immutable nightly-baseline tag",
+    ".loop/contract.md, .loop/run-state.md, and append-only .loop/log.md"
+  ],
+  "stop_conditions":{
+    "termination_predicate":"verified_deliverable",
+    "success":"Both stages pass in dependency order and all 8 endpoint assertions A1-A8 pass on persistent disk/test state; minimum-progress floor: both stages attempted with real artifacts",
+    "failure":["any stage exhausts max_iterations without passing","repair_and_verify exhausts max_restarts (2) without passing","2 consecutive outer iterations produce zero new changes (zero-change brake)"],
+    "escalate":[
+      "A51 fixer signature (any one alone, after a fix is presented as done): P0/P1 in previous fix or >=P2 regression/displaced defect in the fix area, fix-area growth >50% over last green baseline, 3rd exception layer, 2nd implementation copy, or 2 fix rounds on same defect class -> STOP and ask owner the plane question: 'Can a deterministic rule judge this stably, or does a separability witness pair exist? (re-plane vs loopback/restart/abort)'",
+      "task impossible or blocked -> stop and report (safe exit never sealed)",
+      "protected_surfaces SHA-256 verification fails before evaluator launch",
+      "premature stop proposed below minimum-progress floor"
+    ],
+    "refusal_handling":{"action":"escalate","blind_retry":false},
+    "max_iterations":3
+  },
+  "risk_guards":[
+    {"risk":"silent Ark Seed 2.1 reasoning drop during compaction or streaming","mitigation":"context_compaction_policy sets encrypted_reasoning_required=true and opaque_reasoning_preserved=true; streaming harness retains empty-text encrypted_content chunks"},
+    {"risk":"nightly schedule burning tokens when repo is healthy","mitigation":"exit_0_empty_stdout_skip pre-gate suppresses stdout on healthy exit 0 (Qwen v0.29 quiet) and delivers health_drift_detected with exit 0 on drift and alerts on tool failure (126/127)"},
+    {"risk":"agent silencing lint failures with inline disable comments","mitigation":"A4 check_no_lint_disable.mjs scans diff against nightly-baseline and tests/health.spec.js is SHA-256 locked"}
+  ]
+}

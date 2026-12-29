@@ -1,24 +1,22 @@
-# loop-constructor
+# vince-loop-constructor
 
-**0.5.4** · 未指定工具的多轮开发和可恢复闭环默认走通用设计。
+**1.0.0** · 统一多宿主自治 AI 编程闭环与多代理编排设计（通用 / Codex CLI / Claude Code / Antigravity / 国产编码宿主）。
 
-> 为你想让 AI agent (半)自主完成的中大型任务，设计它的工程化*循环* —— 而且只设计，绝不执行。
+> 只设计、只校验、绝不执行目标代码 —— 输出可直接按阶段落盘运行的 `.loop/<slug>.loop.{json,md}` 蓝图。
 
 [English](README.en.md) · **简体中文**
 
-**做什么** —— 把任务分解成一棵带各自 gate 的子循环树（每段是一个扁平循环，自带机器可验证的 DoD + 可运行 check + 上限，用 `depends_on` 连接、无环），并落盘为项目里一份可直接照跑的 `.loop/` runbook。它只设计循环、不执行。
+## 核心能力（1.0.0 破坏性升级）
 
-**好在哪** ——
-- **反向设计** —— 从「什么 check 能证明这件事做完了」倒推（循环工程 ≈ 验证工程）。
-- 一个确定性 linter（`lint_loop_design.mjs`）拒绝任何没有可运行检查的设计；渲染器对被拒的设计拒绝写出 runbook —— 写出的 `.loop/` 文档本身就是「通过」的证明。
-- 扎根 `loop-principle/` 知识库：引用节点 id、复用其模板/清单，绝不另起炉灶。
-- **停止条件两侧都关**（0.3.0）—— 既有「一轮零新增改动即停」（防军备赛的确定性闸），也有「最少推进量」下限（防过早放弃）；所有路由触发都是开跑前写死的计数器，不是临场裁量。
-- **修复里冒出的缺陷会让循环停下**（0.5.0）—— 若上一轮修复里又冒出 P0/P1 缺陷（或修复区膨胀超 50%、同类缺陷修满 2 轮），循环停下上报，不再原地重来；owner 先问「这个判断到底该不该交给代码」——要不要换判断平面（re-plane）由 owner 决定，循环自己不能选。任务不可能或被阻塞时「停下上报」这条出口永不封死；生成者能写的 CLAUDE.md / AGENTS.md 要么只读或哈希校验，要么如实登记评审独立性不完全。可直接照抄的分阶段示例现在把「卡住就重来」写在该阶段自己身上，合同断言数按「单个端点」档（≥8）定量；示例自称「多模块」，而多模块档下限是 12，这一处没对上，登记为待修 P3。验收：两臂对照 3/3 优于裸模型，对抗测试 5/5 种子命中且只剩 P3；独立性只到 instance 档（同模型），结论为 candidate。
-- **遥测必须配对** —— 落盘的 runbook 末尾带一份 run-report 契约：任何成功/自主类指标都要并列完整性指标（断言是否被弱化、回归逃逸、缺陷率），或显式标注「未测」。
+- **单技能统一五类宿主（退役 `vince-loop-constructor-codex`）**：通过 `target_runtime` 按需单选加载对应宿主适配册（`portable` / `codex_cli 0.180.0` / `claude_code` / `antigravity_gemini` / `cn_coding_host`），消除同职并挂冲突，且在 D1-B 裁定下移除陈旧嵌入式 `loop-principle/` 目录（4 条历史微原则已吸收至 R21 参考文档，仅保留自包含概念对照表与可选外部 `$LOOP_PRINCIPLE` 指针）。
+- **先校验结构，再独立复核。** `scripts/lint_loop_design.mjs` 校验字段、模型别名、配额、通道顺序、断言归属和依赖。`scripts/lib/shell_exit_parser.mjs` 只拦截空命令、原始换行、纯注释、明确的空操作和缺少前置 `pipefail` 的指定管道尾部。复核者按 `assets/fresh-reader-checklist.md` 逐项判断重定向、子 Shell、复合命令和失败样例的实际退出状态。`FAIL` 或未解决的 `UNSURE` 都阻止落盘。18 项判断的责任分配见 `assets/judgment-ledger.json`。
+- **保留命令原文。** `scripts/render_loop_doc.mjs` 支持 stdin（`-`），拒绝不规范的受保护文件名、`--slug` 冲突、符号链接和目录碰撞。Markdown 中的命令保留原始字节，普通文本中的链接按字面显示。逐个替换文件时，若第二次重命名失败，恢复第一个文件的原状态。
+- **O10 多代理拓扑与配额治理**：默认 `single_agent`，仅在存在互斥写面或分裂事实时启用 `subagent_tree` / `programmatic_workflow` / `blackboard_swarm`（强制零写权 `swarm_monitor` 与盲评后聚合），配额上限归协调者/宿主硬持。
+- **外部动作与巡检。** 按 `cli_api_url` → `bounded_ax` → `fresh_screenshot` 降级，为跳过的通道提供 T19 证据。不可逆操作必须声明外部变更，绑定宿主单次收据，由人确认并按 `require_v3` 回读提交后的持久状态。仅可逆操作可停在 `UNVERIFIED@V2`。Qwen 巡检区分健康、漂移和工具故障。
 
-**什么时候用** —— 「该怎么给 X 设计一个循环」·「设计一个 agent loop」·「搭一个自主 / 自运行的 agent 工作流」；也可用 `/loop-constructor` 显式调用。
-**不适用** —— 「帮我改写这段 prompt」/ 单次 prompt 工程（不是循环设计）；「现在真的把这个循环跑起来 / 把功能做出来」（它只设计、不执行）；「给 loop-principle 加个节点」/ 改知识库（KB 编写，超范围）；非 agent / 非循环或领域问题（乐评 / 音频 / 课程 → 对应 skill）。
+## 适用与排除
 
-**安装** —— `npx skills add VincentJiang06/skills`（或 `cp -R skills/loop-constructor ~/.claude/skills/`）。`loop-principle/` 知识库已内置在本 skill 目录里，会随 `loop-constructor` 一起安装。
+- **适用**：多轮写测改、大型重构迁移、定时巡检、CLI+GUI 混合任务、多代理并行/配额治理、检查点与断点续跑、旧版 `.loop/` 升级重审，或显式调用 `$vince-loop-constructor`。
+- **排除**：单条 Codex 提示词改写（`vince-codex-prompt`）、直接动手修 bug/TDD（`vince-tdd`）、普通代码循环、创建/升级 skill（`vince-skill-creator-max`）、只读方案挑刺（`vince-attacker`）、独立模型选型（`vince-model-pyramid`）、代码契约重建（`vince-reorganize-logic`）及修改外部知识库。
 
-完整说明见 [SKILL.md](SKILL.md)。
+完整规范见 [SKILL.md](SKILL.md)，变更记录见 [CHANGELOG.md](CHANGELOG.md)（仓库维护测试集 `evals/run_all.mjs` 仅用于开发/发布自检，不随云端运行时包发布）。

@@ -1,24 +1,22 @@
-# loop-constructor
+# vince-loop-constructor
 
-**0.5.4** · Route unspecified agent workflows to the general design.
+**1.0.0** · Unified multi-host autonomous AI coding loop and multi-agent orchestration architect (Portable / Codex CLI / Claude Code / Antigravity / CN Coding Hosts).
 
-> Designs the engineered *loop* for a medium/large task you want an AI agent to run (semi-)autonomously — and only designs it, never runs it.
+> Design-only and check-first — never executes target code or edits external KBs; emits lint-verified `.loop/<slug>.loop.{json,md}` runbooks.
 
 **English** · [简体中文](README.md)
 
-**What it does** — Decomposes the task into a tree of gated sub-loops (each a flat loop with its own machine-verifiable DoD + runnable check + cap, wired by `depends_on`, acyclic) and persists it as a runnable `.loop/` runbook in the project. It DESIGNS the loop; it does NOT execute it.
+## Highlights (1.0.0 Breaking Release)
 
-**Why it's good** —
-- **Design backward** from "what check proves this is done?" (loop engineering ≈ verification engineering).
-- A deterministic linter (`lint_loop_design.mjs`) rejects any design with no runnable check, and the renderer refuses to write a runbook for a rejected design — a written `.loop/` doc is itself proof the design passed.
-- Grounded in the `loop-principle/` KB: cites node ids, reuses its templates/checklists, never restates theory.
-- **Stops on both sides** (0.3.0) — the stop condition carries a zero-change gate (the anti-arms-race brake) *and* a minimum-progress floor, so the loop can neither spin forever nor quit early; every routing trigger is a counter fixed before the run, not an in-flight judgment call.
-- **A defect inside the previous fix stops the loop** (0.5.0) — a P0/P1 landing in the last round's own fix (or the fix area growing >50%, or 2 fix rounds on one defect class) now stops the loop and escalates instead of restarting in place; the owner first asks whether that judgment should be in code at all — re-plane is the owner's call, never an action the loop picks. The "impossible / blocked → stop and report" exit is never sealed, and instruction files a generator could write (CLAUDE.md / AGENTS.md) are kept read-only or hash-verified, or the evaluator's independence is recorded as incomplete. The copyable staged example now restarts a stalled stage on that stage itself. Its contract is sized at the endpoint row (≥8 assertions). The example calls itself "multi-module", and the module floor is 12, so this mismatch is recorded as an open P3. Acceptance: the two-arm comparison came out better than the bare model in 3/3 cases, and the battery hit 5/5 seeds with only P3s left. Independence reaches instance tier only (same model), so the verdict is candidate.
-- **Reports paired numbers** — the emitted runbook ends with a run-report contract: no success/autonomy metric without its integrity counterpart (weakened-assertion audit, regression escapes, defect rate) or an explicit `not measured` tag.
+- **One unified skill across 5 runtimes (retires `vince-loop-constructor-codex`):** Progressive disclosure loads at most ONE runtime adapter (`portable`, `codex_cli 0.180.0`, `claude_code`, `antigravity_gemini`, `cn_coding_host`) and ONE matching golden fixture per design. Under finalized Owner ruling D1-B, the stale embedded `loop-principle/` archive is stripped (its 4 unique micro-principles are absorbed directly into R21 references alongside self-contained `references/loop-principle-map.md` and optional read-only `$LOOP_PRINCIPLE`).
+- **Structural checks and independent review.** `scripts/lint_loop_design.mjs` checks fields, model IDs, quotas, channel order, ownership and dependencies. `scripts/lib/shell_exit_parser.mjs` checks blank or comment-only input, line breaks, literal no-ops and specified pipe tails without leading pipefail. The cold reader uses `assets/fresh-reader-checklist.md` to verify redirections, subshells, compound commands and seen-red evidence. `FAIL` and unresolved `UNSURE` block persistence. The 18 decisions are registered in `assets/judgment-ledger.json`.
+- **Runbook integrity.** `scripts/render_loop_doc.mjs` reads stdin (`-`), enforces canonical protected pairs and rejects conflicting slugs, symlink components and directory collisions. It preserves command bytes, escapes prose links and restores the original first file if the second rename fails.
+- **O10 Multi-Agent Topology & Quota Governance:** Defaults to `single_agent`; justifies multi-agent topologies via disjoint write surfaces or split facts; requires zero-write `swarm_monitor`, blind peer review before aggregation, and coordinator/host-owned non-overridable quota caps.
+- **External actions and scheduled checks.** Exhaust `cli_api_url`, then `bounded_ax` before `fresh_screenshot`. Document T19 evidence for skipped channels. Irreversible actions require a declared external mutation, host receipt, human approval and post-commit V3 readback under `require_v3`. Only reversible operations may halt at `UNVERIFIED@V2`. Qwen pre-gates distinguish health, drift and tool failure.
 
-**When to use** — "how should I design a loop for X" · "design an agent loop" · "set up an autonomous / self-running agent workflow"; or call `/loop-constructor`.
-**Not for** — "reword this prompt" / single-shot prompt engineering (not a loop design); "now actually run the loop / build the feature" (it designs, does not execute); "add a node to loop-principle" / editing the KB (KB authoring, out of scope); non-agentic / non-loop or domain questions (album / audio / course → the relevant skill).
+## Scope & Exclusions
 
-**Install** — `npx skills add VincentJiang06/skills` (or `cp -R skills/loop-constructor ~/.claude/skills/`). The `loop-principle/` KB is embedded in this skill folder and installs with `loop-constructor`.
+- **Use for:** Multi-round coding/migration loops, scheduled patrols, hybrid CLI+GUI workflows, multi-agent topology/quota governance, checkpoints/resume, pre-1.0 `.loop/` upgrade audits, or `$vince-loop-constructor`.
+- **Exclude:** Single-turn Codex prompt rewriting (`vince-codex-prompt`), live TDD execution (`vince-tdd`), ordinary application code loops, skill authoring (`vince-skill-creator-max`), read-only critique (`vince-attacker`), standalone model sizing (`vince-model-pyramid`), codebase contract rebuilds (`vince-reorganize-logic`), and external KB edits.
 
-Full spec: [SKILL.md](SKILL.md)
+See [SKILL.md](SKILL.md) for the full contract and [CHANGELOG.md](CHANGELOG.md) for release notes (`evals/run_all.mjs` is a dev/repo maintenance test suite excluded from runtime cloud packages).
